@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       mongodb:
-        image: mongo:8.2
+        image: public.ecr.aws/docker/library/mongo:8.2@sha256:41afd6e1183f57e4e4d03ab733070671fca8553da2b36f15d6e3fc9760494d17
         ports: ['27017:27017']
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
@@ -281,6 +281,7 @@ jobs:
           ATLAS_PUBLIC_KEY: ${{ secrets.ATLAS_PUBLIC_KEY }}
           ATLAS_PRIVATE_KEY: ${{ secrets.ATLAS_PRIVATE_KEY }}
           ATLAS_PROJECT_ID: ${{ secrets.ATLAS_PROJECT_ID }}
+          MONGODB_URI: ${{ secrets[(github.event_name == 'schedule' || env.ACTION == 'refresh-and-publish') && 'MONGODB_INGEST_URI' || 'MONGODB_EXPORT_URI'] }}
         run: &atlas_admission |
           runner_ip="$(curl --fail --silent --show-error https://api.ipify.org)"
           python -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$runner_ip"
@@ -313,19 +314,75 @@ jobs:
             fi
           fi
           deadline=$((SECONDS + 120))
-          while (( SECONDS < deadline )); do
-            status="$(atlas --output "$RUNNER_TEMP/atlas-entry.json" --write-out '%{http_code}' "$entry/status")"
-            case "$status" in
-              200) state="$(jq -er '.STATUS' "$RUNNER_TEMP/atlas-entry.json")" ;;
-              404) echo 'Atlas access status is not available yet (HTTP 404)'; sleep 5; continue ;;
-              *) echo "Atlas access status lookup failed with HTTP $status"; exit 1 ;;
-            esac
-            echo "Atlas access for $runner_ip: $state"
-            case "$state" in
-              ACTIVE) exit 0 ;;
-              PENDING) sleep 5 ;;
-              *) echo 'Atlas access did not become active'; exit 1 ;;
-            esac
+          while (( (remaining = deadline - SECONDS) > 0 )); do
+            request_timeout=$((remaining < 10 ? remaining : 10))
+            command_status=0
+            status="$(atlas --max-time "$request_timeout" --output "$RUNNER_TEMP/atlas-entry.json" --write-out '%{http_code}' "$entry/status" 2>/dev/null)" || command_status=$?
+            if (( command_status == 28 )); then
+              echo 'Atlas access status request timed out'
+            elif (( command_status != 0 )); then
+              echo "Atlas access status request failed (curl exit $command_status)"
+              exit 1
+            elif [[ "$status" == '200' ]]; then
+              state="$(jq -er '.STATUS' "$RUNNER_TEMP/atlas-entry.json" 2>/dev/null)" || { echo 'Atlas returned an invalid access status'; exit 1; }
+              case "$state" in
+                ACTIVE) echo 'Atlas access is ACTIVE'; exit 0 ;;
+                PENDING) echo 'Atlas access is PENDING' ;;
+                *) echo 'Atlas access did not become active'; exit 1 ;;
+              esac
+            elif [[ "$status" == '404' ]]; then
+              (( (remaining = deadline - SECONDS) > 0 )) || break
+              request_timeout=$((remaining < 10 ? remaining : 10))
+              command_status=0
+              status="$(atlas --max-time "$request_timeout" --output /dev/null --write-out '%{http_code}' "$entry" 2>/dev/null)" || command_status=$?
+              if (( command_status == 28 )); then
+                echo 'Atlas IP entry lookup timed out'
+              elif (( command_status != 0 )); then
+                echo "Atlas IP entry lookup failed (curl exit $command_status)"
+                exit 1
+              elif [[ "$status" == '404' ]]; then
+                echo 'Atlas IP entry is missing'
+              elif [[ "$status" != '200' ]]; then
+                echo "Atlas IP entry lookup failed with HTTP $status"
+                exit 1
+              else
+                (( (remaining = deadline - SECONDS) > 0 )) || break
+                ping_timeout=$((remaining < 10 ? remaining : 10))
+                ping_status=0
+                timeout --signal=KILL "${ping_timeout}s" uv run --frozen --no-sync python - 2>/dev/null <<'PY' || ping_status=$?
+          import os
+          from urllib.parse import urlsplit
+
+          from dns.exception import Timeout as DNSTimeout
+          from pymongo import MongoClient
+          from pymongo.errors import ConfigurationError, ConnectionFailure, PyMongoError
+
+          try:
+              uri = os.environ["MONGODB_URI"]
+              endpoint = urlsplit(uri)
+              if endpoint.scheme not in {"mongodb", "mongodb+srv"} or not endpoint.username:
+                  raise ValueError("Missing MongoDB credentials")
+              with MongoClient(uri, connectTimeoutMS=5000, timeoutMS=8000) as client:
+                  client.admin.command("ping")
+          except ConnectionFailure:
+              raise SystemExit(2)
+          except ConfigurationError as error:
+              raise SystemExit(2 if isinstance(error.__cause__, DNSTimeout) else 1)
+          except (KeyError, ValueError, PyMongoError):
+              raise SystemExit(1)
+          PY
+                case "$ping_status" in
+                  0) echo 'Atlas IP entry exists and authenticated MongoDB ping succeeded'; exit 0 ;;
+                  2|124|137) echo 'MongoDB ping failed with a connection error or timeout' ;;
+                  *) echo 'MongoDB ping failed permanently'; exit 1 ;;
+                esac
+              fi
+            else
+              echo "Atlas access status lookup failed with HTTP $status"
+              exit 1
+            fi
+            remaining=$((deadline - SECONDS))
+            if (( remaining > 0 )); then sleep "$((remaining < 5 ? remaining : 5))"; fi
           done
           echo 'Timed out waiting for Atlas access to become active'
           exit 1
@@ -458,6 +515,7 @@ jobs:
           ATLAS_PUBLIC_KEY: ${{ secrets.ATLAS_PUBLIC_KEY }}
           ATLAS_PRIVATE_KEY: ${{ secrets.ATLAS_PRIVATE_KEY }}
           ATLAS_PROJECT_ID: ${{ secrets.ATLAS_PROJECT_ID }}
+          MONGODB_URI: ${{ secrets.MONGODB_EXPORT_URI }}
         run: *atlas_admission
       - name: Export the published Atlas dataset
         env:

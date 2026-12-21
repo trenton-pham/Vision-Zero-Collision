@@ -99,6 +99,9 @@ if ip == 'status':
     value = sequence.pop(0) if len(sequence) > 1 else sequence[0]
     data['requests'].append(['STATUS', value])
     state.write_text(json.dumps(data))
+    if value == 'timeout':
+        print('000', end='')
+        raise SystemExit(28)
     status = value if value in {'404', '403'} else '200'
     body = json.dumps({'STATUS': value}) if status == '200' else '{}'
     if '--fail' in args and status != '200':
@@ -114,6 +117,13 @@ if 'api.ipify.org' in url:
     print('198.51.100.7', end='')
     raise SystemExit
 entry = data['entries'].get(ip)
+if method == 'GET' and any(request[0] == 'STATUS' for request in data['requests']):
+    override = data.get('fallback_lookup')
+    if override:
+        data['requests'].append([method, ip])
+        state.write_text(json.dumps(data))
+        print(override, end='')
+        raise SystemExit
 data['requests'].append([method, ip])
 if method == 'POST':
     record = json.loads(args[args.index('--data') + 1])[0]
@@ -127,13 +137,58 @@ state.write_text(json.dumps(data))
 if method == 'POST' and data.get('post_race'):
     raise SystemExit(22)
 ''')
+    package = tmp_path / 'pymongo'
+    package.mkdir()
+    (package / 'errors.py').write_text('''class PyMongoError(Exception): pass
+class ConnectionFailure(PyMongoError): pass
+class ConfigurationError(PyMongoError): pass
+class OperationFailure(PyMongoError): pass
+''')
+    (package / '__init__.py').write_text('''import json, os
+from pathlib import Path
+from dns.exception import Timeout as DNSTimeout
+from .errors import ConfigurationError, ConnectionFailure, OperationFailure
+
+class MongoClient:
+    def __init__(self, uri, *, connectTimeoutMS, timeoutMS):
+        assert uri == os.environ['MONGODB_URI']
+        assert 0 < connectTimeoutMS <= timeoutMS <= 10000
+        self.admin = self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def command(self, command):
+        assert command == 'ping'
+        state = Path(os.environ['ATLAS_STUB_STATE'])
+        data = json.loads(state.read_text())
+        outcome = data.get('ping', 'connection')
+        data['requests'].append(['PING', outcome])
+        state.write_text(json.dumps(data))
+        if outcome == 'connection':
+            raise ConnectionFailure(os.environ['MONGODB_URI'])
+        if outcome == 'dns':
+            raise ConfigurationError(os.environ['MONGODB_URI']) from DNSTimeout()
+        if outcome == 'auth':
+            raise OperationFailure(os.environ['MONGODB_URI'])
+''')
     functions = '''curl() { "$TEST_PYTHON" "$CURL_STUB" "$@"; }
 date() { printf '%s\\n' '2026-11-06T22:00:00Z'; }
 sleep() { echo "$1" >> "$RUNNER_TEMP/sleeps"; SECONDS=$((SECONDS + $1)); }
+timeout() {
+  test "$1" = '--signal=KILL' && test "${2%s}" -gt 0 && test "${2%s}" -le 10 || return 1
+  shift 2
+  test "$*" = 'uv run --frozen --no-sync python -' || return 1
+  "$TEST_PYTHON" -
+}
 '''
     environment = {'TEST_PYTHON': sys.executable, 'CURL_STUB': str(stub), 'ATLAS_STUB_STATE': str(state),
                    'GITHUB_RUN_ID': '123', 'ATLAS_PUBLIC_KEY': 'public', 'ATLAS_PRIVATE_KEY': 'private',
-                   'ATLAS_PROJECT_ID': 'project', 'ACTION': 'publish-only'}
+                   'ATLAS_PROJECT_ID': 'project', 'ACTION': 'publish-only',
+                   'MONGODB_URI': 'mongodb://test:mock-password@localhost'}
     return state, functions, environment
 
 
@@ -196,14 +251,55 @@ def test_atlas_admission_waits_past_twenty_seconds_until_active(tmp_path, atlas_
     assert (tmp_path / 'sleeps').read_text().splitlines() == ['5'] * 5
 
 
-def test_atlas_admission_retries_missing_status(tmp_path, atlas_stub):
+@pytest.mark.parametrize('status,lookup,ping,diagnostic', [
+    ('404', '404', None, 'Atlas IP entry is missing'),
+    ('404', None, 'connection', 'MongoDB ping failed with a connection error or timeout'),
+    ('404', None, 'dns', 'MongoDB ping failed with a connection error or timeout'),
+    ('timeout', None, None, 'Atlas access status request timed out'),
+])
+def test_atlas_admission_retries_then_recovers(tmp_path, atlas_stub, status, lookup, ping, diagnostic):
     state, functions, environment = atlas_stub
-    state.write_text(json.dumps({'entries': {}, 'requests': [], 'statuses': ['404', 'ACTIVE']}))
+    state.write_text(json.dumps({'entries': {}, 'requests': [], 'statuses': [status, 'ACTIVE'],
+                                 'fallback_lookup': lookup, 'ping': ping}))
     result = run(functions + script('production_export', 'Temporarily allow this runner in Atlas'), tmp_path, **environment)
     assert result.returncode == 0, result.stderr
     requests = json.loads(state.read_text())['requests']
-    assert [value for method, value in requests if method == 'STATUS'] == ['404', 'ACTIVE']
+    assert [value for method, value in requests if method == 'STATUS'] == [status, 'ACTIVE']
+    assert [value for method, value in requests if method == 'PING'] == ([ping] if ping else [])
+    assert diagnostic in result.stdout
+    assert 'mock-password' not in result.stdout + result.stderr
     assert (tmp_path / 'sleeps').read_text().splitlines() == ['5']
+
+
+@pytest.mark.parametrize('job_name', ['prepare_publication', 'production_export'])
+def test_atlas_admission_accepts_persistent_status_404_after_ping(tmp_path, atlas_stub, job_name):
+    state, functions, environment = atlas_stub
+    state.write_text(json.dumps({'entries': {}, 'requests': [], 'statuses': ['404'], 'ping': 'ok'}))
+    result = run(functions + script(job_name, 'Temporarily allow this runner in Atlas'), tmp_path, **environment)
+    assert result.returncode == 0, result.stderr
+    data = json.loads(state.read_text())
+    assert data['requests'] == [
+        ['GET', '198.51.100.7'], ['POST', 'accessList'], ['STATUS', '404'],
+        ['GET', '198.51.100.7'], ['PING', 'ok'],
+    ]
+    assert data['entries']['198.51.100.7']['deleteAfterDate'] == '2026-11-06T22:00:00Z'
+    assert 'authenticated MongoDB ping succeeded' in result.stdout
+    assert not (tmp_path / 'sleeps').exists()
+
+
+@pytest.mark.parametrize('lookup,ping,diagnostic', [
+    ('403', 'ok', 'Atlas IP entry lookup failed with HTTP 403'),
+    (None, 'auth', 'MongoDB ping failed permanently'),
+])
+def test_atlas_admission_stops_on_permanent_failure(tmp_path, atlas_stub, lookup, ping, diagnostic):
+    state, functions, environment = atlas_stub
+    state.write_text(json.dumps({'entries': {}, 'requests': [], 'statuses': ['404'],
+                                 'fallback_lookup': lookup, 'ping': ping}))
+    result = run(functions + script('production_export', 'Temporarily allow this runner in Atlas'), tmp_path, **environment)
+    assert result.returncode != 0
+    assert diagnostic in result.stdout
+    assert 'mock-password' not in result.stdout + result.stderr
+    assert not (tmp_path / 'sleeps').exists()
 
 
 @pytest.mark.parametrize('status', ['FAILED', 'unexpected', '403', 'PENDING', '404'])
