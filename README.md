@@ -257,7 +257,7 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). FastAPI serves both the API
 | `MONGODB_URI` | Required for MongoDB mode; use read-only credentials for the running dashboard and write credentials for ingestion/rollback |
 | `MONGODB_DATABASE` | `seattle_collision` |
 | `DATASET_REFRESH_SECONDS` | `60`; interval for checking published MongoDB versions, minimum 10 seconds |
-| `ARC_GIS_LAYER_URL` | SDOT Collisions All Years feature layer used by the sync command; the default is listed in `.env.example` |
+| `ARC_GIS_LAYER_URL` | Overrides the public SDOT [Collisions All Years (ACTIVE)](https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Collisions_All_Years_(ACTIVE)/FeatureServer/0) layer used by weekly sync. Unset it to use the default. |
 
 ## Generated artifacts
 

@@ -68,6 +68,14 @@ def batched(values: list[int], size: int = BATCH_SIZE) -> Iterable[list[int]]:
         yield values[offset : offset + size]
 
 
+class ArcGISAccessError(RuntimeError):
+    def __init__(self, code: int | str):
+        super().__init__(
+            f"ArcGIS source access denied ({code}). Check ARC_GIS_LAYER_URL and "
+            "confirm the collision layer allows public queries without a token."
+        )
+
+
 class ArcGISClient:
     def __init__(self, layer_url: str, client: httpx.Client | None = None):
         self.layer_url = layer_url.rstrip("/")
@@ -103,11 +111,22 @@ class ArcGISClient:
                     params=params if method == "GET" else None,
                     data=params if method == "POST" else None,
                 )
+                if response.status_code in (498, 499):
+                    raise ArcGISAccessError(response.status_code)
+                try:
+                    payload = response.json()
+                except ValueError:
+                    response.raise_for_status()
+                    raise
+                error = payload.get("error") if isinstance(payload, dict) else None
+                if isinstance(error, dict) and str(error.get("code")) in ("498", "499"):
+                    raise ArcGISAccessError(error["code"])
                 response.raise_for_status()
-                payload = response.json()
                 if "error" in payload:
                     raise RuntimeError(f"ArcGIS error: {payload['error']}")
                 return payload
+            except ArcGISAccessError:
+                raise
             except (httpx.HTTPError, ValueError, RuntimeError) as error:
                 last_error = error
                 if attempt == 4:

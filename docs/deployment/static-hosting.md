@@ -19,7 +19,7 @@ uv run --frozen python -m backend.scripts.static_release assemble \
   --output build/site --archive-output build/current-release.tar.gz
 uv run --frozen pytest backend/tests
 npm --prefix frontend test
-node --test frontend/scripts/publication-archives.test.mjs
+node --test frontend/scripts/publication-archives.test.mjs frontend/scripts/preview-navigation.test.mjs
 npm --prefix frontend run test:e2e
 ```
 
@@ -93,6 +93,12 @@ Refresh dry runs leave Atlas unchanged even when download or validation fails. A
 Atlas and website publication are separate boundaries. Atlas can advance while website export fails. The website keeps its last coherent release; a new `publish-only` run can complete publication without downloading ArcGIS again. The workflow summary reports these outcomes separately.
 
 ## Recovery and cutover
+
+Check the workflow summary and the first failing step before starting a new run.
+
+- **ArcGIS source access.** Codes 498 and 499 mean the layer rejected anonymous access, even if HTTP returned 200. Remove stale `ARC_GIS_LAYER_URL` overrides and check that the layer in `.env.example` serves metadata and queries without a token. If it still rejects access, stop and verify the public source with SDOT. Once restored, run `refresh-and-publish` with `dry_run` enabled on `main`.
+- **Atlas.** If admission, database authentication or a write fails, check the runner's Atlas network access, database credentials and publication lock. Verify the active dataset version before retrying a refresh. A failed refresh can leave the prior version active.
+- **Website.** If Atlas has the intended dataset but export, preview or archiving failed, start a fresh `publish-only` run for that version. Initial preview navigation allows three attempts per viewport for connection resets. Investigate dashboard assertion failures directly. If promotion started, compare public `/data/current.json` and its release metadata with the retained archive before retrying or rolling back.
 
 For a website regression:
 

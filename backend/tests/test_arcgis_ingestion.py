@@ -107,3 +107,59 @@ def test_transient_http_failure_is_retried(monkeypatch: pytest.MonkeyPatch) -> N
     collection, _ = client.download_consistent_snapshot()
     assert len(collection["features"]) == 1
     assert metadata_calls == 3
+
+
+@pytest.mark.parametrize("code", [498, 499])
+@pytest.mark.parametrize("status", [200, 403, None])
+def test_source_access_denied_without_retry(code, status, monkeypatch):
+    def handler(request):
+        if status is None:
+            return httpx.Response(code, text="Access denied")
+        return httpx.Response(status, json={"error": {"code": code, "message": "private detail"}})
+
+    monkeypatch.setattr(sync_module.time, "sleep", lambda _: pytest.fail("unexpected retry"))
+    with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+        client = ArcGISClient("https://example.test/layer", http)
+        with pytest.raises(RuntimeError, match=rf"ArcGIS source access denied \({code}\).*ARC_GIS_LAYER_URL") as exc:
+            client.metadata()
+        assert "private detail" not in str(exc.value)
+
+
+def test_public_layer_metadata_after_transient_failures(monkeypatch):
+    from backend.app.config import Settings
+
+    monkeypatch.delenv("ARC_GIS_LAYER_URL", raising=False)
+    url = Settings.from_env().arcgis_layer_url
+    assert url == (
+        "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/"
+        "Collisions_All_Years_(ACTIVE)/FeatureServer/0"
+    )
+    waits = []
+    monkeypatch.setattr(sync_module.time, "sleep", waits.append)
+
+    def handler(request):
+        assert str(request.url) == f"{url}?f=json"
+        if not waits:
+            raise httpx.ConnectError("connection reset")
+        if len(waits) == 1:
+            return httpx.Response(429)
+        return httpx.Response(200, json=metadata())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+        result = ArcGISClient(url, http).metadata()
+        assert result == metadata()
+        ArcGISClient.validate_schema(result)
+    assert len(waits) == 2
+
+
+def test_field_type_drift_stops_before_id_query():
+    changed = metadata()
+    changed["fields"][0]["type"] = "esriFieldTypeString"
+
+    def handler(request):
+        assert request.url.path == "/layer"
+        return httpx.Response(200, json=changed)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+        with pytest.raises(RuntimeError, match="schema drift.*OBJECTID"):
+            ArcGISClient("https://example.test/layer", http).download_consistent_snapshot()

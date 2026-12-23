@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 DEFAULT_ARCGIS_LAYER_URL = (
     "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/"
-    "SDOT_Collisions_All_Years_1/FeatureServer/0"
+    "Collisions_All_Years_(ACTIVE)/FeatureServer/0"
 )
 
 
