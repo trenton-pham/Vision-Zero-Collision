@@ -1,5 +1,6 @@
 import { chromium, expect } from '@playwright/test'
 import assert from 'node:assert/strict'
+import { openPreview } from './preview-navigation.mjs'
 
 const origin = new URL(process.argv[2])
 assert.ok(origin.protocol === 'https:' || origin.hostname === '127.0.0.1', 'Provide a public HTTPS origin or the local test server')
@@ -20,7 +21,7 @@ try {
         await route.continue()
       }
     })
-    await page.goto(new URL('/', origin).href)
+    await openPreview(page, new URL('/', origin).href)
     await page.getByRole('heading', { level: 1, name: /where they concentrate\.$/ }).waitFor()
     await page.getByRole('img', { name: /^Collision density across Seattle/ }).waitFor()
     await page.getByRole('group', { name: 'Background photos' }).waitFor()

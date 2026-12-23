@@ -105,7 +105,7 @@ jobs:
         working-directory: frontend
       - run: npm test && npm run build
         working-directory: frontend
-      - run: node --test frontend/scripts/publication-archives.test.mjs
+      - run: node --test frontend/scripts/publication-archives.test.mjs frontend/scripts/preview-navigation.test.mjs
       - name: Save ci-frontend
         uses: actions/upload-artifact@v4
         with:
