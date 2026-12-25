@@ -4,13 +4,13 @@ import { blockLabel, countFor, SHADE_STEPS, shadeStep, subjectFor, timeGrid, WEE
 import { SevereCard } from './SevereCard'
 import styles from './SevereWhen.module.css'
 
-export function SevereWhen({ data, mode, years, stale }: { data: SevereAnalysis; mode: SevereMode | null; years: string; stale: boolean }) {
+export function SevereWhen({ data, mode, years, updating }: { data: SevereAnalysis; mode: SevereMode | null; years: string; updating: string | false }) {
   const grid = timeGrid(data.times, mode)
   const finding = whenFinding(grid, countFor(data.unknownHour, mode), mode)
   const subject = subjectFor(mode)
   return (
     <SevereCard
-      updating={stale && `Updating for ${years}…`}
+      updating={updating}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
       note={<>

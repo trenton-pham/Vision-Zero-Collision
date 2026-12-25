@@ -28,6 +28,12 @@
   .fallback { min-height: 436px; }
   .colStreet { width: 6.5rem; }
   .colNumber { width: 3.25rem; }
+  .colNumber:nth-last-child(2) { width: 2.5rem; }
+  .colNumber:last-child { width: 4.25rem; }
   .table th, .table td { padding: 10px 4px; font-size: .75rem; }
   .table tbody td:nth-child(2) { padding: 10px 8px 10px 4px; }
 }
+.sort { width: 100%; min-height: 44px; margin: -10px 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; border: 0; white-space: nowrap; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.table th[aria-sort] .sort { color: var(--ink); font-weight: 600; }
+.sort small { color: var(--ink-2); font-size: .6875rem; font-weight: 400; }

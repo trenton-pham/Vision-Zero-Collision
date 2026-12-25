@@ -275,6 +275,7 @@ class SevereAnalysis(ApiModel):
     selectedYears: list[int]
     collisions: ModeCounts
     severe: ModeCounts
+    fatal: ModeCounts
     annual: list[SevereAnnual]
     times: list[SevereTimeCell]
     unknownHour: ModeCounts

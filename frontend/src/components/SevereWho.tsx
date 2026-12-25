@@ -42,28 +42,29 @@ function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annu
   )
 }
 
-export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years: string; stale: boolean }) {
+export function SevereWho({ data, years, updating }: { data: SevereAnalysis; years: string; updating: string | false }) {
   const { dataAsOf } = useDatasetMeta()
   const allTotal = modeTotal(data.collisions)
   const severeTotal = modeTotal(data.severe)
+  const fatalTotal = modeTotal(data.fatal)
   const yMax = Math.max(...data.annual.flatMap((row) => SEVERE_MODES.map((mode) => row.severe[mode])))
   const partial = data.annual.find((row) => row.isPartial)
-  const summary = SEVERE_MODES.map((mode) => `${modeSubject[mode]}, ${formatShare(share(data.collisions[mode], allTotal))} of all collisions and ${formatShare(share(data.severe[mode], severeTotal))} of severe ones`).join('. ')
+  const summary = SEVERE_MODES.map((mode) => `${modeSubject[mode]}, ${formatShare(share(data.collisions[mode], allTotal))} of all collisions, ${formatShare(share(data.severe[mode], severeTotal))} of severe ones and ${formatShare(share(data.fatal[mode], fatalTotal))} of fatal ones`).join('. ')
   return (
     <SevereCard
       wide
-      updating={stale && `Updating for ${years}…`}
-      heading={whoHeading(data.collisions, data.severe)}
+      updating={updating}
+      heading={whoHeading(data.severe, data.fatal)}
       subline={`All modes · ${years}`}
-      note={<>Severe means the worst recorded outcome is a serious injury or a death. Each collision has one mode: walking if a pedestrian was involved, otherwise biking, otherwise motor vehicle only. Police reports undercount walking and biking injuries.{partial && ` The hollow dashed bar is ${partial.year}, a partial year (${partialCoverage(partial.year, dataAsOf)}).`}</>}
+      note={<>Severe means the worst recorded outcome is a serious injury or a death. Each collision has one mode: walking if a pedestrian was involved, otherwise biking, otherwise motor vehicle only. Police reports undercount walking and biking injuries. The share of all collisions also shifts with how many minor crashes are recorded.{partial && ` The hollow dashed bar is ${partial.year}, a partial year (${partialCoverage(partial.year, dataAsOf)}).`}</>}
       table={<>
         <table>
-          <caption>Share of collisions and severe collisions by mode, {years}</caption>
-          <thead><tr><th scope="col">Mode</th><th scope="col">All collisions</th><th scope="col">Share of all</th><th scope="col">Severe collisions</th><th scope="col">Share of severe</th></tr></thead>
+          <caption>Share of all, severe and fatal collisions by mode, {years}</caption>
+          <thead><tr><th scope="col">Mode</th><th scope="col">All collisions</th><th scope="col">Share of all</th><th scope="col">Severe collisions</th><th scope="col">Share of severe</th><th scope="col">Fatal collisions</th><th scope="col">Share of fatal</th></tr></thead>
           <tbody>{SEVERE_MODES.map((mode) => <tr key={mode}>
             <th scope="row">{modeSubject[mode]}</th>
             <td>{integer.format(data.collisions[mode])}</td><td>{formatShare(share(data.collisions[mode], allTotal))}</td>
-            <td>{integer.format(data.severe[mode])}</td><td>{formatShare(share(data.severe[mode], severeTotal))}</td>
+            <td>{integer.format(data.severe[mode])}</td><td>{formatShare(share(data.severe[mode], severeTotal))}</td><td>{integer.format(data.fatal[mode])}</td><td>{formatShare(share(data.fatal[mode], fatalTotal))}</td>
           </tr>)}</tbody>
         </table>
         <table>
@@ -79,10 +80,10 @@ export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years:
     >
       <div className={styles.layout}>
         <PairedBars
-          rows={SEVERE_MODES.map((mode) => ({ key: mode, name: modeSubject[mode], first: share(data.collisions[mode], allTotal), second: share(data.severe[mode], severeTotal) }))}
-          firstLabel="Share of all collisions"
-          secondLabel="Share of severe collisions"
-          description={`Share of all collisions and of severe collisions by mode. ${summary}.`}
+          key={data.selectedYears.join()}
+          rows={SEVERE_MODES.map((mode) => ({ key: mode, name: modeSubject[mode], values: [share(data.collisions[mode], allTotal), share(data.severe[mode], severeTotal), share(data.fatal[mode], fatalTotal)] }))}
+          series={[{ label: 'All collisions', tone: 'comparison' }, { label: 'Severe collisions', tone: 'severe' }, { label: 'Fatal collisions', tone: 'fatal' }]}
+          description={`Share of all, severe and fatal collisions by mode. ${summary}.`}
         />
         <div className={styles.multiples} data-dense={data.annual.length > 6 ? '' : undefined} role="img" aria-label={`Severe collisions per year, ${years}. ${SEVERE_MODES.map((mode) => `${modeSubject[mode]}: ${data.annual.map((row) => `${row.year} ${row.severe[mode]}${row.isPartial ? ' (partial)' : ''}`).join(', ')}`).join('. ')}.`}>
           {SEVERE_MODES.map((mode) => <SmallMultiple key={mode} mode={mode} annual={data.annual} max={yMax} dataAsOf={dataAsOf}/>)}

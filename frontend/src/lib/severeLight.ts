@@ -1,5 +1,5 @@
 import type { SevereAnalysis } from './contracts'
-import { countFor, plural, TIME_PATTERN_MIN, type SevereMode } from './severeFindings'
+import { countFor, modeInvolving, plural, PATTERN_MIN, type SevereMode } from './severeFindings'
 
 // Below this many known-light collisions a month's share swings on one or two cases, so it gets no percentage and cannot be the highest or lowest month.
 export const LIGHT_MONTH_MIN = 10
@@ -21,14 +21,15 @@ export function lightMonths(months: SevereAnalysis['months'], mode: SevereMode |
 
 const percentOf = (share: number) => Math.round(share * 100)
 
-export function lightFinding(rows: LightMonth[]) {
+export function lightFinding(rows: LightMonth[], mode: SevereMode | null) {
+  const collisions = `severe collisions${mode ? ` ${modeInvolving[mode]}` : ''}`
   const known = rows.reduce((sum, row) => sum + row.known, 0)
   const unknown = rows.reduce((sum, row) => sum + row.unknown, 0)
   const unknownNote = unknown === 0
     ? 'Every collision has a recorded light condition.'
     : `${plural(unknown, 'collision has', 'collisions have')} an unknown light condition and ${unknown === 1 ? 'is' : 'are'} outlined, not counted.`
-  const note = `Percentages count only collisions with a known light condition, and need at least ${LIGHT_MONTH_MIN} in a month. ${unknownNote} Partial years are left out so months compare fairly.`
-  if (known < TIME_PATTERN_MIN) {
+  const note = `Percentages count only collisions with a known light condition, and need at least ${LIGHT_MONTH_MIN} in a month. ${unknownNote} Partial years are left out so months compare fairly. Winter months also have more hours of darkness.`
+  if (known < PATTERN_MIN) {
     return { heading: 'Too few collisions to compare light conditions', note: `Only ${plural(known, 'collision has', 'collisions have')} a known light condition, which is too few to compare months. ${unknownNote} Partial years are left out.`, highlight: [] as number[] }
   }
   const ranked = rows.filter((row): row is LightMonth & { darkShare: number } => row.darkShare !== null)
@@ -39,9 +40,9 @@ export function lightFinding(rows: LightMonth[]) {
   const high = byShare[0]!
   const low = byShare.at(-1)!
   if (percentOf(high.darkShare) === percentOf(low.darkShare)) {
-    return { heading: `About ${percentOf(high.darkShare)}% happen after dark in every month`, note, highlight: [] as number[] }
+    return { heading: `About ${percentOf(high.darkShare)}% of ${collisions} happened after dark in every month`, note, highlight: [] as number[] }
   }
-  return { heading: `In ${MONTH_NAMES[high.month - 1]} ${percentOf(high.darkShare)}% happen after dark; in ${MONTH_NAMES[low.month - 1]}, ${percentOf(low.darkShare)}%`, note, highlight: [high.month, low.month] }
+  return { heading: `${percentOf(high.darkShare)}% of ${collisions} in ${MONTH_NAMES[high.month - 1]} happened after dark, and ${percentOf(low.darkShare)}% in ${MONTH_NAMES[low.month - 1]}`, note, highlight: [high.month, low.month] }
 }
 
 export const partialMonthsLine = (year: number, dataAsOf: string) =>

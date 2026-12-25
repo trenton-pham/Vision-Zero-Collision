@@ -271,6 +271,7 @@ export const severeResponseSchema = z.discriminatedUnion('status', [
     selectedYears: years,
     collisions: modeCountsSchema,
     severe: modeCountsSchema,
+    fatal: modeCountsSchema,
     annual: z.array(z.object({ year, isPartial: z.boolean(), severe: modeCountsSchema, propertyDamageOnly: z.number().int().nonnegative() })),
     times: z.array(z.object({ day: z.number().int().min(0).max(6), startHour: z.number().int().min(0).max(21), severe: modeCountsSchema })),
     unknownHour: modeCountsSchema,

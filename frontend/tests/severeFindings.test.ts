@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ModeCounts, SevereAnalysis } from '../src/lib/contracts'
-import { blockLabel, formatShare, parseSevereMode, partialCoverage, severeLede, shadeStep, timeGrid, trendFinding, whenFinding, whoHeading } from '../src/lib/severeFindings'
+import { blockLabel, filterSummary, formatShare, parseSevereMode, partialCoverage, severeLede, shadeStep, timeGrid, trendFinding, whenFinding, whoHeading } from '../src/lib/severeFindings'
 
 const counts = (walking: number, biking: number, motor: number): ModeCounts => ({ walking, biking, motor })
 const annual = (year: number, severe: number, damage: number, isPartial = false) => ({ year, isPartial, severe: counts(severe, 0, 0), propertyDamageOnly: damage })
@@ -12,25 +12,38 @@ function times(perBlock: number[], mode: keyof ModeCounts = 'motor'): SevereAnal
 }
 
 describe('severeLede', () => {
-  it.each([
-    [1269, 2021, 2025, '1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death.'],
-    [1, 2021, 2025, '1 collision from 2021 to 2025 was recorded with a serious injury or a death.'],
-    [246, 2025, 2025, '246 collisions in 2025 were recorded with a serious injury or a death.'],
-    [0, 2025, 2025, 'No collisions in 2025 were recorded with a serious injury or a death.'],
-  ])('%i collisions %i-%i', (total, start, end, text) => expect(severeLede(total, start, end)).toBe(text))
+  const lede = (total: number, fatal: number, start: number, end: number) => severeLede(counts(0, 0, total), counts(0, 0, fatal), start, end)
+
+  it('says how many collisions were fatal', () => {
+    expect(lede(1269, 143, 2021, 2025)).toBe('1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death, 143 of them fatal.')
+    expect(lede(246, 0, 2025, 2025)).toBe('246 collisions in 2025 were recorded with a serious injury or a death, none of them fatal.')
+    expect(lede(0, 0, 2025, 2025)).toBe('No collisions in 2025 were recorded with a serious injury or a death.')
+  })
+})
+
+describe('filterSummary', () => {
+  it('counts the selected mode, or says what the filter does', () => {
+    expect(filterSummary(counts(461, 147, 661), counts(76, 10, 57), 'biking')).toBe('147 severe collisions are counted as biking, 10 of them fatal.')
+    expect(filterSummary(counts(1, 0, 0), counts(0, 0, 0), 'walking')).toBe('1 severe collision is counted as walking, none of them fatal.')
+    expect(filterSummary(counts(461, 147, 661), counts(76, 10, 57), null)).toBe('Filters time of day, darkness, streets and street type.')
+  })
 })
 
 describe('whoHeading', () => {
-  it('names the non-motor mode most over-represented among severe collisions', () => {
-    expect(whoHeading(counts(1909, 1143, 31831), counts(461, 147, 661))).toBe('People walking are in 5.5% of collisions and 36% of severe ones')
+  it('leads with the fatal share when there are enough deaths', () => {
+    expect(whoHeading(counts(461, 147, 661), counts(76, 10, 57))).toBe('People walking are in 53% of fatal collisions and 36% of severe ones')
   })
 
-  it('switches to biking when biking is the more over-represented mode', () => {
-    expect(whoHeading(counts(100, 100, 800), counts(10, 40, 50))).toBe('People biking are in 10% of collisions and 40% of severe ones')
+  it('uses only the severe share below 30 fatal collisions', () => {
+    expect(whoHeading(counts(83, 38, 125), counts(17, 2, 10))).toBe('People walking are in 34% of severe collisions')
+  })
+
+  it('names biking when it has more severe collisions than walking', () => {
+    expect(whoHeading(counts(10, 40, 50), counts(5, 10, 15))).toBe('People biking are in 33% of fatal collisions and 40% of severe ones')
   })
 
   it('falls back without a non-motor severe collision', () => {
-    expect(whoHeading(counts(10, 10, 80), counts(0, 0, 5))).toBe('Serious and fatal collisions by mode')
+    expect(whoHeading(counts(0, 0, 5), counts(0, 0, 1))).toBe('Serious and fatal collisions by mode')
   })
 })
 
@@ -69,6 +82,13 @@ describe('time of day', () => {
     expect(whenFinding(timeGrid(times([30, 0, 0, 0, 0, 0, 0, 0]), null), 0, null).heading).toContain('100%')
   })
 
+  it('adds a weekend peak outside the headline hours', () => {
+    const data = times([0, 5, 5, 5, 5, 100, 100, 5]).map((cell) => cell.startHour === 0 ? { ...cell, severe: counts(0, 0, cell.day >= 5 ? 20 : 10) } : cell)
+    const finding = whenFinding(timeGrid(data, null), 0, null)
+    expect(finding.heading).toContain('between 3 pm and 9 pm')
+    expect(finding.note).toMatch(/^Between midnight and 3 am, 44% fall on a Saturday or Sunday\. /)
+  })
+
   it('shades with exactly five steps relative to the busiest cell', () => {
     expect([0, 9, 10, 20, 30, 49, 50].map((count) => shadeStep(count, 50))).toEqual([0, 0, 1, 2, 3, 4, 4])
     expect(shadeStep(0, 0)).toBe(0)
@@ -76,26 +96,32 @@ describe('time of day', () => {
 })
 
 describe('trendFinding', () => {
+  const six = (severe: number[], damage: number[]) => severe.map((value, index) => annual(2015 + index, value, damage[index]!))
+  const steady = (first: number, last: number) => [first, first, first, last, last, last]
+
   it.each([
-    [[annual(2021, 221, 5764), annual(2025, 246, 3800)], 'Severe collisions rose 11% while minor-crash records fell 34%'],
-    [[annual(2021, 100, 100), annual(2022, 120, 130)], 'Severe collisions rose 20% and minor-crash records rose 30%'],
-    [[annual(2021, 100, 100), annual(2022, 80, 50)], 'Severe collisions fell 20% and minor-crash records fell 50%'],
-    [[annual(2021, 100, 100), annual(2022, 80, 130)], 'Severe collisions fell 20% while minor-crash records rose 30%'],
-    [[annual(2021, 100, 100), annual(2022, 100, 50)], 'Severe collisions stayed the same while minor-crash records fell 50%'],
-    [[annual(2021, 100, 100), annual(2022, 120, 100)], 'Severe collisions rose 20% while minor-crash records stayed the same'],
-    [[annual(2021, 1000, 100), annual(2022, 1002, 100)], 'Severe collisions and minor-crash records both stayed about the same'],
-    [[annual(2021, 100, 100), annual(2022, 100, 100)], 'Severe collisions and minor-crash records both stayed about the same'],
-    [[annual(2021, 1000, 100), annual(2022, 1002, 130)], 'Severe collisions stayed about the same while minor-crash records rose 30%'],
-    [[annual(2021, 0, 100), annual(2022, 4, 80)], 'Severe collisions rose from 0 to 4 while minor-crash records fell 20%'],
-  ])('words %#', (rows, heading) => {
-    expect(trendFinding(rows).heading).toBe(heading)
+    [steady(100, 120), steady(100, 50), 'Severe collisions rose 20% while minor-crash records fell 50%'],
+    [steady(100, 120), steady(100, 130), 'Severe collisions rose 20% and minor-crash records rose 30%'],
+    [steady(100, 80), steady(100, 50), 'Severe collisions fell 20% and minor-crash records fell 50%'],
+    [steady(100, 100), steady(100, 50), 'Severe collisions stayed the same while minor-crash records fell 50%'],
+    [steady(1000, 1002), steady(100, 100), 'Severe collisions and minor-crash records both stayed about the same'],
+    [steady(0, 4), steady(100, 80), 'Severe collisions rose from 0 to 4 while minor-crash records fell 20%'],
+  ])('words six complete years %#', (severe, damage, heading) => {
+    expect(trendFinding(six(severe, damage)).heading).toBe(heading)
   })
 
-  it('compares the first and last complete years and ignores a partial year', () => {
-    const result = trendFinding([annual(2021, 100, 200), annual(2022, 150, 100), annual(2026, 1, 1, true)])
-    expect(result.heading).toBe('Severe collisions rose 50% while minor-crash records fell 50%')
-    expect(result.note).toBe('Compares 2021 with 2022, the first and last complete years selected.')
+  it('averages three years at each end, so one unusual year does not set the claim', () => {
+    const result = trendFinding([...six([162, 203, 195, 186, 299, 246, 246], [900, 900, 900, 700, 450, 450, 450]), annual(2026, 1, 1, true)])
+    expect(result.heading).toBe('Severe collisions rose 41% while minor-crash records fell 50%')
+    expect(result.note).toBe('Compares the yearly average for 2015–2017 with 2019–2021.')
     expect(result.damageFell).toBe(true)
+  })
+
+  it('states counts instead of a percentage below six complete years', () => {
+    const result = trendFinding([annual(2021, 221, 5764), annual(2022, 257, 5278), annual(2025, 246, 3800), annual(2026, 1, 1, true)])
+    expect(result.heading).toBe('Severe collisions went from 221 to 246 while minor-crash records went from 5,764 to 3,800')
+    expect(result.note).toContain('Compares 2021 with 2025, the first and last complete years selected.')
+    expect(trendFinding([annual(2024, 246, 10), annual(2025, 246, 9)]).heading).toContain('Severe collisions stayed at 246')
   })
 
   it('does not say minor crashes fell when they rose', () => {

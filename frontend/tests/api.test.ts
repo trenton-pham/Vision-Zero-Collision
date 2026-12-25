@@ -46,7 +46,7 @@ describe('severe collisions', () => {
   const counts = { walking: 1, biking: 2, motor: 3 }
   const withSevere = { ...releaseManifest, files: { ...releaseManifest.files, 'severe/2021-2023.json': { sha256: 'b'.repeat(64), size: 100 } } }
   const available = {
-    status: 'available', selectedYears: [2021, 2022, 2023], collisions: counts, severe: counts,
+    status: 'available', selectedYears: [2021, 2022, 2023], collisions: counts, severe: counts, fatal: counts,
     annual: [{ year: 2021, isPartial: false, severe: counts, propertyDamageOnly: 4 }],
     times: [{ day: 0, startHour: 0, severe: counts }], unknownHour: counts,
     months: [{ month: 1, dark: counts, twilight: counts, daylight: counts, unknown: counts }], monthYears: [2021],

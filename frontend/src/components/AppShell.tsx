@@ -45,7 +45,7 @@ function YearRangeControl() {
       >
         <Slider.Track className={styles.track}><Slider.Range className={styles.range}/></Slider.Track>
         <Slider.Thumb className={styles.thumb} aria-label="Start year" />
-        <Slider.Thumb className={`${styles.thumb} ${styles.partialThumb}`} aria-label="End year" />
+        <Slider.Thumb className={`${styles.thumb} ${partial ? styles.partialThumb : ''}`} aria-label="End year" />
       </Slider.Root>
       {partial && <span className={styles.partial}>Partial through {receivedThroughDate}</span>}
     </div>

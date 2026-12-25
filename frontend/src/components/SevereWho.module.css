@@ -15,6 +15,7 @@
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) {
   .multiples { gap: 10px; }
+  .multiples:not([data-dense]) h3 { min-height: 2.6em; display: flex; align-items: flex-end; }
   .multiples[data-dense] { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .multiples[data-dense] .plot { height: 110px; }
 }
