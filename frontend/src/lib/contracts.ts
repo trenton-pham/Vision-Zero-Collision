@@ -240,6 +240,49 @@ export const downtownComparisonResponseSchema = z.object({
 })
 export type DowntownComparisonResponse = z.infer<typeof downtownComparisonResponseSchema>
 
+const modeCountsSchema = z.object({
+  walking: z.number().int().nonnegative(),
+  biking: z.number().int().nonnegative(),
+  motor: z.number().int().nonnegative(),
+})
+export type ModeCounts = z.infer<typeof modeCountsSchema>
+
+const severeStreetGroupSchema = z.object({ key: z.string(), label: z.string(), miles: z.number(), severe: modeCountsSchema })
+const nullablePerMile = z.number().nullable()
+
+export const severeResponseSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('unavailable'), selectedYears: years }),
+  z.object({
+    status: z.literal('available'),
+    selectedYears: years,
+    collisions: modeCountsSchema,
+    severe: modeCountsSchema,
+    annual: z.array(z.object({ year, isPartial: z.boolean(), severe: modeCountsSchema, propertyDamageOnly: z.number().int().nonnegative() })),
+    times: z.array(z.object({ day: z.number().int().min(0).max(6), startHour: z.number().int().min(0).max(21), severe: modeCountsSchema })),
+    unknownHour: modeCountsSchema,
+    months: z.array(z.object({
+      month: z.number().int().min(1).max(12),
+      dark: modeCountsSchema,
+      twilight: modeCountsSchema,
+      daylight: modeCountsSchema,
+      unknown: modeCountsSchema,
+    })),
+    monthYears: years,
+    streetTypes: z.array(severeStreetGroupSchema),
+    speedLimits: z.array(severeStreetGroupSchema),
+    unmatchedStreet: modeCountsSchema,
+    corridors: z.array(z.object({
+      name: z.string(),
+      miles: z.number(),
+      severe: modeCountsSchema,
+      perMile: z.object({ all: nullablePerMile, walking: nullablePerMile, biking: nullablePerMile, motor: nullablePerMile }),
+    })),
+    points: z.array(z.object({ lat: z.number(), lng: z.number(), mode: z.enum(['walking', 'biking', 'motor']) })),
+  }),
+])
+export type SevereResponse = z.infer<typeof severeResponseSchema>
+export type SevereAnalysis = Extract<SevereResponse, { status: 'available' }>
+
 const digestSchema = z.string().regex(/^[a-f0-9]{64}$/)
 const releasePathSchema = z.string().regex(/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+$/).refine((path) => !path.split('/').includes('..'))
 export const releaseManifestSchema = z.object({

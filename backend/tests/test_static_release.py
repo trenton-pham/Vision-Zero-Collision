@@ -188,6 +188,7 @@ def test_assembler_ignores_orphaned_export_releases(tmp_path):
     assert len(list((site / "data/releases").iterdir())) == 1
     assert (site / "neighborhoods.html").read_bytes() == (site / "index.html").read_bytes()
     assert (site / "citywide.html").read_bytes() == (site / "index.html").read_bytes()
+    assert (site / "severe.html").read_bytes() == (site / "index.html").read_bytes()
 
 
 def test_preflight_distinguishes_first_deployment_and_missing_archive(tmp_path, monkeypatch):
@@ -223,7 +224,7 @@ def smoke_remote(tmp_path, monkeypatch):
         failures = remote.failures.get(name, [])
         if failures:
             raise HTTPError(request.full_url, failures.pop(0), 'Unavailable', {'CF-Ray': 'test-ray'}, io.BytesIO())
-        path = site / ('index.html' if name in {'neighborhoods', 'citywide'} else name)
+        path = site / ('index.html' if name in {'neighborhoods', 'citywide', 'severe'} else name)
         if not path.is_file():
             raise HTTPError(request.full_url, 404, 'Not found', {}, None)
         response = MagicMock()
@@ -249,6 +250,17 @@ def test_smoke_recovers_from_temporary_server_errors(smoke_remote, status, name,
     assert smoke_remote.delays == [2]
     assert smoke_remote.requests.count('data/releases/missing/not-found.json') == 1
     assert f'HTTP {status}, attempt 1/5, CF-Ray test-ray' in capsys.readouterr().err
+
+
+@pytest.mark.parametrize('has_severe', [True, False])
+def test_smoke_requests_the_severe_page_only_when_the_site_has_it(smoke_remote, has_severe):
+    from backend.scripts.static_release import smoke
+
+    if not has_severe:
+        (smoke_remote.site / 'severe.html').unlink()
+        smoke_remote.failures['severe'] = [404]
+    smoke('https://preview.example.workers.dev', smoke_remote.site)
+    assert smoke_remote.requests.count('severe') == int(has_severe)
 
 
 def test_smoke_stops_after_five_server_errors(smoke_remote):

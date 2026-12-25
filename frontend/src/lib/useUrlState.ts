@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useDatasetMeta } from './dataset'
 import { isCitywideSeverity, type CitywideSeverity } from './severity'
 import { parseMapMetric, type MapMetric } from './mapMetrics'
+import { parseSevereMode, type SevereMode } from './severeFindings'
 import type { TrendGrain } from './contracts'
 import { trendMonthRange, type MonthRange } from './trendRange'
 
@@ -41,6 +42,8 @@ export function useDashboardParams() {
   const canonicalNeighborhoods = JSON.stringify(neighborhoods)
   const rawMetric = searchParams.get('metric')
   const mapMetric = parseMapMetric(rawMetric)
+  const rawMode = searchParams.get('mode')
+  const severeMode = parseSevereMode(rawMode)
   const rawGrain = searchParams.get('grain')
   const trendGrain: TrendGrain = rawGrain === 'monthly' || rawGrain === 'weekly' ? rawGrain : 'annual'
   const cityLayer: 'kde' | 'heatmap' = searchParams.get('layer') === 'kde' ? 'kde' : 'heatmap'
@@ -53,9 +56,10 @@ export function useDashboardParams() {
 
   useEffect(() => {
     const invalidMetric = rawMetric !== null && rawMetric !== mapMetric
+    const invalidMode = rawMode !== null && rawMode !== severeMode
     const invalidSeverity = rawSeverity !== null && rawSeverity !== canonicalSeverity
     const invalidNeighborhoods = rawNeighborhoods !== canonicalNeighborhoods
-    if (!invalidMetric && !invalidSeverity && !invalidNeighborhoods) return
+    if (!invalidMetric && !invalidMode && !invalidSeverity && !invalidNeighborhoods) return
     setSearchParams((current) => {
       const next = new URLSearchParams(current)
       if (invalidNeighborhoods) {
@@ -63,13 +67,14 @@ export function useDashboardParams() {
         neighborhoods.forEach((id) => next.append('neighborhood', id))
       }
       if (invalidMetric) next.delete('metric')
+      if (invalidMode) next.delete('mode')
       if (invalidSeverity) {
         if (canonicalSeverity) next.set('severity', canonicalSeverity)
         else next.delete('severity')
       }
       return next
     }, { replace: true })
-  }, [rawMetric, mapMetric, rawSeverity, canonicalSeverity, rawNeighborhoods, canonicalNeighborhoods, neighborhoods, setSearchParams])
+  }, [rawMetric, mapMetric, rawMode, severeMode, rawSeverity, canonicalSeverity, rawNeighborhoods, canonicalNeighborhoods, neighborhoods, setSearchParams])
 
   const update = useCallback(
     (changes: Record<string, string | number | null>) => {
@@ -90,6 +95,7 @@ export function useDashboardParams() {
     endYear,
     neighborhoods,
     mapMetric,
+    severeMode,
     trendGrain,
     trendBounds,
     trendRange,
@@ -111,6 +117,7 @@ export function useDashboardParams() {
         return next
       }, { replace })
     },
+    setSevereMode: (mode: SevereMode | null) => update({ mode }),
     setMapMetric: (metric: MapMetric) => update({ metric }),
     setTrendGrain: (grain: TrendGrain) => update({ grain: grain === 'annual' ? null : grain }),
     setTrendRange: ({ from, through }: MonthRange) => {

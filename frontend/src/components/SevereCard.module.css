@@ -1,0 +1,24 @@
+.card { min-width: 0; display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-rest); }
+.wide { grid-column: 1 / -1; }
+.heading { max-width: 36ch; margin: 0; color: var(--ink); font: 300 1.75rem/1.2 var(--font-display); letter-spacing: -.005em; text-wrap: balance; }
+.heading:has(.held) { display: grid; }
+.heading:has(.held) > span { grid-area: 1 / 1; }
+.held { visibility: hidden; }
+.wide .heading { max-width: 60ch; }
+.subline { margin: 8px 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.5; }
+.body { flex: 1; margin-top: 20px; }
+.note { max-width: 75ch; margin: 20px 0 0; color: var(--ink-2); font-size: .8125rem; line-height: 1.6; }
+.disclosure { margin-top: 4px; color: var(--ink-2); font-size: .875rem; }
+.disclosure summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); }
+.disclosure summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-control); }
+.tables { min-width: 0; }
+.tables table { width: 100%; margin-bottom: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tables caption { padding: 8px 0; text-align: left; color: var(--ink); font-weight: 500; }
+.tables th, .tables td { padding: 10px 8px; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; }
+.tables th:first-child { text-align: left; }
+.tables thead th { color: var(--ink); font-weight: 500; }
+@media (max-width: 600px) {
+  .card { padding: 20px 16px; }
+  .heading { font-size: 1.5rem; }
+  .tables th, .tables td { padding: 10px 4px; font-size: .75rem; }
+}

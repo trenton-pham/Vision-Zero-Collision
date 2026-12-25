@@ -10,7 +10,7 @@ import { datasetMeta } from './fixtures'
 function Harness() {
   const state = useDashboardParams()
   const location = useLocation()
-  return <><output>{state.startYear}/{state.endYear}/{state.neighborhoods.join(',')}/{state.mapMetric}/{state.trendGrain}</output><output data-testid="severities">{state.severities.join(',')}</output><output data-testid="url">{location.search}</output><button onClick={() => state.setNeighborhoods(['ballard'])}>Select</button><button onClick={() => state.setTrendGrain('monthly')}>Monthly</button></>
+  return <><output>{state.startYear}/{state.endYear}/{state.neighborhoods.join(',')}/{state.mapMetric}/{state.trendGrain}</output><output data-testid="mode">{String(state.severeMode)}</output><output data-testid="severities">{state.severities.join(',')}</output><output data-testid="url">{location.search}</output><button onClick={() => state.setNeighborhoods(['ballard'])}>Select</button><button onClick={() => state.setTrendGrain('monthly')}>Monthly</button></>
 }
 
 describe('URL-backed dashboard state', () => {
@@ -58,6 +58,18 @@ describe('URL-backed dashboard state', () => {
     render(<MemoryRouter initialEntries={['/citywide?severity=bogus,unknown,fatal']}><Harness/></MemoryRouter>)
     expect(screen.getByTestId('severities')).toHaveTextContent('unknown,fatal')
     await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('severity=unknown%2Cfatal'))
+  })
+
+  it.each(['walking', 'biking', 'motor'])('restores the severe mode %s', (mode) => {
+    render(<MemoryRouter initialEntries={[`/severe?mode=${mode}`]}><Harness/></MemoryRouter>)
+    expect(screen.getByTestId('mode')).toHaveTextContent(mode)
+  })
+
+  it.each(['', 'bogus', 'Walking'])('removes the invalid severe mode %j from the URL and keeps the other parameters', async (mode) => {
+    render(<MemoryRouter initialEntries={[`/severe?start=2021&end=2025&mode=${mode}`]}><Harness/></MemoryRouter>)
+    expect(screen.getByTestId('mode')).toHaveTextContent('null')
+    await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('?start=2021&end=2025'))
+    expect(screen.getByTestId('url')).not.toHaveTextContent('mode')
   })
 
   it.each(['collisionCount', 'totalSeverity', 'pedestrianCollisions', 'fatalities'])('restores the supported map metric %s', (metric) => {
