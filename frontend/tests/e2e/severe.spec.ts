@@ -211,6 +211,10 @@ test('changing years holds the layout and never pairs an old finding with new ye
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('heading', { level: 2, name: 'Updating for 2016–2026…', exact: true })).toHaveCount(6)
   await expect(page.getByRole('heading', { level: 2, name: /minor-crash records/ })).toHaveCount(0)
+  await expect(page.locator('main section > p:first-of-type').filter({ hasText: '2016–2026' })).toHaveCount(0)
+  await expect(page.getByRole('table', { name: /2016–2026/ })).toHaveCount(0)
+  await expect(page.getByRole('img', { name: /2016–2026/ })).toHaveCount(0)
+  await expect(streetTable(page)).toHaveAccessibleName(/2015–2026/)
   expect(Math.abs(await height() - before)).toBeLessThanOrEqual(1)
   release()
   await expect(page.getByRole('heading', { level: 2, name: /minor-crash records/ })).toBeVisible()
@@ -232,6 +236,22 @@ test('yearly mode counts never cover a bar or each other', async ({ page }) => {
     expect(labels, range).toBeGreaterThanOrEqual(3)
     expect(covered, range).toEqual([])
   }
+})
+
+test('going from two years to one never moves the page', async ({ page }) => {
+  await page.goto('/severe?start=2024&end=2025')
+  const card = page.locator('main section').first()
+  await expect(streetTable(page)).toBeVisible()
+  const top = async () => (await card.boundingBox())!.y + await page.evaluate(() => scrollY)
+  const before = await top()
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/severe/*.json', async (route) => { await held; await route.continue() })
+  await page.getByRole('slider', { name: 'Start year' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', { level: 2, name: 'Updating for 2025…', exact: true })).toHaveCount(6)
+  expect(Math.abs(await top() - before)).toBeLessThanOrEqual(1)
+  release()
 })
 
 test('trend labels never overlap', async ({ page }) => {
@@ -458,7 +478,7 @@ test('changing the mode moves the street type bars, changing years does not, and
 test('deaths, the mode total and the averaged trend come from the release', async ({ page, request }) => {
   const data = await severe(request, 2021, 2025)
   await page.goto('/severe?start=2021&end=2025&mode=biking')
-  await expect(page.getByText(`147 involved people biking, ${data.fatal.biking} of them fatal.`)).toBeVisible()
+  await expect(page.getByText(`147 are counted as biking, ${data.fatal.biking} of them fatal.`)).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: 'People biking, 2021–2025: 147 severe collisions.' })).toHaveCount(1)
   await page.getByText('Show data table').first().click()
   const shares = page.getByRole('table', { name: /^Share of collisions and severe collisions by mode/ })

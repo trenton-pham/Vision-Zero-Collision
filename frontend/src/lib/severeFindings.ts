@@ -9,7 +9,7 @@ export const modeLabel: Record<SevereMode, string> = { walking: 'Walking', bikin
 export const modeSubject: Record<SevereMode, string> = { walking: 'People walking', biking: 'People biking', motor: 'Motor vehicle only' }
 export const modeInvolving: Record<SevereMode, string> = { walking: 'involving people walking', biking: 'involving people biking', motor: 'involving only motor vehicles' }
 
-const modeInvolved: Record<SevereMode, string> = { walking: 'involved people walking', biking: 'involved people biking', motor: 'involved only motor vehicles' }
+const modeCounted: Record<SevereMode, string> = { walking: 'counted as walking', biking: 'counted as biking', motor: 'counted as motor vehicle only' }
 
 export function parseSevereMode(value: string | null): SevereMode | null {
   return SEVERE_MODES.find((mode) => mode === value) ?? null
@@ -28,7 +28,7 @@ export function severeLede(severe: ModeCounts, fatal: ModeCounts, mode: SevereMo
   const when = startYear === endYear ? `in ${startYear}` : `from ${startYear} to ${endYear}`
   if (total === 0) return `No collisions ${when} were recorded with a serious injury or a death.`
   const all = `${plural(total, 'collision', 'collisions')} ${when} ${total === 1 ? 'was' : 'were'} recorded with a serious injury or a death, ${ofThemFatal(modeTotal(fatal))}.`
-  return mode ? `${all} ${integer.format(severe[mode])} ${modeInvolved[mode]}, ${ofThemFatal(fatal[mode])}.` : all
+  return mode ? `${all} ${integer.format(severe[mode])} ${severe[mode] === 1 ? 'is' : 'are'} ${modeCounted[mode]}, ${ofThemFatal(fatal[mode])}.` : all
 }
 
 export function share(count: number, total: number) {

@@ -53,7 +53,7 @@ function MiniLine({ title, color, rows, showAxis, dataAsOf }: { title: string; c
   )
 }
 
-export function SevereTrend({ data, years, stale }: { data: SevereAnalysis; years: string; stale: boolean }) {
+export function SevereTrend({ data, years, updating }: { data: SevereAnalysis; years: string; updating: string | false }) {
   const { dataAsOf } = useDatasetMeta()
   const finding = trendFinding(data.annual)
   const severe = data.annual.map((row) => ({ year: row.year, partial: row.isPartial, value: modeTotal(row.severe) }))
@@ -62,7 +62,7 @@ export function SevereTrend({ data, years, stale }: { data: SevereAnalysis; year
   const describe = (name: string, rows: Point[]) => `${name}: ${rows.map((row) => `${row.year} ${integer.format(row.value)}${row.partial ? ' (partial)' : ''}`).join(', ')}`
   return (
     <SevereCard
-      updating={stale && `Updating for ${years}…`}
+      updating={updating}
       heading={finding.heading}
       subline={`All modes · ${years}`}
       note={<>{finding.note}{finding.damageFell && ' Fewer minor crashes are being recorded, which raises average severity. The records do not say why.'}{partial && ` ${partial.year} is partial (${partialCoverage(partial.year, dataAsOf)}). The dashed line and hollow point show it, and the comparison leaves it out.`}</>}

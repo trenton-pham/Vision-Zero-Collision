@@ -19,6 +19,8 @@ const choices: { value: SevereMode | null; label: string }[] = [
   ...SEVERE_MODES.map((mode) => ({ value: mode, label: modeLabel[mode] })),
 ]
 
+const labelYears = (start: number, end: number) => start === end ? String(start) : yearSpan([start, end])
+
 export function SevereCollisions() {
   const { startYear, endYear, severeMode, setSevereMode } = useDashboardParams()
   const { release } = useRelease()
@@ -27,16 +29,19 @@ export function SevereCollisions() {
     placeholderData: (previous, previousQuery) => previousQuery?.queryKey[1] === release.releaseId ? previous : undefined,
     staleTime: Infinity,
   })
-  const years = startYear === endYear ? String(startYear) : yearSpan([startYear, endYear])
+  const requestedYears = labelYears(startYear, endYear)
   const data = query.data?.status === 'available' ? query.data : undefined
   const stale = query.isPlaceholderData
+  const updating = stale && `Updating for ${requestedYears}…`
+  // While new years load, the cards still hold the previous data, so they keep its label.
+  const years = data ? labelYears(data.selectedYears[0]!, data.selectedYears.at(-1)!) : requestedYears
   const total = data ? modeTotal(data.severe) : 0
   return (
     <div className={styles.page}>
       <header className={styles.command}>
         <div>
           <h1>Serious &amp; fatal collisions</h1>
-          <p className={styles.lede}>{stale && <span>{`Updating for ${years}…`}</span>}<span className={stale ? styles.held : undefined}>{data ? severeLede(data.severe, data.fatal, severeMode, startYear, endYear) : ' '}</span></p>
+          <p className={styles.lede}>{updating && <span>{updating}</span>}<span className={stale ? styles.held : undefined}>{data ? severeLede(data.severe, data.fatal, severeMode, data.selectedYears[0]!, data.selectedYears.at(-1)!) : ' '}</span></p>
         </div>
         {query.data?.status !== 'unavailable' && <fieldset className={styles.mode}>
           <legend className="sr-only">Show only one mode in the time of day, darkness, streets and street type cards</legend>
@@ -65,12 +70,12 @@ export function SevereCollisions() {
       {data && total === 0 && !stale && <EmptyState title={`No serious or fatal collisions in ${years}`} body="Choose a wider range of years to see who is involved, when, and the trend."/>}
       {data && (total > 0 || stale) && (
         <div className={styles.grid} aria-busy={stale}>
-          <SevereWho data={data} years={years} stale={stale}/>
-          <SevereWhen data={data} mode={severeMode} years={years} stale={stale}/>
-          <SevereDarkness data={data} mode={severeMode} years={years} stale={stale}/>
-          <SevereStreets data={data} mode={severeMode} years={years} stale={stale}/>
-          <SevereStreetType data={data} mode={severeMode} years={years} stale={stale}/>
-          <SevereTrend data={data} years={years} stale={stale}/>
+          <SevereWho data={data} years={years} updating={updating}/>
+          <SevereWhen data={data} mode={severeMode} years={years} updating={updating}/>
+          <SevereDarkness data={data} mode={severeMode} updating={updating}/>
+          <SevereStreets data={data} mode={severeMode} years={years} updating={updating}/>
+          <SevereStreetType data={data} mode={severeMode} years={years} updating={updating}/>
+          <SevereTrend data={data} years={years} updating={updating}/>
         </div>
       )}
     </div>

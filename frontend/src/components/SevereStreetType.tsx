@@ -6,7 +6,7 @@ import { PairedBars } from './PairedBars'
 import { SevereCard } from './SevereCard'
 import styles from './SevereStreetType.module.css'
 
-export function SevereStreetType({ data, mode, years, stale }: { data: SevereAnalysis; mode: SevereMode | null; years: string; stale: boolean }) {
+export function SevereStreetType({ data, mode, years, updating }: { data: SevereAnalysis; mode: SevereMode | null; years: string; updating: string | false }) {
   const subject = subjectFor(mode)
   const { rows, matched } = typeRows(data.streetTypes, mode)
   const speeds = typeRows(data.speedLimits, mode).rows
@@ -14,7 +14,7 @@ export function SevereStreetType({ data, mode, years, stale }: { data: SevereAna
   const summary = rows.map((row) => `${row.label}, ${formatShare(row.mileShare)} of street miles and ${formatShare(row.severeShare)} of severe collisions`).join('. ')
   return (
     <SevereCard
-      updating={stale && `Updating for ${years}…`}
+      updating={updating}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
       note={<>This shows where severe collisions concentrate, not risk per trip. Busy streets carry more people. A speed limit with few street miles can have a high per-mile figure. Shares of severe collisions use the {integer.format(matched)} collisions matched to a street. {unmatchedNote(data.unmatchedStreet, mode)}</>}

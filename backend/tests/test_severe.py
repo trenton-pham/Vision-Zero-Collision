@@ -203,6 +203,12 @@ def test_checked_in_snapshot_matches_independent_counts(store: DataStore):
     assert [total(a.severe) for a in full.annual] == [162, 203, 195, 186, 193, 170, 221, 257, 299, 246, 246, 123]
 
 
+def test_per_mile_keeps_enough_digits_for_the_page_to_round_once(store: DataStore):
+    rainier = next(row for row in store.severe_analysis(2015, 2015).corridors if row.name == "RAINIER AVE S")
+    assert total(rainier.severe) == 10 and rainier.miles == 8.02
+    assert f"{rainier.perMile.all:.1f}" == "1.2"
+
+
 def test_invalid_years_still_raise(store: DataStore):
     with pytest.raises(ValueError):
         store.severe_analysis(2026, 2015)

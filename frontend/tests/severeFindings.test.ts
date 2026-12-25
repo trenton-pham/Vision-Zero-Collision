@@ -21,7 +21,7 @@ describe('severeLede', () => {
   })
 
   it('adds the selected mode to the citywide total', () => {
-    expect(severeLede(counts(461, 147, 661), counts(60, 5, 78), 'biking', 2021, 2025)).toBe('1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death, 143 of them fatal. 147 involved people biking, 5 of them fatal.')
+    expect(severeLede(counts(461, 147, 661), counts(60, 5, 78), 'biking', 2021, 2025)).toBe('1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death, 143 of them fatal. 147 are counted as biking, 5 of them fatal.')
   })
 })
 

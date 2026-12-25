@@ -42,7 +42,7 @@ function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annu
   )
 }
 
-export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years: string; stale: boolean }) {
+export function SevereWho({ data, years, updating }: { data: SevereAnalysis; years: string; updating: string | false }) {
   const { dataAsOf } = useDatasetMeta()
   const allTotal = modeTotal(data.collisions)
   const severeTotal = modeTotal(data.severe)
@@ -52,7 +52,7 @@ export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years:
   return (
     <SevereCard
       wide
-      updating={stale && `Updating for ${years}…`}
+      updating={updating}
       heading={whoHeading(data.collisions, data.severe)}
       subline={`All modes · ${years}`}
       note={<>Severe means the worst recorded outcome is a serious injury or a death. Each collision has one mode: walking if a pedestrian was involved, otherwise biking, otherwise motor vehicle only. Police reports undercount walking and biking injuries.{partial && ` The hollow dashed bar is ${partial.year}, a partial year (${partialCoverage(partial.year, dataAsOf)}).`}</>}

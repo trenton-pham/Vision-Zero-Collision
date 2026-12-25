@@ -176,7 +176,7 @@ def severe_analysis(
     }
 
     def per_mile(count: int, miles: float) -> float | None:
-        return round(count / miles, 2) if count >= PER_MILE_MIN_COUNT and miles >= PER_MILE_MIN_MILES else None
+        return round(count / miles, 4) if count >= PER_MILE_MIN_COUNT and miles >= PER_MILE_MIN_MILES else None
 
     def group(order: list[tuple[str, str]], tally: Counter, miles: dict[str, float]) -> list[SevereStreetGroup]:
         return [

@@ -10,7 +10,7 @@ const MapNotLoaded = () => <p className={styles.unavailable} role="note">The map
 
 const SevereStreetMap = lazy(() => import('./SevereStreetMap').then((module) => ({ default: module.SevereStreetMap }), () => ({ default: MapNotLoaded })))
 
-export function SevereStreets({ data, mode, years, stale }: { data: SevereAnalysis; mode: SevereMode | null; years: string; stale: boolean }) {
+export function SevereStreets({ data, mode, years, updating }: { data: SevereAnalysis; mode: SevereMode | null; years: string; updating: string | false }) {
   const subject = subjectFor(mode)
   const rows = rankStreets(data.corridors, mode)
   const finding = streetFinding(rows, countFor(data.severe, mode), mode)
@@ -22,7 +22,7 @@ export function SevereStreets({ data, mode, years, stale }: { data: SevereAnalys
   return (
     <SevereCard
       wide
-      updating={stale && `Updating for ${years}…`}
+      updating={updating}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
       note={<>{max > 0 && max < STAND_APART_MIN && 'Counts this small can change the order from year to year. '}At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. Street miles count a divided street once. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions, and sorting only reorders them. {perMileExplanation}</>}

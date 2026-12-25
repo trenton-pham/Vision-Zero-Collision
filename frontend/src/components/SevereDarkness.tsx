@@ -7,10 +7,9 @@ import { lightFinding, lightMonths, MONTH_NAMES, monthAbbreviation, partialMonth
 import { SevereCard } from './SevereCard'
 import styles from './SevereDarkness.module.css'
 
-export function SevereDarkness({ data, mode, years, stale }: { data: SevereAnalysis; mode: SevereMode | null; years: string; stale: boolean }) {
+export function SevereDarkness({ data, mode, updating }: { data: SevereAnalysis; mode: SevereMode | null; updating: string | false }) {
   const { dataAsOf } = useDatasetMeta()
   const subject = subjectFor(mode)
-  const updating = stale && `Updating for ${years}…`
   if (data.monthYears.length === 0) {
     const partial = data.annual.find((row) => row.isPartial)
     return <SevereCard updating={updating} heading="No complete year selected" subline={partial ? partialMonthsLine(partial.year, dataAsOf) : 'Add a complete year to see darkness by month.'}>{null}</SevereCard>
