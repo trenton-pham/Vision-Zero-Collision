@@ -1,0 +1,71 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { SevereTrend } from '../components/SevereTrend'
+import { SevereWhen } from '../components/SevereWhen'
+import { SevereWho } from '../components/SevereWho'
+import { EmptyState, ErrorState, LoadingState } from '../components/States'
+import { severeQuery } from '../lib/api'
+import { useRelease } from '../lib/dataset'
+import { yearSpan } from '../lib/format'
+import { modeLabel, modeTotal, SEVERE_MODES, severeLede, type SevereMode } from '../lib/severeFindings'
+import { useDashboardParams } from '../lib/useUrlState'
+import styles from './SevereCollisions.module.css'
+
+const choices: { value: SevereMode | null; label: string }[] = [
+  { value: null, label: 'All' },
+  ...SEVERE_MODES.map((mode) => ({ value: mode, label: modeLabel[mode] })),
+]
+
+export function SevereCollisions() {
+  const { startYear, endYear, severeMode, setSevereMode } = useDashboardParams()
+  const { release } = useRelease()
+  const query = useQuery({
+    ...severeQuery(release, startYear, endYear),
+    placeholderData: (previous, previousQuery) => previousQuery?.queryKey[1] === release.releaseId ? previous : undefined,
+    staleTime: Infinity,
+  })
+  const years = startYear === endYear ? String(startYear) : yearSpan([startYear, endYear])
+  const data = query.data?.status === 'available' ? query.data : undefined
+  const stale = query.isPlaceholderData
+  const total = data ? modeTotal(data.severe) : 0
+  return (
+    <div className={styles.page}>
+      <header className={styles.command}>
+        <div>
+          <h1>Serious &amp; fatal collisions</h1>
+          <p>{stale ? `Updating for ${years}…` : data ? severeLede(total, startYear, endYear) : ' '}</p>
+        </div>
+        {query.data?.status !== 'unavailable' && <fieldset className={styles.mode}>
+          <legend className="sr-only">Show only one mode in the time of day card</legend>
+          <div className={styles.choices}>
+            {choices.map(({ value, label }) => (
+              <label key={label}>
+                <input type="radio" name="mode" checked={severeMode === value} onChange={() => setSevereMode(value)}/>
+                <span data-press-feedback>{label}</span>
+              </label>
+            ))}
+          </div>
+          <span className={styles.scope}>Applies to the time of day card</span>
+        </fieldset>}
+      </header>
+
+      {query.isLoading && <LoadingState label="Loading serious and fatal collisions"/>}
+      {query.error && <ErrorState error={query.error} onRetry={() => void query.refetch()}/>}
+      {query.data?.status === 'unavailable' && (
+        <div className={styles.unavailable}>
+          <h2>Serious and fatal details are not in this release yet</h2>
+          <p>They appear after the next data refresh. Overview, Neighborhoods and Citywide are unaffected.</p>
+          <Link to={`/citywide?start=${startYear}&end=${endYear}`}>Open Citywide</Link>
+        </div>
+      )}
+      {data && total === 0 && !stale && <EmptyState title={`No serious or fatal collisions in ${years}`} body="Choose a wider range of years to see who is involved, when, and the trend."/>}
+      {data && (total > 0 || stale) && (
+        <div className={styles.grid} aria-busy={stale}>
+          <SevereWho data={data} years={years} stale={stale}/>
+          <SevereWhen data={data} mode={severeMode} years={years} stale={stale}/>
+          <SevereTrend data={data} years={years} stale={stale}/>
+        </div>
+      )}
+    </div>
+  )
+}

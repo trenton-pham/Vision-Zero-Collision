@@ -188,6 +188,7 @@ def test_assembler_ignores_orphaned_export_releases(tmp_path):
     assert len(list((site / "data/releases").iterdir())) == 1
     assert (site / "neighborhoods.html").read_bytes() == (site / "index.html").read_bytes()
     assert (site / "citywide.html").read_bytes() == (site / "index.html").read_bytes()
+    assert (site / "severe.html").read_bytes() == (site / "index.html").read_bytes()
 
 
 def test_preflight_distinguishes_first_deployment_and_missing_archive(tmp_path, monkeypatch):
@@ -223,7 +224,7 @@ def smoke_remote(tmp_path, monkeypatch):
         failures = remote.failures.get(name, [])
         if failures:
             raise HTTPError(request.full_url, failures.pop(0), 'Unavailable', {'CF-Ray': 'test-ray'}, io.BytesIO())
-        path = site / ('index.html' if name in {'neighborhoods', 'citywide'} else name)
+        path = site / ('index.html' if name in {'neighborhoods', 'citywide', 'severe'} else name)
         if not path.is_file():
             raise HTTPError(request.full_url, 404, 'Not found', {}, None)
         response = MagicMock()

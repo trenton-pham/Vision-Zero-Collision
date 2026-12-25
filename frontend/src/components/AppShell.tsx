@@ -8,7 +8,7 @@ import { useDashboardParams } from '../lib/useUrlState'
 import { receivedThrough } from '../lib/format'
 import { useTheme } from '../lib/theme'
 import { ErrorState, LoadingState } from './States'
-import { AnalysisIcon, MapIcon, OverviewIcon, SeattleMark } from './Icons'
+import { AnalysisIcon, MapIcon, OverviewIcon, SeattleMark, SevereIcon } from './Icons'
 import styles from './AppShell.module.css'
 
 const CurrentFlow = lazy(() => import('./FlowViews').then((module) => ({ default: module.CurrentFlow })))
@@ -71,6 +71,9 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
             <NavLink aria-label="Citywide Analysis" title="Citywide Analysis" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`} to="/citywide">
               <span className={styles.navIcon}><AnalysisIcon/></span><span>Citywide</span>
             </NavLink>
+            <NavLink title="Serious and fatal collisions" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`} to="/severe">
+              <span className={styles.navIcon}><SevereIcon/></span><span>Serious &amp; fatal</span>
+            </NavLink>
           </nav>
           {dataAsOf && <section className={styles.widget} aria-label="Current flow">
             <span className="readout-label">Current flow</span>
@@ -93,6 +96,7 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
             <NavLink end to="/">Overview</NavLink>
             <NavLink to="/neighborhoods">Neighborhoods</NavLink>
             <NavLink to="/citywide">Citywide</NavLink>
+            <NavLink to="/severe">Serious &amp; fatal</NavLink>
           </nav>
           <label className={styles.themeControl}>
             <span>Appearance</span>

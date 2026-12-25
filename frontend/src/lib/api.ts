@@ -7,8 +7,10 @@ import {
   neighborhoodFeatureCollectionSchema,
   releaseManifestSchema,
   resolverBundleSchema,
+  severeResponseSchema,
   weeklySeriesSchema,
   type ReleaseManifest,
+  type SevereResponse,
 } from './contracts'
 import { CITYWIDE_SEVERITIES, type CitywideSeverity } from './severity'
 
@@ -78,6 +80,13 @@ export const api = {
     const mask = CITYWIDE_SEVERITIES.reduce((mask, [severity], index) => mask | (severities.includes(severity) ? 1 << index : 0), 0)
     return releaseRequest(release, `citywide/${startYear}-${endYear}/${mask}.json`, citywideBundleSchema, signal)
   },
+  severe: async (release: ReleaseManifest, startYear: number, endYear: number, signal?: AbortSignal): Promise<SevereResponse> => {
+    const path = `severe/${startYear}-${endYear}.json`
+    if (!Object.hasOwn(release.files, path)) {
+      return { status: 'unavailable', selectedYears: Array.from({ length: endYear - startYear + 1 }, (_, index) => startYear + index) }
+    }
+    return releaseRequest(release, path, severeResponseSchema, signal)
+  },
   resolveNeighborhood: async (release: ReleaseManifest, lat: number, lng: number, signal?: AbortSignal) => {
     const [{ resolveNeighborhood }, bundle] = await Promise.all([
       import('./resolver'),
@@ -91,4 +100,9 @@ export const api = {
 export const citywideQuery = (release: ReleaseManifest, startYear: number, endYear: number, severities: CitywideSeverity[]) => ({
   queryKey: ['citywide', release.releaseId, startYear, endYear, severities],
   queryFn: ({ signal }: { signal: AbortSignal }) => api.citywide(release, startYear, endYear, severities, signal),
+})
+
+export const severeQuery = (release: ReleaseManifest, startYear: number, endYear: number) => ({
+  queryKey: ['severe', release.releaseId, startYear, endYear],
+  queryFn: ({ signal }: { signal: AbortSignal }) => api.severe(release, startYear, endYear, signal),
 })

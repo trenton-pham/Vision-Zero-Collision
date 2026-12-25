@@ -42,6 +42,39 @@ describe('static release isolation', () => {
   })
 })
 
+describe('severe collisions', () => {
+  const counts = { walking: 1, biking: 2, motor: 3 }
+  const withSevere = { ...releaseManifest, files: { ...releaseManifest.files, 'severe/2021-2023.json': { sha256: 'b'.repeat(64), size: 100 } } }
+  const available = {
+    status: 'available', selectedYears: [2021, 2022, 2023], collisions: counts, severe: counts,
+    annual: [{ year: 2021, isPartial: false, severe: counts, propertyDamageOnly: 4 }],
+    times: [{ day: 0, startHour: 0, severe: counts }], unknownHour: counts,
+    months: [{ month: 1, dark: counts, twilight: counts, daylight: counts, unknown: counts }], monthYears: [2021],
+    streetTypes: [{ key: 'principal', label: 'Principal arterial', miles: 1.5, severe: counts }], speedLimits: [], unmatchedStreet: counts,
+    corridors: [{ name: 'AURORA AVE N', miles: 7.2, severe: counts, perMile: { all: 9.7, walking: null, biking: null, motor: 4.6 } }],
+    points: [{ lat: 47.6, lng: -122.3, mode: 'walking' }],
+  }
+
+  it('reads the pinned release file for the selected years', async () => {
+    const fetchMock = respond(available)
+    await expect(api.severe(withSevere, 2021, 2023)).resolves.toEqual(available)
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`/data/releases/${releaseManifest.releaseId}/severe/2021-2023.json`)
+  })
+
+  it('treats a release without the file as unavailable instead of an error', async () => {
+    const fetchMock = respond({})
+    await expect(api.severe(releaseManifest, 2021, 2023)).resolves.toEqual({ status: 'unavailable', selectedYears: [2021, 2022, 2023] })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('accepts a published unavailable response and rejects a malformed available one', async () => {
+    respond({ status: 'unavailable', selectedYears: [2021] })
+    await expect(api.severe(withSevere, 2021, 2023)).resolves.toEqual({ status: 'unavailable', selectedYears: [2021] })
+    respond({ ...available, severe: { walking: 1 } })
+    await expect(api.severe(withSevere, 2021, 2023)).rejects.toThrow('invalid dashboard data')
+  })
+})
+
 describe('API response validation', () => {
   it('preserves valid metadata and ignores added server fields', async () => {
     respond({ ...releaseManifest, futureField: 'new' })
