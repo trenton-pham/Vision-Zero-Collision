@@ -1,18 +1,4 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; align-items: start; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; color: var(--ink-2); font-size: .75rem; line-height: 1.4; }
-.legend span { display: inline-flex; align-items: center; gap: 8px; }
-.legend i { width: 12px; height: 12px; border-radius: 2px; display: block; }
-.allSwatch { background: var(--rule-strong); }
-.severeSwatch { background: var(--ink); }
-.pairs { margin: 0; padding: 0; list-style: none; display: grid; gap: 20px; }
-.pairs li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 12px; }
-.modeName { color: var(--ink); font-size: .875rem; line-height: 1.3; }
-.rows { display: grid; gap: 4px; margin-right: 56px; }
-.track { position: relative; height: 14px; }
-.fill { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 2px 2px 0; transform-origin: left center; }
-.all { background: var(--rule-strong); }
-.severe { background: var(--ink); }
-.end { position: absolute; top: 50%; padding-left: 6px; transform: translateY(-50%); color: var(--ink); font: 500 .75rem/1 var(--font-ui); white-space: nowrap; }
 .multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .multiple { min-width: 0; position: relative; padding-bottom: 20px; }
 .multiple h3 { margin: 0 0 4px; color: var(--ink); font: 500 .75rem/1.3 var(--font-ui); }
@@ -27,7 +13,6 @@
 .coverage { position: absolute; right: 0; bottom: 0; color: var(--ink-2); font-size: .6875rem; line-height: 1.3; white-space: nowrap; }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) {
-  .pairs li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .multiples { gap: 10px; }
   .multiples[data-dense] { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .multiples[data-dense] .plot { height: 110px; }

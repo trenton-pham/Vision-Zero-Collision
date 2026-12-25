@@ -164,6 +164,20 @@ export const neighborhoodFeatureCollectionSchema = z.object({
 })
 export type NeighborhoodFeatureCollection = z.infer<typeof neighborhoodFeatureCollectionSchema>
 
+const lineCoordinatesSchema = z.array(positionSchema)
+export const highInjuryNetworkSchema = z.object({
+  type: z.literal('FeatureCollection'),
+  features: z.array(z.object({
+    type: z.literal('Feature'),
+    properties: z.record(z.string(), z.unknown()),
+    geometry: z.discriminatedUnion('type', [
+      z.object({ type: z.literal('LineString'), coordinates: lineCoordinatesSchema }),
+      z.object({ type: z.literal('MultiLineString'), coordinates: z.array(lineCoordinatesSchema) }),
+    ]),
+  })),
+})
+export type HighInjuryNetwork = z.infer<typeof highInjuryNetworkSchema>
+
 export const resolveResponseSchema = z.discriminatedUnion('method', [
   z.object({
     method: z.enum(['contains', 'boundary', 'nearest']),

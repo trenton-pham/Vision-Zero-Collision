@@ -3,6 +3,7 @@ import { useDatasetMeta } from '../lib/dataset'
 import { integer } from '../lib/format'
 import { useWidth } from '../lib/useWidth'
 import { formatShare, modeSubject, modeTotal, partialCoverage, SEVERE_MODES, share, whoHeading, type SevereMode } from '../lib/severeFindings'
+import { PairedBars } from './PairedBars'
 import { SevereCard } from './SevereCard'
 import styles from './SevereWho.module.css'
 
@@ -39,7 +40,6 @@ export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years:
   const { dataAsOf } = useDatasetMeta()
   const allTotal = modeTotal(data.collisions)
   const severeTotal = modeTotal(data.severe)
-  const axisMax = Math.max(...SEVERE_MODES.flatMap((mode) => [share(data.collisions[mode], allTotal), share(data.severe[mode], severeTotal)]))
   const yMax = Math.max(...data.annual.flatMap((row) => SEVERE_MODES.map((mode) => row.severe[mode])))
   const partial = data.annual.find((row) => row.isPartial)
   const summary = SEVERE_MODES.map((mode) => `${modeSubject[mode]}, ${formatShare(share(data.collisions[mode], allTotal))} of all collisions and ${formatShare(share(data.severe[mode], severeTotal))} of severe ones`).join('. ')
@@ -72,30 +72,12 @@ export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years:
       </>}
     >
       <div className={styles.layout}>
-        <div role="img" aria-label={`Share of all collisions and of severe collisions by mode. ${summary}.`}>
-          <div className={styles.legend} aria-hidden="true">
-            <span><i className={styles.allSwatch}/>Share of all collisions</span>
-            <span><i className={styles.severeSwatch}/>Share of severe collisions</span>
-          </div>
-          <ul className={styles.pairs} aria-hidden="true">
-            {SEVERE_MODES.map((mode) => {
-              const all = share(data.collisions[mode], allTotal)
-              const severe = share(data.severe[mode], severeTotal)
-              return <li key={mode}>
-                <span className={styles.modeName}>{modeSubject[mode]}</span>
-                <div className={styles.rows}>
-                  {[[all, styles.all], [severe, styles.severe]].map(([value, className]) => {
-                    const ratio = axisMax ? Number(value) / axisMax : 0
-                    return <div key={String(className)} className={styles.track}>
-                      <i className={`${styles.fill} ${className}`} style={{ transform: `scaleX(${ratio})` }}/>
-                      <b className={styles.end} style={{ left: `${ratio * 100}%` }}>{formatShare(Number(value))}</b>
-                    </div>
-                  })}
-                </div>
-              </li>
-            })}
-          </ul>
-        </div>
+        <PairedBars
+          rows={SEVERE_MODES.map((mode) => ({ key: mode, name: modeSubject[mode], first: share(data.collisions[mode], allTotal), second: share(data.severe[mode], severeTotal) }))}
+          firstLabel="Share of all collisions"
+          secondLabel="Share of severe collisions"
+          description={`Share of all collisions and of severe collisions by mode. ${summary}.`}
+        />
         <div className={styles.multiples} data-dense={data.annual.length > 6 ? '' : undefined} role="img" aria-label={`Severe collisions per year, ${years}. ${SEVERE_MODES.map((mode) => `${modeSubject[mode]}: ${data.annual.map((row) => `${row.year} ${row.severe[mode]}${row.isPartial ? ' (partial)' : ''}`).join(', ')}`).join('. ')}.`}>
           {SEVERE_MODES.map((mode) => <SmallMultiple key={mode} mode={mode} annual={data.annual} max={yMax} dataAsOf={dataAsOf}/>)}
         </div>

@@ -1,0 +1,67 @@
+import { lazy, Suspense } from 'react'
+import type { SevereAnalysis } from '../lib/contracts'
+import { integer } from '../lib/format'
+import { countFor, subjectFor, type SevereMode } from '../lib/severeFindings'
+import { perMileExplanation, rankStreets, streetFinding } from '../lib/severeStreets'
+import { SevereCard } from './SevereCard'
+import styles from './SevereStreets.module.css'
+
+const SevereStreetMap = lazy(() => import('./SevereStreetMap').then((module) => ({ default: module.SevereStreetMap })))
+
+export function SevereStreets({ data, mode, years, stale }: { data: SevereAnalysis; mode: SevereMode | null; years: string; stale: boolean }) {
+  const subject = subjectFor(mode)
+  const rows = rankStreets(data.corridors, mode)
+  const finding = streetFinding(rows, countFor(data.severe, mode), mode)
+  const max = rows[0]?.count ?? 0
+  return (
+    <SevereCard
+      wide
+      updating={stale && `Updating for ${years}…`}
+      heading={finding.heading}
+      subline={`${subject} · ${years}`}
+      note={<>At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions. {perMileExplanation}</>}
+    >
+      <div className={styles.layout}>
+        <div className={styles.mapColumn}>
+          <Suspense fallback={<div className={styles.fallback}/>}><SevereStreetMap points={data.points} mode={mode}/></Suspense>
+        </div>
+        <div className={styles.ranking}>
+          {rows.length === 0
+            ? <p className={styles.none}>No severe collisions in this selection were matched to a named street.</p>
+            : <>
+              {!mode && <div className={styles.legend} aria-hidden="true">
+                <span><i className={styles.walkSwatch}/>Walking or biking</span>
+                <span><i className={styles.motorSwatch}/>Motor vehicle only</span>
+              </div>}
+              <table className={styles.table}>
+                <caption className="sr-only">Streets with the most severe collisions, {subject}, {years}</caption>
+                <colgroup><col className={styles.colStreet}/><col/><col className={styles.colNumber}/><col className={styles.colNumber}/><col className={styles.colNumber}/></colgroup>
+                <thead><tr>
+                  <th scope="col">Street</th>
+                  <th scope="col"><span className="sr-only">{mode ? 'Bar of severe collisions' : 'Bar of severe collisions by mode'}</span></th>
+                  <th scope="col">Severe</th><th scope="col">Miles</th><th scope="col">Per mile</th>
+                </tr></thead>
+                <tbody>{rows.map((row) => <tr key={row.name}>
+                  <th scope="row">{row.label}</th>
+                  <td aria-hidden={mode ? true : undefined}>
+                    <div className={styles.track}>
+                      {mode
+                        ? <i className={`${styles.fill} ${styles.walk}`} style={{ transform: `scaleX(${row.count / max})` }}/>
+                        : <>
+                          <i className={`${styles.fill} ${styles.walk}`} style={{ transform: `scaleX(${row.walkingOrBiking / max})` }}/>
+                          <i className={`${styles.fill} ${styles.motor}`} style={{ left: `${(row.walkingOrBiking / max) * 100}%`, transform: `scaleX(${row.motor / max})` }}/>
+                        </>}
+                    </div>
+                    {!mode && <span className="sr-only">{row.walkingOrBiking} walking or biking, {row.motor} motor vehicle only</span>}
+                  </td>
+                  <td>{integer.format(row.count)}</td>
+                  <td>{row.miles.toFixed(1)}</td>
+                  <td>{row.perMile === null ? <><span aria-hidden="true">—</span><span className="sr-only">Not calculated</span></> : row.perMile.toFixed(1)}</td>
+                </tr>)}</tbody>
+              </table>
+            </>}
+        </div>
+      </div>
+    </SevereCard>
+  )
+}

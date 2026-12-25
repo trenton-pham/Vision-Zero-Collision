@@ -1,0 +1,48 @@
+import type { SevereAnalysis } from '../lib/contracts'
+import { integer } from '../lib/format'
+import { formatShare, subjectFor, type SevereMode } from '../lib/severeFindings'
+import { typeFinding, typeRows, unmatchedNote } from '../lib/severeStreets'
+import { PairedBars } from './PairedBars'
+import { SevereCard } from './SevereCard'
+import styles from './SevereStreetType.module.css'
+
+export function SevereStreetType({ data, mode, years, stale }: { data: SevereAnalysis; mode: SevereMode | null; years: string; stale: boolean }) {
+  const subject = subjectFor(mode)
+  const { rows, matched } = typeRows(data.streetTypes, mode)
+  const speeds = typeRows(data.speedLimits, mode).rows
+  const finding = typeFinding(rows, matched, mode)
+  const summary = rows.map((row) => `${row.label}, ${formatShare(row.mileShare)} of street miles and ${formatShare(row.severeShare)} of severe collisions`).join('. ')
+  return (
+    <SevereCard
+      updating={stale && `Updating for ${years}…`}
+      heading={finding.heading}
+      subline={`${subject} · ${years}`}
+      note={<>This shows where severe collisions concentrate, not risk per trip. Busy streets carry more people. Shares of severe collisions use the {integer.format(matched)} collisions matched to a street. {unmatchedNote(data.unmatchedStreet, mode)}</>}
+      table={<table>
+        <caption>Street miles and severe collisions by street type, {subject}, {years}</caption>
+        <thead><tr><th scope="col">Street type</th><th scope="col">Street miles</th><th scope="col">Share of miles</th><th scope="col">Severe collisions</th><th scope="col">Share of severe</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.key}>
+          <th scope="row">{row.label}</th>
+          <td>{integer.format(Math.round(row.miles))}</td><td>{formatShare(row.mileShare)}</td>
+          <td>{integer.format(row.count)}</td><td>{formatShare(row.severeShare)}</td>
+        </tr>)}</tbody>
+      </table>}
+    >
+      <PairedBars
+        rows={rows.map((row) => ({ key: row.key, name: row.label, first: row.mileShare, second: row.severeShare }))}
+        firstLabel="Share of street miles"
+        secondLabel="Share of severe collisions"
+        description={`Share of street miles and of severe collisions by street type. ${summary}.`}
+      />
+      <table className={styles.speed}>
+        <caption className="sr-only">Street miles and severe collisions by posted speed limit, {subject}, {years}</caption>
+        <thead><tr><th scope="col">Posted speed limit</th><th scope="col">Street miles</th><th scope="col">Severe</th></tr></thead>
+        <tbody>{speeds.map((row) => <tr key={row.key}>
+          <th scope="row">{row.label}</th>
+          <td>{integer.format(Math.round(row.miles))}</td>
+          <td>{integer.format(row.count)}</td>
+        </tr>)}</tbody>
+      </table>
+    </SevereCard>
+  )
+}

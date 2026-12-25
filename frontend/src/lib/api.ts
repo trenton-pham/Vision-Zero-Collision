@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   citywideBundleSchema,
   explorerBundleSchema,
+  highInjuryNetworkSchema,
   neighborhoodBundleSchema,
   neighborhoodSeriesSchema,
   neighborhoodFeatureCollectionSchema,
@@ -87,6 +88,10 @@ export const api = {
     }
     return releaseRequest(release, path, severeResponseSchema, signal)
   },
+  highInjuryNetwork: (release: ReleaseManifest, signal?: AbortSignal) => {
+    const path = 'high-injury-network.geojson'
+    return Object.hasOwn(release.files, path) ? releaseRequest(release, path, highInjuryNetworkSchema, signal) : Promise.resolve(null)
+  },
   resolveNeighborhood: async (release: ReleaseManifest, lat: number, lng: number, signal?: AbortSignal) => {
     const [{ resolveNeighborhood }, bundle] = await Promise.all([
       import('./resolver'),
@@ -105,4 +110,11 @@ export const citywideQuery = (release: ReleaseManifest, startYear: number, endYe
 export const severeQuery = (release: ReleaseManifest, startYear: number, endYear: number) => ({
   queryKey: ['severe', release.releaseId, startYear, endYear],
   queryFn: ({ signal }: { signal: AbortSignal }) => api.severe(release, startYear, endYear, signal),
+})
+
+export const highInjuryNetworkQuery = (release: ReleaseManifest) => ({
+  queryKey: ['high-injury-network', release.releaseId],
+  queryFn: ({ signal }: { signal: AbortSignal }) => api.highInjuryNetwork(release, signal),
+  staleTime: Infinity,
+  retry: false,
 })

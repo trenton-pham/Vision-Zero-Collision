@@ -7,7 +7,7 @@ export const SEVERE_MODES: readonly SevereMode[] = ['walking', 'biking', 'motor'
 export const TIME_PATTERN_MIN = 30
 export const modeLabel: Record<SevereMode, string> = { walking: 'Walking', biking: 'Biking', motor: 'Motor vehicle only' }
 export const modeSubject: Record<SevereMode, string> = { walking: 'People walking', biking: 'People biking', motor: 'Motor vehicle only' }
-const modeInvolving: Record<SevereMode, string> = { walking: 'involving people walking', biking: 'involving people biking', motor: 'involving only motor vehicles' }
+export const modeInvolving: Record<SevereMode, string> = { walking: 'involving people walking', biking: 'involving people biking', motor: 'involving only motor vehicles' }
 
 export function parseSevereMode(value: string | null): SevereMode | null {
   return SEVERE_MODES.find((mode) => mode === value) ?? null
@@ -17,7 +17,7 @@ export const modeTotal = (counts: ModeCounts) => counts.walking + counts.biking 
 export const countFor = (counts: ModeCounts, mode: SevereMode | null) => mode ? counts[mode] : modeTotal(counts)
 export const subjectFor = (mode: SevereMode | null) => mode ? modeSubject[mode] : 'All modes'
 
-const plural = (count: number, one: string, many: string) => `${integer.format(count)} ${count === 1 ? one : many}`
+export const plural = (count: number, one: string, many: string) => `${integer.format(count)} ${count === 1 ? one : many}`
 
 export function severeLede(total: number, startYear: number, endYear: number) {
   const when = startYear === endYear ? `in ${startYear}` : `from ${startYear} to ${endYear}`
