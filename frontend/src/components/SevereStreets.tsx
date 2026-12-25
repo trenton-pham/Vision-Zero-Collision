@@ -6,7 +6,9 @@ import { perMileExplanation, rankStreets, streetFinding } from '../lib/severeStr
 import { SevereCard } from './SevereCard'
 import styles from './SevereStreets.module.css'
 
-const SevereStreetMap = lazy(() => import('./SevereStreetMap').then((module) => ({ default: module.SevereStreetMap })))
+const MapNotLoaded = () => <p className={styles.unavailable} role="note">The map could not load. The ranked table lists the same streets.</p>
+
+const SevereStreetMap = lazy(() => import('./SevereStreetMap').then((module) => ({ default: module.SevereStreetMap }), () => ({ default: MapNotLoaded })))
 
 export function SevereStreets({ data, mode, years, stale }: { data: SevereAnalysis; mode: SevereMode | null; years: string; stale: boolean }) {
   const subject = subjectFor(mode)

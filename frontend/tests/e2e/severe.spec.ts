@@ -385,8 +385,12 @@ for (const [label, hide] of [['absent from the release', 'manifest'], ['failing 
 }
 
 test('the ranked table renders without the map code', async ({ page }) => {
-  await page.route(/maps-.*\.js/, (route) => route.abort())
+  let blocked = 0
+  await page.route(/maps-.*\.js/, (route) => { blocked += 1; return route.abort() })
   await page.goto('/severe?start=2021&end=2025')
+  // The app reloads once after a failed download. The page has to survive the second failure.
+  await expect.poll(() => blocked).toBeGreaterThanOrEqual(2)
+  await expect(page.getByText('The map could not load.')).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: /stand apart/ })).toBeVisible()
   await expect(streetTable(page).locator('tbody tr')).toHaveCount(15)
 })
