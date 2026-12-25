@@ -35,10 +35,10 @@ def rows(spec: list[dict]) -> pd.DataFrame:
     return frame
 
 
-def streets(*segments: tuple[int, str | None, int, int, float]) -> object:
-    return reference_from(pd.DataFrame(
-        segments, columns=["COMPKEY", "STNAME_ORD", "ARTCLASS", "SPEEDLIMIT", "SEGLENGTH"],
-    ))
+def streets(*segments: tuple[int, str | None, int, int, float], sides: dict[int, str] | None = None) -> object:
+    frame = pd.DataFrame(segments, columns=["COMPKEY", "STNAME_ORD", "ARTCLASS", "SPEEDLIMIT", "SEGLENGTH"])
+    frame["ROADWAY"] = frame["COMPKEY"].map(sides or {}).astype("string")
+    return reference_from(frame)
 
 
 def analyse(frame: pd.DataFrame, reference, years=(2025,), partial=()):
@@ -121,6 +121,20 @@ def test_per_mile_needs_five_collisions_and_a_mile():
     assert by_name["QUIET ST"].perMile.all is None
 
 
+def test_a_divided_street_counts_its_length_once():
+    mile = 5280.0
+    reference = streets(
+        (1, "WIDE WAY", 1, 25, 2 * mile), (2, "WIDE WAY", 1, 25, 1.5 * mile), (3, "WIDE WAY", 1, 25, mile),
+        (4, "LONE ST", 2, 30, 2 * mile), (5, None, 3, 30, mile), (6, None, 3, 30, mile),
+        sides={1: "ER", 2: "WR", 4: "NR", 5: "ER", 6: "WR"},
+    )
+    assert reference.name_miles == pytest.approx({"WIDE WAY": 3.0, "LONE ST": 2.0})
+    assert reference.type_miles == pytest.approx({"principal": 3.0, "minor": 2.0, "collector": 2.0})
+    assert reference.speed_miles == pytest.approx({"25": 3.0, "30": 4.0})
+    by_name = {c.name: c for c in analyse(rows([{"SEGKEY": 1}] * 3 + [{"SEGKEY": 2}] * 3), reference).corridors}
+    assert by_name["WIDE WAY"].perMile.all == 2.0
+
+
 def test_corridors_keep_the_top_fifteen_of_every_mode_in_one_union():
     segments = [(i + 1, f"S{i:02d}", 1, 25, 2 * 5280.0) for i in range(20)] + [(100, None, 1, 25, 5280.0)]
     spec = [{"SEGKEY": i + 1} for i in range(20) for _ in range(i + 1)]
@@ -182,6 +196,8 @@ def test_checked_in_snapshot_matches_independent_counts(store: DataStore):
     corridors = {c.name: c for c in result.corridors}
     assert total(corridors["RAINIER AVE S"].severe) == 74 and round(corridors["RAINIER AVE S"].miles, 1) == 8.0
     assert total(corridors["AURORA AVE N"].severe) == 70
+    assert corridors["M L KING JR WAY S"].miles == pytest.approx(6.8, abs=0.1)
+    assert corridors["2ND AVE"].miles == pytest.approx(1.6, abs=0.1)
     full = store.severe_analysis(2015, 2026)
     assert [total(a.severe) for a in full.annual] == [162, 203, 195, 186, 193, 170, 221, 257, 299, 246, 246, 123]
 

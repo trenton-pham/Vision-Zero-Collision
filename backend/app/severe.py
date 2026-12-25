@@ -56,6 +56,7 @@ CORRIDOR_LIMIT = 15
 # Below these a per-mile figure is dominated by one or two collisions.
 PER_MILE_MIN_COUNT = 5
 PER_MILE_MIN_MILES = 1.0
+OPPOSITE_ROADWAY = {"NR": "SR", "SR": "NR", "ER": "WR", "WR": "ER"}
 
 
 def light_key(label: object) -> str:
@@ -79,13 +80,26 @@ class StreetReference:
     name_miles: dict[str, float]
 
 
+def street_miles(segments: pd.DataFrame) -> pd.Series:
+    """Miles of street. The two sides of a divided street share one length, that of the longer side."""
+    miles = segments["SEGLENGTH"].fillna(0) / FEET_PER_MILE
+    sides = miles.groupby([segments["STNAME_ORD"], segments["ROADWAY"]]).sum()
+
+    def side_miles(side: pd.Series) -> np.ndarray:
+        return sides.reindex(pd.MultiIndex.from_arrays([segments["STNAME_ORD"], side])).fillna(0).to_numpy()
+
+    own, opposite = side_miles(segments["ROADWAY"]), side_miles(segments["ROADWAY"].map(OPPOSITE_ROADWAY))
+    divided = (own > 0) & (opposite > 0)
+    return miles * np.divide(np.maximum(own, opposite), own + opposite, out=np.ones(len(miles)), where=divided)
+
+
 def reference_from(segments: pd.DataFrame) -> StreetReference:
     segments = segments.set_index("COMPKEY")
     segments["type"] = segments["ARTCLASS"].astype(object).map(
         lambda code: STREET_TYPES.get(code, STREET_TYPE_OTHER)[0] if pd.notna(code) else STREET_TYPE_OTHER[0],
     )
     segments["speed"] = segments["SPEEDLIMIT"].astype(object).map(speed_key)
-    segments["miles"] = segments["SEGLENGTH"].fillna(0) / FEET_PER_MILE
+    segments["miles"] = street_miles(segments)
     return StreetReference(
         segments,
         segments.groupby("type")["miles"].sum().to_dict(),

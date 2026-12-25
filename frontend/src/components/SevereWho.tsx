@@ -8,6 +8,8 @@ import { SevereCard } from './SevereCard'
 import styles from './SevereWho.module.css'
 
 const MIN_LABEL_SPACING = 30
+// A three-digit count needs this much bar. Narrower bars label only the peak and the last year.
+const MIN_VALUE_WIDTH = 24
 
 type Annual = SevereAnalysis['annual']
 
@@ -16,6 +18,10 @@ function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annu
   const count = annual.length
   const step = width > 0 ? Math.max(1, Math.ceil(MIN_LABEL_SPACING / (width / count))) : 1
   const labeled = (index: number) => (count - 1 - index) % step === 0
+  const last = count - 1
+  const peak = annual.reduce((best, row, index) => row.severe[mode] > annual[best]!.severe[mode] ? index : best, 0)
+  const narrow = width > 0 && width / count < MIN_VALUE_WIDTH
+  const valued = (index: number) => !narrow || index === last || (index === peak && peak < last - 1)
   const partial = annual.find((row) => row.isPartial)
   return (
     <div className={styles.multiple}>
@@ -23,7 +29,7 @@ function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annu
       <div ref={ref} className={styles.plot}>
         {annual.map((row, index) => (
           <div key={row.year} className={styles.column}>
-            <span className={styles.value} data-hidden={labeled(index) ? undefined : ''}>{integer.format(row.severe[mode])}</span>
+            <span className={styles.value} data-hidden={valued(index) ? undefined : ''} data-overhang={narrow && index === last ? '' : undefined}>{integer.format(row.severe[mode])}</span>
             <i className={styles.bar} data-partial={row.isPartial ? '' : undefined} style={{ height: `${max ? (row.severe[mode] / max) * 100 : 0}%` }}/>
           </div>
         ))}

@@ -95,8 +95,8 @@ def paged_client(rows: list[dict], page_size: int) -> ArcGISClient:
     return ArcGISClient("https://example.test/layer", httpx.Client(transport=httpx.MockTransport(handler)))
 
 
-def street(key: int) -> dict:
-    return {"COMPKEY": key, "STNAME_ORD": " MAIN ST ", "ARTCLASS": 1, "ARTDESCRIPT": "Principal", "SPEEDLIMIT": 25, "SEGLENGTH": 100.5}
+def street(key: int, described: str = "MAIN ST BETWEEN 1ST AVE AND 2ND AVE") -> dict:
+    return {"COMPKEY": key, "UNITDESC": described, "STNAME_ORD": " MAIN ST ", "ARTCLASS": 1, "ARTDESCRIPT": "Principal", "SPEEDLIMIT": 25, "SEGLENGTH": 100.5}
 
 
 def test_street_reference_reads_every_page(monkeypatch) -> None:
@@ -109,3 +109,14 @@ def test_street_reference_reads_every_page(monkeypatch) -> None:
 def test_street_reference_rejects_duplicate_segment_keys() -> None:
     with pytest.raises(RuntimeError, match="unique COMPKEY"):
         street_reference.streets(paged_client([street(1), street(1)], 10))
+
+
+def test_street_reference_keeps_the_side_of_a_divided_street() -> None:
+    frame = street_reference.streets(paged_client([
+        street(1, "M L KING JR ER WAY S BETWEEN S OTHELLO ST AND S MYRTLE ST"),
+        street(2, "MERCER SR ST BETWEEN 1ST AVE N AND 2ND AVE N"),
+        street(3, "MAIN ST BETWEEN BEACON WR AVE S AND 2ND AVE"),
+        street(4, None),
+    ], 10))
+    assert frame["ROADWAY"].isna().tolist() == [False, False, True, True]
+    assert frame["ROADWAY"].dropna().tolist() == ["ER", "SR"]
