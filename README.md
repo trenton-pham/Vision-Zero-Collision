@@ -34,6 +34,7 @@ The research questions are:
 - `data/raw/SDOT_Vehicle.csv` contains raw vehicle records. Cleaning writes `data/cleaned/Vehicle_Filtered.parquet` and `.csv`.
 - `data/processed/Collision_Processed.parquet` is the checked-in spatial dataset for the modeling notebook and local dashboard artifact builder. It includes severity and grid features.
 - `data/processed/Neighborhood_Map_Atlas_Neighborhoods.geojson` contains the 94 checked-in `S_HOOD` neighborhood polygons.
+- `data/processed/Seattle_Streets.parquet`, `High_Injury_Network_2026.geojson` and `Collision_Segments.parquet` are pinned SDOT street segments, the 2026 High Injury Network, and a `COLDETKEY` to `SEGKEY` lookup. `street_reference_manifest.json` beside them records each source URL, layer edit date, retrieval date and row count. Refresh them by hand with `uv run python -m backend.scripts.fetch_street_reference`, then rebuild the artifacts. The weekly refresh does not download them.
 - `data/processed/cleaning_manifest.json` records source dates, hashes, row counts, quality checks, and partial-year coverage.
 - `data/dashboard/` contains generated neighborhood assignments, annual and monthly aggregates, boundaries, and a dashboard manifest.
 
@@ -344,6 +345,7 @@ MongoDB integration tests run when `MONGODB_TEST_URI` is set. Use a separate tes
 - [Seattle Open Data Portal](https://data.seattle.gov)
 - [SDOT Collisions All Years](https://data-seattlecitygis.opendata.arcgis.com/datasets/SeattleCityGIS::sdot-collisions-all-years/about)
 - [SDOT Collisions Vehicles](https://data-seattlecitygis.opendata.arcgis.com/datasets/SeattleCityGIS::sdot-collisions-vehicles)
+- Street segments, the High Injury Network and segment keys: City of Seattle, Seattle Department of Transportation, public ArcGIS layers. SDOT publishes an accuracy disclaimer with them and no explicit reuse license, so this repository redistributes small snapshots with credit and claims no license.
 - [Seattle Vision Zero](https://www.seattle.gov/transportation/projects-and-programs/safety-first/vision-zero)
 - [COGS 108 (UC San Diego) Repository](https://github.com/cogs108)
 - Claude Code / Codex assistance

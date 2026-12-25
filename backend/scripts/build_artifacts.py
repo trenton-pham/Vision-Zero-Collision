@@ -29,6 +29,11 @@ from backend.app.dataset import (
 ROOT = Path(__file__).resolve().parents[2]
 COLLISIONS = ROOT / "data/processed/Collision_Processed.parquet"
 NEIGHBORHOODS = ROOT / "data/processed/Neighborhood_Map_Atlas_Neighborhoods.geojson"
+STREET_REFERENCE = [
+    ROOT / "data/processed/Seattle_Streets.parquet",
+    ROOT / "data/processed/High_Injury_Network_2026.geojson",
+    ROOT / "data/processed/Collision_Segments.parquet",
+]
 OUTPUT = ROOT / "data/dashboard"
 EXPECTED_ASSIGNMENTS = {"direct": 104_579, "nearest": 1_193, "unassigned": 278}
 
@@ -46,8 +51,14 @@ def load_sources() -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
     return points, polygons
 
 
+def add_segments(points: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    segments = pd.read_parquet(ROOT / "data/processed/Collision_Segments.parquet")
+    return points.merge(segments, on="COLDETKEY", how="left", validate="one_to_one")
+
+
 def build(output: Path, enforce_baseline: bool = True) -> dict[str, object]:
     points, polygons = load_sources()
+    points = add_segments(points)
     assignment = assign(points, polygons)
     frame = pd.concat([points.drop(columns="geometry"), assignment], axis=1)
     counts = assignment["assignment_method"].value_counts().to_dict()
@@ -76,6 +87,7 @@ def build(output: Path, enforce_baseline: bool = True) -> dict[str, object]:
             "sourceHashes": {
                 str(COLLISIONS.relative_to(ROOT)): collision_hash,
                 str(NEIGHBORHOODS.relative_to(ROOT)): sha256(NEIGHBORHOODS),
+                **{str(path.relative_to(ROOT)): sha256(path) for path in STREET_REFERENCE},
             },
             "availableYears": sorted(int(v) for v in frame["YEAR"].dropna().unique()),
             "partialYears": partial_years(data_as_of_date),

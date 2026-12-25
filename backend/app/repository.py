@@ -21,12 +21,12 @@ class ArtifactError(RuntimeError):
 
 COLLISION_COLUMNS = (
     "OBJECTID", "INCKEY", "COLDETKEY", "MAXSEVERITYDESC", "INJURIES",
-    "SERIOUSINJURIES", "FATALITIES", "PEDCOUNT", "INCDATE", "JUNCTIONTYPE",
-    "YEAR", "MONTH", "HOUR", "Day_of_Week", "X", "Y", "neighborhood_id",
-    "neighborhood_name", "assignment_method", "assignment_distance_m",
+    "SERIOUSINJURIES", "FATALITIES", "PEDCOUNT", "PEDCYLCOUNT",
+    "INCDATE", "JUNCTIONTYPE", "LIGHTCOND", "SEGKEY", "YEAR", "MONTH", "HOUR", "Day_of_Week",
+    "X", "Y", "neighborhood_id", "neighborhood_name", "assignment_method", "assignment_distance_m",
 )
 COLLISION_CATEGORIES = frozenset({
-    "MAXSEVERITYDESC", "JUNCTIONTYPE", "Day_of_Week", "neighborhood_id",
+    "MAXSEVERITYDESC", "JUNCTIONTYPE", "LIGHTCOND", "Day_of_Week", "neighborhood_id",
     "neighborhood_name", "assignment_method",
 })
 
@@ -35,6 +35,8 @@ def compact_collisions(frame: pd.DataFrame) -> pd.DataFrame:
     frame = frame.loc[:, [column for column in COLLISION_COLUMNS if column in frame]].copy()
     for column in COLLISION_CATEGORIES.intersection(frame.columns):
         frame[column] = frame[column].astype("category")
+    if "SEGKEY" in frame:
+        frame["SEGKEY"] = frame["SEGKEY"].astype("Int32")
     return frame
 
 

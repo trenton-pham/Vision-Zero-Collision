@@ -1,0 +1,31 @@
+{
+  "files": {
+    "Seattle_Streets.parquet": {
+      "layerName": "Seattle Streets",
+      "sourceUrl": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Seattle_Streets_1/FeatureServer/0",
+      "lastEditDate": "2026-12-24T14:58:23.206000+00:00",
+      "retrievedOn": "2026-12-25",
+      "rowCount": 23889,
+      "credit": "City of Seattle, Seattle Department of Transportation"
+    },
+    "High_Injury_Network_2026.geojson": {
+      "layerName": "2026 High Injury Network Score",
+      "sourceUrl": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Vision_Zero_High_Injury_Network_Score/FeatureServer/2",
+      "lastEditDate": "2026-10-15T23:21:14.102000+00:00",
+      "retrievedOn": "2026-12-25",
+      "rowCount": 183,
+      "credit": "City of Seattle, Seattle Department of Transportation"
+    },
+    "Collision_Segments.parquet": {
+      "layerName": "Collisions_All Years",
+      "sourceUrl": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Collisions_All_Years_(ACTIVE)/FeatureServer/0",
+      "lastEditDate": "2026-12-23T16:30:03.155000+00:00",
+      "retrievedOn": "2026-12-25",
+      "rowCount": 106042,
+      "credit": "City of Seattle, Seattle Department of Transportation",
+      "checkedInCollisionsMissingFromLayer": 8,
+      "rowsWithoutSegment": 0
+    }
+  },
+  "license": "The source items publish an accuracy disclaimer and no explicit reuse license."
+}
