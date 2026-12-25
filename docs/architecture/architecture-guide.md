@@ -133,6 +133,8 @@ All listed data endpoints use GET and return JSON. The root application also acc
 | `/api/citywide/kde` | Same citywide filters | Normalized density on a 42 by 42 grid, using at most 12,000 sampled records. |
 | `/api/citywide/spatial-shift` | Same citywide filters | Pre-2020 and 2020-onward complete-year centroids and displacement in metres. |
 | `/api/citywide/downtown-comparison` | Same citywide filters | Annual downtown and outer-area counts and mean severity, including partial-year flags. |
+| `/api/citywide/severe` | Year range | Serious and fatal collisions by mode, year, time, light, street type, speed limit and corridor, or `status: unavailable` for older datasets. |
+| `/api/citywide/high-injury-network` | None | SDOT's pinned 2026 High Injury Network GeoJSON. |
 
 Invalid year ranges and unknown citywide severity keys become HTTP 422. Unknown neighborhood IDs become HTTP 404. Valid severity keys are `property-damage`, `injury`, `serious-injury`, `fatal`, and `unknown`. Neighborhood endpoints accept no severity parameter in their declared signatures or frontend client methods.
 

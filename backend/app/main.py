@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .data import ArtifactError, DataStore, get_store, get_store_manager
+from .severe import high_injury_network
 from .schemas import (
     CitywideSummary,
     CitywideTrendContext,
@@ -23,6 +24,7 @@ from .schemas import (
     NeighborhoodContext,
     NeighborhoodMetricSet,
     ResolveResponse,
+    SevereResponse,
     SpatialShiftResponse,
     WeeklySeries,
 )
@@ -179,6 +181,16 @@ def citywide_spatial_shift(start_year: int, end_year: int, store: Store, severit
 @app.get("/api/citywide/downtown-comparison", response_model=DowntownComparisonResponse, tags=["citywide"])
 def citywide_downtown(start_year: int, end_year: int, store: Store, severity: SeverityQuery = None) -> DowntownComparisonResponse:
     return safe_year_call(store.downtown_comparison, start_year, end_year, severity or [])
+
+
+@app.get("/api/citywide/severe", response_model=SevereResponse, tags=["citywide"])
+def citywide_severe(start_year: int, end_year: int, store: Store) -> SevereResponse:
+    return safe_year_call(store.severe_analysis, start_year, end_year)
+
+
+@app.get("/api/citywide/high-injury-network", tags=["citywide"])
+def citywide_high_injury_network() -> dict:
+    return high_injury_network()
 
 
 @app.head("/", include_in_schema=False)

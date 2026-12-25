@@ -21,6 +21,7 @@ from .repository import (
     ArtifactDatasetRepository, ArtifactError, DatasetBundle, MongoDatasetRepository,
     compact_collisions,
 )
+from .severe import SEVERE_COLUMNS, severe_analysis, street_reference
 from .schemas import (
     ApiModel,
     AnnualMetric,
@@ -40,6 +41,8 @@ from .schemas import (
     NeighborhoodContext,
     NeighborhoodMetricSet,
     ResolveResponse,
+    SevereResponse,
+    SevereUnavailable,
     ShiftPeriod,
     SpatialShiftResponse,
     TrendComparison,
@@ -683,6 +686,18 @@ class DataStore:
                 )
                 for (key, label), (count, total) in zip(JUNCTION_ORDER, grouped.itertuples(index=False))
             ],
+        )
+
+    def severe_analysis(self, start_year: int, end_year: int) -> SevereResponse:
+        self.validate_year_range(start_year, end_year)
+        years = list(range(start_year, end_year + 1))
+        if not SEVERE_COLUMNS <= set(self.collisions.columns):
+            return SevereUnavailable(status="unavailable", selectedYears=years)
+        return severe_analysis(
+            self._filter_citywide(start_year, end_year, []),
+            self._filter_citywide(start_year, end_year, ["serious-injury", "fatal"]),
+            self._filter_citywide(start_year, end_year, ["property-damage"]),
+            years, self.partial_years, street_reference(),
         )
 
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -210,3 +210,81 @@ class DowntownComparisonResponse(ApiModel):
     bbox: dict[str, float]
     annual: list[DowntownAnnual]
 
+
+class ModeCounts(ApiModel):
+    walking: int
+    biking: int
+    motor: int
+
+
+class SevereAnnual(ApiModel):
+    year: int
+    isPartial: bool
+    severe: ModeCounts
+    propertyDamageOnly: int
+
+
+class SevereTimeCell(ApiModel):
+    day: int = Field(ge=0, le=6)
+    startHour: int = Field(ge=0, le=21)
+    severe: ModeCounts
+
+
+class SevereMonth(ApiModel):
+    month: int = Field(ge=1, le=12)
+    dark: ModeCounts
+    twilight: ModeCounts
+    daylight: ModeCounts
+    unknown: ModeCounts
+
+
+class SevereStreetGroup(ApiModel):
+    key: str
+    label: str
+    miles: float
+    severe: ModeCounts
+
+
+class SeverePerMile(ApiModel):
+    all: float | None
+    walking: float | None
+    biking: float | None
+    motor: float | None
+
+
+class SevereCorridor(ApiModel):
+    name: str
+    miles: float
+    severe: ModeCounts
+    perMile: SeverePerMile
+
+
+class SeverePoint(ApiModel):
+    lat: float
+    lng: float
+    mode: Literal["walking", "biking", "motor"]
+
+
+class SevereUnavailable(ApiModel):
+    status: Literal["unavailable"]
+    selectedYears: list[int]
+
+
+class SevereAnalysis(ApiModel):
+    status: Literal["available"]
+    selectedYears: list[int]
+    collisions: ModeCounts
+    severe: ModeCounts
+    annual: list[SevereAnnual]
+    times: list[SevereTimeCell]
+    unknownHour: ModeCounts
+    months: list[SevereMonth]
+    monthYears: list[int]
+    streetTypes: list[SevereStreetGroup]
+    speedLimits: list[SevereStreetGroup]
+    unmatchedStreet: ModeCounts
+    corridors: list[SevereCorridor]
+    points: list[SeverePoint]
+
+
+SevereResponse = Annotated[SevereAnalysis | SevereUnavailable, Field(discriminator="status")]
