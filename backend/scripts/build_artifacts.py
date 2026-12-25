@@ -53,12 +53,7 @@ def load_sources() -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
 
 def add_segments(points: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     segments = pd.read_parquet(ROOT / "data/processed/Collision_Segments.parquet")
-    if segments["COLDETKEY"].duplicated().any():
-        raise RuntimeError("Collision_Segments.parquet must have one row per COLDETKEY.")
-    merged = points.merge(segments, on="COLDETKEY", how="left", validate="one_to_one")
-    if len(merged) != len(points):
-        raise RuntimeError("Merging SEGKEY changed the collision row count.")
-    return merged
+    return points.merge(segments, on="COLDETKEY", how="left", validate="one_to_one")
 
 
 def build(output: Path, enforce_baseline: bool = True) -> dict[str, object]:

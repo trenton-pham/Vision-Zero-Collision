@@ -81,7 +81,7 @@ def test_add_segments_keeps_rows_and_rejects_duplicate_keys(tmp_path, monkeypatc
     assert merged["SEGKEY"].isna().tolist() == [False, True, True]
 
     pd.concat([segments, segments]).to_parquet(root / "data/processed/Collision_Segments.parquet", index=False)
-    with pytest.raises(RuntimeError, match="one row per COLDETKEY"):
+    with pytest.raises(pd.errors.MergeError):
         builder.add_segments(points)
 
 

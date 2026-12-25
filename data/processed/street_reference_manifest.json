@@ -24,7 +24,7 @@
       "rowCount": 106042,
       "credit": "City of Seattle, Seattle Department of Transportation",
       "checkedInCollisionsMissingFromLayer": 8,
-      "layerRowsWithoutSegment": 0
+      "rowsWithoutSegment": 0
     }
   },
   "license": "The source items publish an accuracy disclaimer and no explicit reuse license."

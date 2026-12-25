@@ -150,7 +150,7 @@ def fetch(output: Path, collisions_path: Path, collision_url: str) -> dict[str, 
                 "Collision_Segments.parquet": {
                     **describe(collision_client, len(segment_frame), retrieved),
                     "checkedInCollisionsMissingFromLayer": int(len(coldetkeys) - len(segment_frame)),
-                    "layerRowsWithoutSegment": int(segment_frame["SEGKEY"].isna().sum()),
+                    "rowsWithoutSegment": int(segment_frame["SEGKEY"].isna().sum()),
                 },
             },
             "license": LICENSE_NOTE,
