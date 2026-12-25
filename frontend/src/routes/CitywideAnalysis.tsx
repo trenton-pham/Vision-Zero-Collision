@@ -124,7 +124,7 @@ export function CitywideAnalysis() {
           <details data-statistics-summary className={styles.secondaryMetrics}>
             <summary>More collision measures</summary>
             <MetricGrid metrics={summary.data.metrics} variant="secondary"/>
-            <p className={styles.mapNote}>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. Mean severity divides this total by collisions. Neighborhood Explorer always includes every severity level.</p>
+            <p className={styles.mapNote}>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. Mean severity divides this total by collisions. The weights are this project’s own index, so do not compare it with other agencies’ scores. Mean severity also rises when fewer minor crashes are recorded, and those records have fallen since 2015. Neighborhood Explorer always includes every severity level.</p>
           </details>
         </>
       )}
