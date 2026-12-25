@@ -10,6 +10,8 @@ import type { SevereMode } from '../lib/severeFindings'
 import { useMapLibre } from './useMapLibre'
 import styles from './SevereStreetMap.module.css'
 
+// Matches --dur-fade; MapLibre cannot read CSS variables.
+const NETWORK_FADE_MS = 150
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['points']; mode: SevereMode | null }) {
@@ -28,7 +30,7 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
     if (!map) return
     map.addSource('network', { type: 'geojson', data: empty })
     map.addSource('collisions', { type: 'geojson', data: empty })
-    map.addLayer({ id: 'network', type: 'line', source: 'network', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-width': 3 } }, 'place-label')
+    map.addLayer({ id: 'network', type: 'line', source: 'network', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-width': 3, 'line-opacity-transition': { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : NETWORK_FADE_MS, delay: 0 } } }, 'place-label')
     map.addLayer({ id: 'collisions', type: 'circle', source: 'collisions', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 1.75, 13, 4, 16, 6], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, .5, 13, 1] } }, 'place-label')
   }, [map])
 
@@ -41,7 +43,7 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
 
   useEffect(() => { map?.getSource<GeoJSONSource>('collisions')?.setData(collisions) }, [map, collisions])
   useEffect(() => { map?.getSource<GeoJSONSource>('network')?.setData((network as FeatureCollection | null) ?? empty) }, [map, network])
-  useEffect(() => { map?.setLayoutProperty('network', 'visibility', showNetwork ? 'visible' : 'none') }, [map, showNetwork])
+  useEffect(() => { map?.setPaintProperty('network', 'line-opacity', showNetwork ? 1 : 0) }, [map, showNetwork])
 
   return (
     <>

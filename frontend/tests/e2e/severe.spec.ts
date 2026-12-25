@@ -421,3 +421,32 @@ test('the streets and street type cards pass accessibility checks with a mode se
     expect(result.violations.map((item) => `${scheme} ${item.id}`)).toEqual([])
   }
 })
+
+test('changing the mode moves the street type bars, changing years does not, and reduced motion stops both', async ({ page }) => {
+  await page.goto('/severe?start=2021&end=2025')
+  const chart = page.getByRole('img', { name: /^Share of street miles/ })
+  await expect(chart).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  await page.evaluate(() => {
+    const moved: string[] = []
+    Object.assign(window, { moved })
+    document.addEventListener('transitionrun', (event) => {
+      if ((event.target as Element).closest('[aria-label^="Share of street miles"]')) moved.push(event.propertyName)
+    })
+  })
+  const moved = () => page.evaluate(() => (window as unknown as { moved: string[] }).moved.splice(0))
+  await page.locator('label', { has: page.getByRole('radio', { name: 'Walking' }) }).click()
+  await expect.poll(moved).toContain('transform')
+  await page.waitForTimeout(400)
+  await moved()
+  await page.getByRole('slider', { name: 'Start year' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page).toHaveURL(/start=2020/)
+  await expect(page.getByText(/collisions from 2020 to 2025/)).toBeVisible()
+  await page.waitForTimeout(300)
+  expect(await moved()).toEqual([])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('label', { has: page.getByRole('radio', { name: 'Biking' }) }).click()
+  await page.waitForTimeout(300)
+  expect(await moved()).toEqual([])
+})

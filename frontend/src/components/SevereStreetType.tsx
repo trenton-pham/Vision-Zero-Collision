@@ -29,6 +29,7 @@ export function SevereStreetType({ data, mode, years, stale }: { data: SevereAna
       </table>}
     >
       <PairedBars
+        key={data.selectedYears.join()}
         rows={rows.map((row) => ({ key: row.key, name: row.label, first: row.mileShare, second: row.severeShare }))}
         firstLabel="Share of street miles"
         secondLabel="Share of severe collisions"

@@ -19,7 +19,7 @@ export function PairedBars({ rows, firstLabel, secondLabel, description }: { row
               const ratio = axisMax ? Number(value) / axisMax : 0
               return <div key={String(className)} className={styles.track}>
                 <i className={`${styles.fill} ${className}`} style={{ transform: `scaleX(${ratio})` }}/>
-                <b className={styles.end} style={{ left: `${ratio * 100}%` }}>{formatShare(Number(value))}</b>
+                <span className={styles.end} style={{ transform: `translateX(${ratio * 100}%)` }}><b>{formatShare(Number(value))}</b></span>
               </div>
             })}
           </div>

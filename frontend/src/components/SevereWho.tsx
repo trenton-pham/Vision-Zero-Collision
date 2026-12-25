@@ -79,6 +79,7 @@ export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years:
     >
       <div className={styles.layout}>
         <PairedBars
+          key={data.selectedYears.join()}
           rows={SEVERE_MODES.map((mode) => ({ key: mode, name: modeSubject[mode], first: share(data.collisions[mode], allTotal), second: share(data.severe[mode], severeTotal) }))}
           firstLabel="Share of all collisions"
           secondLabel="Share of severe collisions"
