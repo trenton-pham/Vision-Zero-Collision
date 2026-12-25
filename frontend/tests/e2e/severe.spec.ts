@@ -215,6 +215,24 @@ test('changing years holds the layout and never pairs an old finding with new ye
   await expect(page.getByRole('heading', { level: 2, name: /minor-crash records/ })).toBeVisible()
 })
 
+test('yearly mode counts never cover a bar or each other', async ({ page }) => {
+  for (const range of ['2025', '2021-2025', '2019-2025', '2015-2025', '2015-2026']) {
+    const [start, end = start] = range.split('-')
+    await page.goto(`/severe?start=${start}&end=${end}`)
+    const chart = page.getByRole('img', { name: /^Severe collisions per year/ })
+    await expect(chart).toBeVisible()
+    const { labels, covered } = await chart.evaluate((element) => {
+      const boxes = (items: Iterable<Element>) => [...items].filter((item) => getComputedStyle(item).visibility !== 'hidden').map((item) => ({ text: item.textContent, box: item.getBoundingClientRect() }))
+      const labels = boxes(element.querySelectorAll('[class*="value"]'))
+      const bars = boxes(element.querySelectorAll('[class*="bar"]'))
+      const hits = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
+      return { labels: labels.length, covered: labels.flatMap((a, index) => [...bars, ...labels.slice(index + 1)].filter((b) => hits(a.box, b.box)).map((b) => `${a.text} on ${b.text || 'bar'}`)) }
+    })
+    expect(labels, range).toBeGreaterThanOrEqual(3)
+    expect(covered, range).toEqual([])
+  }
+})
+
 test('trend labels never overlap', async ({ page }) => {
   for (const range of ['start=2015&end=2026', 'start=2021&end=2026', 'start=2015&end=2025']) {
     await page.goto(`/severe?${range}`)
