@@ -28,6 +28,7 @@ Neighborhood assignment is deterministic, and every analytical rule is transpare
 - With no neighborhood selected, Neighborhood Explorer shows all-severity citywide statistics and trends. These include accepted collisions that have no neighborhood assignment. Selecting neighborhoods replaces the inspector with their release-scoped data.
 - Inspector metric grids leave out the Night and Weekend distribution shares. The API and Citywide Analysis still provide those measures.
 - Citywide Analysis keeps the research project's heatmap, KDE density, pre/post-2020 centroid shift, and downtown-versus-outer comparisons. It has its own year and severity controls.
+- Serious & fatal at `/severe` shows who is killed or seriously hurt, when, and on which streets. It uses the shared year range and its own travel-mode filter, and it has no severity filter. The 2026 High Injury Network appears as context.
 - Production refresh runs weekly in GitHub Actions: ArcGIS → MongoDB Atlas (versioned, fully reconciled snapshots) → verified static export → Cloudflare Workers Static Assets. The browser resolves `/data/current.json` and reads one immutable release.
 - FastAPI and Python serve as the analytical reference and the local server. Local development uses the checked-in Parquet and the local artifact backend. The legacy Render deployment is retired.
 - The research notebooks are historical and methodological evidence. They are not part of the shipped runtime.
@@ -46,7 +47,8 @@ Neighborhood assignment is deterministic, and every analytical rule is transpare
   - total weighted severity burden and mean severity per collision
   - pedestrian-involved collisions
   - intersection, night, and weekend shares
-- Weighted severity burden is `INJURIES + 3 × SERIOUSINJURIES + 5 × FATALITIES`. Total burden and mean severity are different measures.
+- Weighted severity burden is `INJURIES + 3 × SERIOUSINJURIES + 5 × FATALITIES`. Total burden and mean severity are different measures. The weights are this project's own index. Mean severity rises when fewer minor crashes are recorded, so each page that shows it says so.
+- A severe collision is one whose `MAXSEVERITYDESC` is a serious injury or a fatality. Each has one travel mode: walking first, then biking, then motor vehicle only.
 - Counts and burden describe observed collisions. Risk rates would need exposure data, which the product does not have.
 - Night share counts only collisions with a recorded incident hour. Date-only records have an unknown hour and are left out of the denominator.
 - Trend grains:
@@ -55,9 +57,9 @@ Neighborhood assignment is deterministic, and every analytical rule is transpare
   - **Weekly** periods run Monday to Sunday through the latest accepted incident. Weeks clipped by the year selection or by snapshot coverage are marked partial. Weeks that end within 36 weeks of the snapshot date are marked provisional.
 - Year slices are inclusive. A collision trend can be narrowed to an inclusive month range with the slider, the month selectors, or "Last 12 months". The range is shareable through the `trendFrom` and `trendThrough` URL parameters. The map, the inspector, and the annual comparison follow the observed years.
 - Partial years are labeled from the pinned snapshot's `dataAsOf` and `partialYears`. They are excluded from trend comparisons and from the spatial shift.
-- Trend comparison uses the average of the first three and the last three complete years, which do not overlap. It is shown only when at least six complete years are available.
+- Trend comparison uses the average of the first three and the last three complete years, which do not overlap. It is shown only when at least six complete years are available. With two to five, the Serious & fatal page gives the first and last counts and no percentage.
 - The chart's accessible table always matches the chart's values and filters.
-- The URL holds the route, the selected neighborhoods, the year range, the map metric, the trend grain, and the trend month range.
+- The URL holds the route, the selected neighborhoods, the year range, the map metric, the trend grain, the trend month range, and the travel mode on Serious & fatal.
 - The product has no accounts, model serving, or shipped model training. The dashboard never shows model predictions.
 - Planned: a ⌘K Ask drawer that answers natural-language questions from the same pinned release and offers "Apply to dashboard", which sets the URL state. Later it may add cited neighborhood news context. Answers describe observed burden only, never risk or causation, and must not cross dataset versions. The Ask drawer needs a server-side runtime that the static hosting does not have yet.
 

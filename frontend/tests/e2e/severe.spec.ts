@@ -519,3 +519,16 @@ test('streets sort by per mile and back, from the keyboard', async ({ page }) =>
   await page.getByRole('button', { name: 'Sort by severe' }).click()
   await expect(first).toContainText('Rainier Ave S')
 })
+
+test('pages that show mean severity explain what raises it', async ({ page }) => {
+  const caveat = 'Mean severity also rises when fewer minor crashes are recorded'
+  await page.goto('/neighborhoods?start=2021&end=2025')
+  const details = page.locator('#neighborhood-details')
+  await details.waitFor()
+  if (await details.getAttribute('open') === null) await details.locator(':scope > summary').click()
+  await page.getByText('About these measures').click()
+  await expect(page.getByText(caveat)).toBeVisible()
+  await page.goto('/citywide?start=2021&end=2025')
+  await page.getByText('More collision measures').click()
+  await expect(page.getByText(caveat)).toBeVisible()
+})

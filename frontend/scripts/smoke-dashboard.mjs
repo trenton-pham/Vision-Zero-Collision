@@ -57,6 +57,13 @@ try {
     await expect(page.getByRole('tab', { name: 'KDE density' })).toHaveAttribute('aria-selected', 'true')
     await page.getByRole('tab', { name: 'Heatmap' }).click()
     await expect(page.getByRole('tab', { name: 'Heatmap' })).toHaveAttribute('aria-selected', 'true')
+    // A rolled-back release can predate this page.
+    if (Object.keys(release.files).some((path) => path.startsWith('severe/'))) {
+      await page.goto(new URL('/severe', origin).href)
+      await page.getByRole('heading', { level: 1, name: 'Serious & fatal collisions' }).waitFor()
+      await page.getByRole('table', { name: /^Streets with the most severe collisions/ })
+        .or(page.getByRole('heading', { name: 'Serious and fatal details are not in this release yet' })).first().waitFor()
+    }
     await page.close()
   }
   assert.deepEqual(prohibited, [], 'The static dashboard must not call a runtime API or database')

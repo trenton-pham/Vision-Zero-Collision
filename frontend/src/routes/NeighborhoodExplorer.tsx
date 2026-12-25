@@ -245,6 +245,7 @@ export function NeighborhoodExplorer() {
                 <details className={styles.methodNote}>
                   <summary>About these measures</summary>
                   <p>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. It is a weighted total, not a measure of future risk.</p>
+                  <p>The weights are this project’s own index, so do not compare it with other agencies’ scores. Mean severity also rises when fewer minor crashes are recorded, and those records have fallen since 2015.</p>
                   <p>{neighborhoods.length > 0
                     ? 'Neighborhood results include all severity levels, independent of Citywide Analysis filters. Combined totals include only collisions assigned to the selected neighborhoods.'
                     : 'Seattle totals include every collision record, including records not assigned to a neighborhood. Select a neighborhood to compare local conditions.'}</p>

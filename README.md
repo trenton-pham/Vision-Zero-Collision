@@ -116,7 +116,9 @@ These comparisons use the checked-in `Collision_Processed.parquet` and complete 
 
 - Average annual recorded collisions fell from about 12,364 to 7,007.
 - Serious and fatal collision records, identified by `MAXSEVERITYDESC`, rose from about 1.52% to 3.42% of recorded collisions.
-- Mean composite severity per collision rose from about 0.362 to 0.481.
+- Mean composite severity per collision rose from about 0.362 to 0.481. Part of that rise comes from fewer minor crashes being recorded. Property-damage-only records fell from 9,904 in 2015 to 3,800 in 2025, while serious and fatal collisions rose from 162 to 246. The records do not show why the minor-crash count fell.
+- From 2021 to 2025, collisions involving people walking were 5.5% of all records, 36% of serious and fatal collisions, and 53% of fatal ones (76 of 143).
+- In the same years, principal arterials were 10% of street miles and 50% of serious and fatal collisions. Rainier Ave S (74) and Aurora Ave N (70) had the most.
 - Intersection-related collisions accounted for about 39% and 43% of records, respectively. This uses the notebook's at-intersection and intersection-related mid-block categories.
 - The dashboard's projected collision centroid shifted about 309 metres, mainly south. This describes the average location and does not identify individual hotspots.
 
@@ -133,6 +135,9 @@ The dashboard displays observed collision metrics and does not serve model predi
 - The COVID-19 period disrupted travel and collision patterns. Compare results with and without 2020 and 2021 before attributing changes to policy or long-term trends.
 - The 2026 data is partial. Recent records may change or arrive late. Some notebook comparisons include 2026, so apply complete-year filters before comparing annual totals or period averages. The model excludes 2026. The dashboard excludes partial years from trend and spatial-shift comparisons.
 - Spatial findings exclude collisions without usable geometry. Missing-location records remain available in the cleaned data and are summarized in the cleaning manifest.
+- The 1, 3, and 5 severity weights are this project's own index. Agencies use different weights, so do not compare the score with theirs.
+- The impairment and inattention fields contain no "Yes" values from 2020 onward. The dashboard does not chart causes from them.
+- Police reports undercount injuries to people walking and biking.
 - Collision counts, composite severity, and KDE describe observed burden. Exposure measures such as traffic volume, population, transit ridership, or pedestrian activity are needed to estimate collision risk per trip or per person.
 - The stabilized severity prior uses only the training rows supplied to each cross-validation fit. Validation outcomes are used for scoring, and held-out test outcomes are excluded from the final training prior.
 - Neural-network comparisons describe one historical split and seed. They do not establish superiority across seeds or future forecasting.
@@ -153,12 +158,13 @@ The project covers government-data cleaning, GeoPandas and Folium maps, SciPy KD
 
 ## Dashboard
 
-The dashboard has two views:
+The dashboard has an Overview and three working views:
 
 | View | Description |
 | --- | --- |
 | Neighborhood Explorer | Map and searchable neighborhood selection, all-severity collision/injury context, a junction-type breakdown, and annual, monthly, or weekly trends |
 | Citywide Analysis | Independent year/severity filters, collision heatmap, KDE density, pre/post-2020 centroid shift, and downtown vs. outer-area comparisons |
+| Serious & fatal | Who is killed or seriously hurt, at what times, in what light, and on which streets, with a travel-mode filter and the yearly trend |
 
 [Open the dashboard](https://vision-zero-collision.trentonpham.workers.dev). The [static hosting guide](./docs/deployment/static-hosting.md) covers local setup, weekly publication, verification, and recovery.
 
@@ -166,6 +172,9 @@ The dashboard has two views:
 
 - Neighborhood metrics always include every severity level. Citywide severity filters cannot enter neighborhood API requests.
 - Composite severity is `INJURIES + 3 × SERIOUSINJURIES + 5 × FATALITIES`.
+- A severe collision has `MAXSEVERITYDESC` of Serious Injury Collision or Fatal Collision. Each collision has one mode: walking if `PEDCOUNT` is above 0, otherwise biking if `PEDCYLCOUNT` is above 0, otherwise motor vehicle only.
+- Serious & fatal per-mile figures total the selected years. They need at least 5 severe collisions and 1 street mile. A divided street counts once. They describe concentration, not risk.
+- The Serious & fatal page needs `PEDCYLCOUNT`, `LIGHTCOND`, and `SEGKEY`. When the active dataset lacks them, the page says the details are not in the release yet.
 - Night share uses only collisions with a recorded incident time. Date-only timestamps have an unknown hour.
 - With no neighborhood selected, Neighborhood Explorer shows all-severity Seattle statistics and trends. Selecting a neighborhood shows local statistics. Clearing it restores the citywide baseline.
 - Neighborhood Explorer inspector grids omit Night and Weekend distribution shares without removing those measures from the API or Citywide Analysis.
@@ -177,7 +186,7 @@ The dashboard has two views:
 - Trend comparisons use non-overlapping first and last three-year averages only when at least six complete years are present.
 - The dashboard is public and read-only. Publication and rollback use a separate ingestion identity with database write access.
 
-See [PRODUCT.md](./PRODUCT.md), [FIGMA.md](./FIGMA.md), and [DESIGN.md](./DESIGN.md) for the product and visual contracts.
+See [PRODUCT.md](./PRODUCT.md) and [DESIGN.md](./DESIGN.md) for the product and visual contracts.
 
 The [architecture guide](./docs/architecture/architecture-guide.md) describes request handling, dataset publication, response validation, and the source files behind them.
 

@@ -173,8 +173,6 @@ Each entry describes a file's responsibility and its connections. Paths are rela
 
 **`DESIGN.md`** — Human-readable visual system, including palette, typography, geometry, component styling, and dashboard presentation rules. Connects design intent to frontend tokens and component styles.
 
-**`FIGMA.md`** — Figma handoff with the design file, approved foundation and component identifiers, and the limits of the completed page handoff. It is a design reference, not app configuration.
-
 **`pyproject.toml`** — Python package metadata, supported Python versions, backend dependencies, test extras, Hatchling wheel target, and pytest discovery. Only `backend` is packaged into the wheel.
 
 **`Dockerfile`** — Builds frontend assets in Node 22, installs the backend into Python 3.11, copies the built UI, and runs Uvicorn as a non-root user. Uses `/readyz` for health checks and includes no production dataset.
