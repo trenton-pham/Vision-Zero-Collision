@@ -12,6 +12,7 @@ from typing import Iterator
 from shapely.geometry import mapping
 
 from .data import DataStore, JUNCTION_ORDER, SEVERITY_KEYS, junction_keys
+from .severe import high_injury_network
 
 
 SCHEMA_VERSION = 1
@@ -123,12 +124,14 @@ def analytical_files(store: DataStore, shard_index: int = 0, shard_count: int = 
         yield "resolver.json", resolver_geometry(store)
         yield "neighborhood-series.json", neighborhood_series(store)
         yield "weekly-series.json", store.weekly_series().model_dump(mode="json")
+        yield "high-injury-network.geojson", high_injury_network()
     ranges = year_ranges(store)
     for start, end in assigned_ranges(ranges, shard_index, shard_count):
         yield f"explorer/{start}-{end}.json", {
             "summary": [item.model_dump(mode="json") for item in store.neighborhood_summary(start, end)],
             "citywideTrend": store.citywide_trend(start, end).model_dump(mode="json"),
         }
+        yield f"severe/{start}-{end}.json", store.severe_analysis(start, end).model_dump(mode="json")
         for mask in range(1 << len(SEVERITY_KEYS)):
             severities = severity_selection(mask)
             yield f"citywide/{start}-{end}/{mask}.json", {
@@ -253,6 +256,7 @@ def verify_analytical_outputs(
             compare("resolver.json", resolver_geometry(store))
             compare("neighborhood-series.json", neighborhood_series(store))
             compare("weekly-series.json", response("/api/neighborhoods/weekly-series", []))
+            compare("high-injury-network.geojson", response("/api/citywide/high-injury-network", []))
         minimum, maximum = min(store.available_years), max(store.available_years)
         ranges = list(combinations_with_replacement(range(minimum, maximum + 1), 2))
         labels = ["property-damage", "injury", "serious-injury", "fatal", "unknown"]
@@ -266,6 +270,7 @@ def verify_analytical_outputs(
                 "summary": response("/api/neighborhoods/summary", years),
                 "citywideTrend": response("/api/neighborhoods/citywide-trend", years),
             })
+            compare(f"severe/{start}-{end}.json", response("/api/citywide/severe", years))
             for mask in range(32):
                 filters = years + [("severity", label) for bit, label in enumerate(labels) if mask & (1 << bit)]
                 compare(f"citywide/{start}-{end}/{mask}.json", {
@@ -324,9 +329,10 @@ def merge_exports(
         ranges = list(combinations_with_replacement(range(min(years), max(years) + 1), 2))
         expected = {"provenance.json"}
         if index == 0:
-            expected.update({"meta.json", "neighborhoods.geojson", "resolver.json", "neighborhood-series.json", "weekly-series.json"})
+            expected.update({"meta.json", "neighborhoods.geojson", "resolver.json", "neighborhood-series.json", "weekly-series.json", "high-injury-network.geojson"})
         for start, end in assigned_ranges(ranges, index, shard_count):
             expected.add(f"explorer/{start}-{end}.json")
+            expected.add(f"severe/{start}-{end}.json")
             expected.update(f"citywide/{start}-{end}/{mask}.json" for mask in range(32))
         expected.update(f"neighborhoods/{name}.json" for name in partition(shard["neighborhoods"], index, shard_count))
         if set(manifest["files"]) != expected:
