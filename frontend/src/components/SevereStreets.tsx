@@ -16,8 +16,8 @@ export function SevereStreets({ data, mode, years, updating }: { data: SevereAna
   const finding = streetFinding(rows, countFor(data.severe, mode), mode)
   const max = rows[0]?.count ?? 0
   const [sort, setSort] = useState<StreetSort>('count')
-  const sortHeader = (by: StreetSort, label: string) => <th scope="col" aria-sort={sort === by ? 'descending' : undefined}>
-    <button type="button" className={styles.sort} aria-label={`Sort by ${label.toLowerCase()}`} onClick={() => setSort(by)}>{label}{sort === by && <span aria-hidden="true">↓</span>}</button>
+  const sortHeader = (by: StreetSort, label: string, period?: string) => <th scope="col" aria-sort={sort === by ? 'descending' : undefined}>
+    <button type="button" className={styles.sort} aria-label={`Sort by ${label.toLowerCase()}`} onClick={() => setSort(by)}><span>{label}{sort === by && <span aria-hidden="true"> ↓</span>}</span>{period && <small>{period}</small>}</button>
   </th>
   return (
     <SevereCard
@@ -25,7 +25,7 @@ export function SevereStreets({ data, mode, years, updating }: { data: SevereAna
       updating={updating}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
-      note={<>{max > 0 && max < STAND_APART_MIN && 'Counts this small can change the order from year to year. '}At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. Street miles count a divided street once. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions, and sorting only reorders them. {perMileExplanation}</>}
+      note={<>{max > 0 && max < STAND_APART_MIN && 'Counts this small can change the order from year to year. '}At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. Street miles count a divided street once. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions, and sorting only reorders them. Per-mile figures are totals for {years}. {perMileExplanation}</>}
     >
       <div className={styles.layout}>
         <div className={styles.mapColumn}>
@@ -45,7 +45,7 @@ export function SevereStreets({ data, mode, years, updating }: { data: SevereAna
                 <thead><tr>
                   <th scope="col">Street</th>
                   <th scope="col"><span className="sr-only">{mode ? 'Bar of severe collisions' : 'Bar of severe collisions by mode'}</span></th>
-                  {sortHeader('count', 'Severe')}<th scope="col">Miles</th>{sortHeader('perMile', 'Per mile')}
+                  {sortHeader('count', 'Severe')}<th scope="col">Miles</th>{sortHeader('perMile', 'Per mile', years)}
                 </tr></thead>
                 <tbody>{sortStreets(rows, sort).map((row) => <tr key={row.name}>
                   <th scope="row">{row.label}</th>

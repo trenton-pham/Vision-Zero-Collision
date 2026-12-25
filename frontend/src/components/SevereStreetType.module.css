@@ -4,3 +4,4 @@
 .speed th:first-child { text-align: left; color: var(--ink); }
 .speed thead th { color: var(--ink-2); font-weight: 500; font-size: .75rem; }
 .speed tbody td { color: var(--ink); }
+.speed thead small { display: block; color: var(--ink-2); font-size: .6875rem; font-weight: 400; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ModeCounts, SevereAnalysis } from '../src/lib/contracts'
-import { blockLabel, formatShare, parseSevereMode, partialCoverage, severeLede, shadeStep, timeGrid, trendFinding, whenFinding, whoHeading } from '../src/lib/severeFindings'
+import { blockLabel, filterSummary, formatShare, parseSevereMode, partialCoverage, severeLede, shadeStep, timeGrid, trendFinding, whenFinding, whoHeading } from '../src/lib/severeFindings'
 
 const counts = (walking: number, biking: number, motor: number): ModeCounts => ({ walking, biking, motor })
 const annual = (year: number, severe: number, damage: number, isPartial = false) => ({ year, isPartial, severe: counts(severe, 0, 0), propertyDamageOnly: damage })
@@ -12,30 +12,38 @@ function times(perBlock: number[], mode: keyof ModeCounts = 'motor'): SevereAnal
 }
 
 describe('severeLede', () => {
-  const lede = (total: number, fatal: number, start: number, end: number) => severeLede(counts(0, 0, total), counts(0, 0, fatal), null, start, end)
+  const lede = (total: number, fatal: number, start: number, end: number) => severeLede(counts(0, 0, total), counts(0, 0, fatal), start, end)
 
   it('says how many collisions were fatal', () => {
     expect(lede(1269, 143, 2021, 2025)).toBe('1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death, 143 of them fatal.')
     expect(lede(246, 0, 2025, 2025)).toBe('246 collisions in 2025 were recorded with a serious injury or a death, none of them fatal.')
     expect(lede(0, 0, 2025, 2025)).toBe('No collisions in 2025 were recorded with a serious injury or a death.')
   })
+})
 
-  it('adds the selected mode to the citywide total', () => {
-    expect(severeLede(counts(461, 147, 661), counts(60, 5, 78), 'biking', 2021, 2025)).toBe('1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death, 143 of them fatal. 147 are counted as biking, 5 of them fatal.')
+describe('filterSummary', () => {
+  it('counts the selected mode, or says what the filter does', () => {
+    expect(filterSummary(counts(461, 147, 661), counts(76, 10, 57), 'biking')).toBe('147 severe collisions are counted as biking, 10 of them fatal.')
+    expect(filterSummary(counts(1, 0, 0), counts(0, 0, 0), 'walking')).toBe('1 severe collision is counted as walking, none of them fatal.')
+    expect(filterSummary(counts(461, 147, 661), counts(76, 10, 57), null)).toBe('Filters time of day, darkness, streets and street type.')
   })
 })
 
 describe('whoHeading', () => {
-  it('names the non-motor mode most over-represented among severe collisions', () => {
-    expect(whoHeading(counts(1909, 1143, 31831), counts(461, 147, 661))).toBe('People walking are in 5.5% of collisions and 36% of severe ones')
+  it('leads with the fatal share when there are enough deaths', () => {
+    expect(whoHeading(counts(461, 147, 661), counts(76, 10, 57))).toBe('People walking are in 53% of fatal collisions and 36% of severe ones')
   })
 
-  it('switches to biking when biking is the more over-represented mode', () => {
-    expect(whoHeading(counts(100, 100, 800), counts(10, 40, 50))).toBe('People biking are in 10% of collisions and 40% of severe ones')
+  it('uses only the severe share below 30 fatal collisions', () => {
+    expect(whoHeading(counts(83, 38, 125), counts(17, 2, 10))).toBe('People walking are in 34% of severe collisions')
+  })
+
+  it('names biking when it has more severe collisions than walking', () => {
+    expect(whoHeading(counts(10, 40, 50), counts(5, 10, 15))).toBe('People biking are in 33% of fatal collisions and 40% of severe ones')
   })
 
   it('falls back without a non-motor severe collision', () => {
-    expect(whoHeading(counts(10, 10, 80), counts(0, 0, 5))).toBe('Serious and fatal collisions by mode')
+    expect(whoHeading(counts(0, 0, 5), counts(0, 0, 1))).toBe('Serious and fatal collisions by mode')
   })
 })
 

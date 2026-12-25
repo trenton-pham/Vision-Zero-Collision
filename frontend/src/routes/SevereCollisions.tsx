@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/States'
 import { severeQuery } from '../lib/api'
 import { useRelease } from '../lib/dataset'
 import { yearSpan } from '../lib/format'
-import { countFor, modeLabel, modeTotal, plural, SEVERE_MODES, severeLede, subjectFor, type SevereMode } from '../lib/severeFindings'
+import { countFor, filterSummary, modeLabel, modeTotal, plural, SEVERE_MODES, severeLede, subjectFor, type SevereMode } from '../lib/severeFindings'
 import { useDashboardParams } from '../lib/useUrlState'
 import styles from './SevereCollisions.module.css'
 
@@ -41,20 +41,8 @@ export function SevereCollisions() {
       <header className={styles.command}>
         <div>
           <h1>Serious &amp; fatal collisions</h1>
-          <p className={styles.lede}>{updating && <span>{updating}</span>}<span className={stale ? styles.held : undefined}>{data ? severeLede(data.severe, data.fatal, severeMode, data.selectedYears[0]!, data.selectedYears.at(-1)!) : ' '}</span></p>
+          <p className={styles.lede}>{updating && <span>{updating}</span>}<span className={stale ? styles.held : undefined}>{data ? severeLede(data.severe, data.fatal, data.selectedYears[0]!, data.selectedYears.at(-1)!) : ' '}</span></p>
         </div>
-        {query.data?.status !== 'unavailable' && <fieldset className={styles.mode}>
-          <legend className="sr-only">Show only one mode in the time of day, darkness, streets and street type cards</legend>
-          <div className={styles.choices}>
-            {choices.map(({ value, label }) => (
-              <label key={label}>
-                <input type="radio" name="mode" checked={severeMode === value} onChange={() => setSevereMode(value)}/>
-                <span data-press-feedback>{label}</span>
-              </label>
-            ))}
-          </div>
-          <span className={styles.scope}>Applies to time of day, darkness, streets and street type</span>
-        </fieldset>}
       </header>
 
       <p className="sr-only" role="status">{data && !stale ? `${subjectFor(severeMode)}, ${years}: ${plural(countFor(data.severe, severeMode), 'severe collision', 'severe collisions')}.` : ''}</p>
@@ -71,6 +59,18 @@ export function SevereCollisions() {
       {data && (total > 0 || stale) && (
         <div className={styles.grid} aria-busy={stale}>
           <SevereWho data={data} years={years} updating={updating}/>
+          <fieldset className={styles.mode}>
+            <legend className="sr-only">Show only one mode in the time of day, darkness, streets and street type cards</legend>
+            <div className={styles.choices}>
+              {choices.map(({ value, label }) => (
+                <label key={label}>
+                  <input type="radio" name="mode" checked={severeMode === value} onChange={() => setSevereMode(value)}/>
+                  <span data-press-feedback>{label}</span>
+                </label>
+              ))}
+            </div>
+            <p>{updating || filterSummary(data.severe, data.fatal, severeMode)}</p>
+          </fieldset>
           <SevereWhen data={data} mode={severeMode} years={years} updating={updating}/>
           <SevereDarkness data={data} mode={severeMode} updating={updating}/>
           <SevereStreets data={data} mode={severeMode} years={years} updating={updating}/>

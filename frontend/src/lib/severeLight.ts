@@ -1,5 +1,5 @@
 import type { SevereAnalysis } from './contracts'
-import { countFor, modeInvolving, plural, TIME_PATTERN_MIN, type SevereMode } from './severeFindings'
+import { countFor, modeInvolving, plural, PATTERN_MIN, type SevereMode } from './severeFindings'
 
 // Below this many known-light collisions a month's share swings on one or two cases, so it gets no percentage and cannot be the highest or lowest month.
 export const LIGHT_MONTH_MIN = 10
@@ -29,7 +29,7 @@ export function lightFinding(rows: LightMonth[], mode: SevereMode | null) {
     ? 'Every collision has a recorded light condition.'
     : `${plural(unknown, 'collision has', 'collisions have')} an unknown light condition and ${unknown === 1 ? 'is' : 'are'} outlined, not counted.`
   const note = `Percentages count only collisions with a known light condition, and need at least ${LIGHT_MONTH_MIN} in a month. ${unknownNote} Partial years are left out so months compare fairly. Winter months also have more hours of darkness.`
-  if (known < TIME_PATTERN_MIN) {
+  if (known < PATTERN_MIN) {
     return { heading: 'Too few collisions to compare light conditions', note: `Only ${plural(known, 'collision has', 'collisions have')} a known light condition, which is too few to compare months. ${unknownNote} Partial years are left out.`, highlight: [] as number[] }
   }
   const ranked = rows.filter((row): row is LightMonth & { darkShare: number } => row.darkShare !== null)

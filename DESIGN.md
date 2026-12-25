@@ -362,11 +362,12 @@ Gently rounded on a two-step scale: 6 px for controls, buttons, chips, notes, li
 
 ### Serious & fatal page
 - **Shape:** a two-column grid of analysis sheets (24 px padding, 16 px gap) at `/severe`, one column below 1100 px. Who is hurt and which streets span both columns. The severe and minor-crash trend comes last.
-- **Headings state the finding.** A rule writes each heading from the release. A time or street type claim needs 30 collisions. Two streets "stand apart" only when the leader has 20. A trend percentage compares three-year averages and needs six complete years; with fewer, the heading gives counts. Below a floor, the heading says there is too little data.
-- **Deaths:** the opening line gives the fatal count, and the first data table gives it by mode. The map never marks a fatal collision.
-- **Color:** ink shades only. Ink is severe collisions; Rule Strong is the comparison (all collisions, street miles). The burden ramp never appears. Partial years and unknown values are hollow and dashed.
+- **Headings state the finding.** A rule writes each heading from the release. A time or street type claim needs 30 collisions. Two streets "stand apart" only when the leader has 20. The first heading gives the fatal share only with 30 or more fatal collisions. A trend percentage compares three-year averages and needs six complete years; with fewer, the heading gives counts. Below a floor, the heading says there is too little data.
+- **Deaths:** the opening line gives the fatal count, and the first card compares fatal, severe and all collisions by mode. The map never marks a fatal collision.
+- **Color:** ink shades only. Ink is severe collisions; Rule Strong is the comparison (all collisions, street miles). Fatal is an ink hatch in the first card. The burden ramp never appears. Partial years and unknown values are hollow and dashed.
 - **Wording:** "recorded" and "concentrate", never risk, danger or cause. The High Injury Network is labelled as context.
-- **Tables:** the street ranking sorts by severe count or per mile through 44 px header buttons with `aria-sort`. Sorting reorders the same 15 streets. A dash means too few collisions or miles for a per-mile figure.
+- **Mode filter:** it sits between the first card and the four cards it changes, with the selected mode's count under it.
+- **Tables:** per-mile headers name the years they total. The street ranking sorts by severe count or per mile through 44 px header buttons with `aria-sort`. Sorting reorders the same 15 streets. A dash means too few collisions or miles for a per-mile figure.
 - **Text:** notes stop at 62ch. Grid labels are 12 px at every width; month and bar value labels are 11 px.
 
 ### Map Frame

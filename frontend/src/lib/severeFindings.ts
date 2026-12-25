@@ -4,7 +4,7 @@ import { integer, yearSpan } from './format'
 export type SevereMode = keyof ModeCounts
 export const SEVERE_MODES: readonly SevereMode[] = ['walking', 'biking', 'motor']
 
-export const TIME_PATTERN_MIN = 30
+export const PATTERN_MIN = 30
 export const modeLabel: Record<SevereMode, string> = { walking: 'Walking', biking: 'Biking', motor: 'Motor vehicle only' }
 export const modeSubject: Record<SevereMode, string> = { walking: 'People walking', biking: 'People biking', motor: 'Motor vehicle only' }
 export const modeInvolving: Record<SevereMode, string> = { walking: 'involving people walking', biking: 'involving people biking', motor: 'involving only motor vehicles' }
@@ -23,12 +23,17 @@ export const plural = (count: number, one: string, many: string) => `${integer.f
 
 const ofThemFatal = (fatal: number) => `${fatal === 0 ? 'none' : integer.format(fatal)} of them fatal`
 
-export function severeLede(severe: ModeCounts, fatal: ModeCounts, mode: SevereMode | null, startYear: number, endYear: number) {
+export function severeLede(severe: ModeCounts, fatal: ModeCounts, startYear: number, endYear: number) {
   const total = modeTotal(severe)
   const when = startYear === endYear ? `in ${startYear}` : `from ${startYear} to ${endYear}`
   if (total === 0) return `No collisions ${when} were recorded with a serious injury or a death.`
-  const all = `${plural(total, 'collision', 'collisions')} ${when} ${total === 1 ? 'was' : 'were'} recorded with a serious injury or a death, ${ofThemFatal(modeTotal(fatal))}.`
-  return mode ? `${all} ${integer.format(severe[mode])} ${severe[mode] === 1 ? 'is' : 'are'} ${modeCounted[mode]}, ${ofThemFatal(fatal[mode])}.` : all
+  return `${plural(total, 'collision', 'collisions')} ${when} ${total === 1 ? 'was' : 'were'} recorded with a serious injury or a death, ${ofThemFatal(modeTotal(fatal))}.`
+}
+
+export function filterSummary(severe: ModeCounts, fatal: ModeCounts, mode: SevereMode | null) {
+  return mode
+    ? `${plural(severe[mode], 'severe collision is', 'severe collisions are')} ${modeCounted[mode]}, ${ofThemFatal(fatal[mode])}.`
+    : 'Filters time of day, darkness, streets and street type.'
 }
 
 export function share(count: number, total: number) {
@@ -45,14 +50,14 @@ function headlineShare(value: number) {
   return `${percent < 10 ? percent.toFixed(1) : Math.round(percent)}%`
 }
 
-export function whoHeading(collisions: ModeCounts, severe: ModeCounts) {
-  const allTotal = modeTotal(collisions)
-  const severeTotal = modeTotal(severe)
-  const lead = SEVERE_MODES.filter((mode) => mode !== 'motor' && collisions[mode] > 0 && severe[mode] > 0)
-    .map((mode) => ({ mode, ratio: share(severe[mode], severeTotal) / share(collisions[mode], allTotal) }))
-    .sort((a, b) => b.ratio - a.ratio)[0]
-  if (!lead) return 'Serious and fatal collisions by mode'
-  return `${modeSubject[lead.mode]} are in ${headlineShare(share(collisions[lead.mode], allTotal))} of collisions and ${headlineShare(share(severe[lead.mode], severeTotal))} of severe ones`
+export function whoHeading(severe: ModeCounts, fatal: ModeCounts) {
+  const lead = severe.biking > severe.walking ? 'biking' : 'walking'
+  if (severe[lead] === 0) return 'Serious and fatal collisions by mode'
+  const severeShare = headlineShare(share(severe[lead], modeTotal(severe)))
+  const deaths = modeTotal(fatal)
+  return deaths < PATTERN_MIN
+    ? `${modeSubject[lead]} are in ${severeShare} of severe collisions`
+    : `${modeSubject[lead]} are in ${headlineShare(share(fatal[lead], deaths))} of fatal collisions and ${severeShare} of severe ones`
 }
 
 export function hourLabel(hour: number) {
@@ -98,7 +103,7 @@ const WEEKEND_SHARE_MIN = 0.4
 
 function weekendNote(rows: TimeGrid['rows'], headlineStarts: number[]) {
   const weekend = rows
-    .filter((row) => !headlineStarts.includes(row.start) && row.total >= TIME_PATTERN_MIN)
+    .filter((row) => !headlineStarts.includes(row.start) && row.total >= PATTERN_MIN)
     .map((row) => ({ start: row.start, share: (row.counts[5]! + row.counts[6]!) / row.total }))
     .sort((a, b) => b.share - a.share)[0]
   return weekend && weekend.share >= WEEKEND_SHARE_MIN
@@ -110,7 +115,7 @@ export function whenFinding(grid: TimeGrid, unknownHour: number, mode: SevereMod
   const unknown = unknownHour === 0
     ? 'Every severe collision has a recorded hour.'
     : `${plural(unknownHour, 'severe collision has', 'severe collisions have')} no recorded hour and ${unknownHour === 1 ? 'is' : 'are'} left out of the grid.`
-  if (grid.known < TIME_PATTERN_MIN) {
+  if (grid.known < PATTERN_MIN) {
     return {
       heading: 'Too few collisions to show a time pattern',
       note: grid.known === 0

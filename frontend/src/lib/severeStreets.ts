@@ -1,6 +1,6 @@
 import type { ModeCounts, SevereAnalysis } from './contracts'
 import { integer } from './format'
-import { countFor, modeInvolving, plural, TIME_PATTERN_MIN, type SevereMode } from './severeFindings'
+import { countFor, modeInvolving, plural, PATTERN_MIN, type SevereMode } from './severeFindings'
 
 // Mirrors SevereCorridor's per-mile rule in backend/app/severe.py.
 export const PER_MILE_MIN_COUNT = 5
@@ -98,7 +98,7 @@ function wholePercent(share: number) {
 }
 
 export function typeFinding(rows: TypeRow[], matched: number, mode: SevereMode | null) {
-  if (matched < TIME_PATTERN_MIN) {
+  if (matched < PATTERN_MIN) {
     return { heading: 'Too few collisions to compare street types', lead: null }
   }
   const lead = rows
