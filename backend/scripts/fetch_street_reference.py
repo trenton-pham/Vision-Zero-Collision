@@ -25,6 +25,8 @@ LICENSE_NOTE = (
     "The source items publish an accuracy disclaimer and no explicit reuse license."
 )
 STREET_FIELDS = ["COMPKEY", "STNAME_ORD", "ARTCLASS", "ARTDESCRIPT", "SPEEDLIMIT", "SEGLENGTH"]
+# SDOT draws a divided street as two segments and names each side in UNITDESC: "M L KING JR ER WAY S BETWEEN ...".
+ROADWAY_SIDE = r"^(?:(?! BETWEEN ).)*?\b([NSEW]R)\b"
 NETWORK_FIELDS = ["SEGMENT_NAME", "FROM_", "TO_", "LENGTH_MI", "HIN_SCORE", "PRIORITY"]
 
 
@@ -64,7 +66,7 @@ def read_table(client: ArcGISClient, fields: list[str]) -> pd.DataFrame:
 
 
 def streets(client: ArcGISClient) -> pd.DataFrame:
-    frame = read_table(client, STREET_FIELDS)
+    frame = read_table(client, [*STREET_FIELDS, "UNITDESC"])
     if frame.empty or frame["COMPKEY"].isna().any() or frame["COMPKEY"].duplicated().any():
         raise RuntimeError("Street segments must be nonempty with unique COMPKEY values")
     frame["COMPKEY"] = frame["COMPKEY"].astype("int32")
@@ -73,6 +75,7 @@ def streets(client: ArcGISClient) -> pd.DataFrame:
     frame["ARTCLASS"] = pd.to_numeric(frame["ARTCLASS"], errors="coerce").astype("Int8")
     frame["SPEEDLIMIT"] = pd.to_numeric(frame["SPEEDLIMIT"], errors="coerce").astype("Int16")
     frame["SEGLENGTH"] = pd.to_numeric(frame["SEGLENGTH"], errors="coerce")
+    frame["ROADWAY"] = frame.pop("UNITDESC").astype("string").str.extract(ROADWAY_SIDE, expand=False)
     return frame.sort_values("COMPKEY").reset_index(drop=True)
 
 
