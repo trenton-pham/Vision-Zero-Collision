@@ -25,6 +25,7 @@ from .schemas import (
 STREET_DIR = Path(__file__).resolve().parents[2] / "data/processed"
 SEVERE_COLUMNS = frozenset({"PEDCYLCOUNT", "LIGHTCOND", "SEGKEY"})
 MODES = ("walking", "biking", "motor")
+FATAL = "Fatal Collision"
 FEET_PER_MILE = 5280
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 HOUR_BLOCKS = range(0, 24, 3)
@@ -188,6 +189,7 @@ def severe_analysis(
         selectedYears=years,
         collisions=count_modes(collision_modes(all_rows)),
         severe=count_modes(mode),
+        fatal=count_modes(mode[severe["MAXSEVERITYDESC"] == FATAL]),
         annual=[
             SevereAnnual(
                 year=year, isPartial=year in partial_years, severe=mode_counts(by_year, year),

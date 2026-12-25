@@ -11,9 +11,10 @@ const year = (known: number[], unknown = 0) => known.map((dark, index) => month(
 describe('lightFinding', () => {
   it('names the months with the highest and lowest after-dark share', () => {
     const months = [month(1, 20, 1, 20, 2), month(6, 32, 4, 60, 7), month(12, 68, 5, 22, 4)]
-    const finding = lightFinding(lightMonths(months, null))
-    expect(finding.heading).toBe('In December 72% happen after dark; in June, 33%')
+    const finding = lightFinding(lightMonths(months, null), null)
+    expect(finding.heading).toBe('72% of severe collisions in December happened after dark, and 33% in June')
     expect(finding.highlight).toEqual([12, 6])
+    expect(lightFinding(lightMonths(months, null), 'biking').heading).toContain('severe collisions involving people biking in December')
     expect(finding.note).toContain('13 collisions have an unknown light condition and are outlined, not counted.')
   })
 
@@ -26,23 +27,23 @@ describe('lightFinding', () => {
     const months = [month(1, 9, 0, 0), month(2, 5, 0, 5), month(3, 8, 0, 12), month(4, 0, 0, 9)]
     const rows = lightMonths(months, null)
     expect(rows.map((row) => row.darkShare)).toEqual([null, 0.5, 0.4, null])
-    expect(lightFinding(rows).heading).toBe('In February 50% happen after dark; in March, 40%')
+    expect(lightFinding(rows, null).heading).toBe('50% of severe collisions in February happened after dark, and 40% in March')
   })
 
   it('falls back below 30 known-light collisions overall', () => {
-    const finding = lightFinding(lightMonths([month(1, 10, 0, 10), month(2, 5, 0, 4)], null))
+    const finding = lightFinding(lightMonths([month(1, 10, 0, 10), month(2, 5, 0, 4)], null), null)
     expect(finding.heading).toBe('Too few collisions to compare light conditions')
     expect(finding.note).toContain('Only 29 collisions have a known light condition')
   })
 
   it('falls back when fewer than two months reach ten', () => {
     const rows = lightMonths([month(1, 40, 0, 20), month(2, 4, 0, 4), month(3, 3, 0, 3)], null)
-    expect(lightFinding(rows).heading).toBe('Too few collisions in most months to compare them')
+    expect(lightFinding(rows, null).heading).toBe('Too few collisions in most months to compare them')
   })
 
   it('does not name two months when the shares round to the same percent', () => {
     const rows = lightMonths([month(1, 20, 0, 20), month(2, 21, 0, 21)], null)
-    expect(lightFinding(rows).heading).toBe('About 50% happen after dark in every month')
+    expect(lightFinding(rows, null).heading).toBe('About 50% of severe collisions happened after dark in every month')
   })
 
   it('applies the mode filter before counting', () => {
@@ -53,7 +54,7 @@ describe('lightFinding', () => {
   })
 
   it('states when nothing has an unknown light condition', () => {
-    expect(lightFinding(lightMonths(year([60, 40]), null)).note).toContain('Every collision has a recorded light condition.')
+    expect(lightFinding(lightMonths(year([60, 40]), null), null).note).toContain('Every collision has a recorded light condition.')
   })
 })
 

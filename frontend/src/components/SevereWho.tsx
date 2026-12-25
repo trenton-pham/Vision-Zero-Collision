@@ -59,11 +59,11 @@ export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years:
       table={<>
         <table>
           <caption>Share of collisions and severe collisions by mode, {years}</caption>
-          <thead><tr><th scope="col">Mode</th><th scope="col">All collisions</th><th scope="col">Share of all</th><th scope="col">Severe collisions</th><th scope="col">Share of severe</th></tr></thead>
+          <thead><tr><th scope="col">Mode</th><th scope="col">All collisions</th><th scope="col">Share of all</th><th scope="col">Severe collisions</th><th scope="col">Share of severe</th><th scope="col">Fatal</th></tr></thead>
           <tbody>{SEVERE_MODES.map((mode) => <tr key={mode}>
             <th scope="row">{modeSubject[mode]}</th>
             <td>{integer.format(data.collisions[mode])}</td><td>{formatShare(share(data.collisions[mode], allTotal))}</td>
-            <td>{integer.format(data.severe[mode])}</td><td>{formatShare(share(data.severe[mode], severeTotal))}</td>
+            <td>{integer.format(data.severe[mode])}</td><td>{formatShare(share(data.severe[mode], severeTotal))}</td><td>{integer.format(data.fatal[mode])}</td>
           </tr>)}</tbody>
         </table>
         <table>

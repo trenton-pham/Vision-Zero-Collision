@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SevereAnalysis } from '../src/lib/contracts'
-import { formatStreetName, rankStreets, streetFinding, typeFinding, typeRows, unmatchedNote, type StreetRow } from '../src/lib/severeStreets'
+import { formatStreetName, rankStreets, sortStreets, streetFinding, typeFinding, typeRows, unmatchedNote, type StreetRow } from '../src/lib/severeStreets'
 
 type Corridor = SevereAnalysis['corridors'][number]
 const corridor = (name: string, walking: number, biking: number, motor: number, miles = 2): Corridor => ({
@@ -58,8 +58,19 @@ describe('streetFinding', () => {
   })
 
   it('treats exactly 1.5 times the third as standing apart', () => {
-    expect(streetFinding([row('A', 12), row('B', 9), row('C', 6)], 100, null).heading).toBe('A and B stand apart, with 12 and 9')
-    expect(streetFinding([row('A', 12), row('B', 8), row('C', 6)], 100, null).heading).toBe('A has the most, with 12')
+    expect(streetFinding([row('A', 24), row('B', 18), row('C', 12)], 100, null).heading).toBe('A and B stand apart, with 24 and 18')
+    expect(streetFinding([row('A', 24), row('B', 17), row('C', 12)], 100, null).heading).toBe('A has the most, with 24')
+  })
+
+  it('does not let small counts stand apart', () => {
+    expect(streetFinding([row('Roosevelt Way NE', 7), row('2nd Ave', 6), row('C', 4)], 147, 'biking').heading).toBe('Roosevelt Way NE has the most, with 7')
+    expect(streetFinding([row('A', 19), row('B', 18), row('C', 3)], 100, null).heading).toBe('A has the most, with 19')
+  })
+
+  it('sorts by per mile with uncalculated streets last', () => {
+    const rows = [{ ...row('Long', 74), perMile: 9.2 }, { ...row('Unknown', 40), perMile: null }, { ...row('Short', 21), perMile: 13.8 }]
+    expect(sortStreets(rows, 'perMile').map((item) => item.label)).toEqual(['Short', 'Long', 'Unknown'])
+    expect(sortStreets(rows, 'count')).toEqual(rows)
   })
 
   it('handles ties for first', () => {

@@ -1,5 +1,5 @@
 import type { ModeCounts, SevereAnalysis } from './contracts'
-import { integer } from './format'
+import { integer, yearSpan } from './format'
 
 export type SevereMode = keyof ModeCounts
 export const SEVERE_MODES: readonly SevereMode[] = ['walking', 'biking', 'motor']
@@ -8,6 +8,8 @@ export const TIME_PATTERN_MIN = 30
 export const modeLabel: Record<SevereMode, string> = { walking: 'Walking', biking: 'Biking', motor: 'Motor vehicle only' }
 export const modeSubject: Record<SevereMode, string> = { walking: 'People walking', biking: 'People biking', motor: 'Motor vehicle only' }
 export const modeInvolving: Record<SevereMode, string> = { walking: 'involving people walking', biking: 'involving people biking', motor: 'involving only motor vehicles' }
+
+const modeInvolved: Record<SevereMode, string> = { walking: 'involved people walking', biking: 'involved people biking', motor: 'involved only motor vehicles' }
 
 export function parseSevereMode(value: string | null): SevereMode | null {
   return SEVERE_MODES.find((mode) => mode === value) ?? null
@@ -19,10 +21,14 @@ export const subjectFor = (mode: SevereMode | null) => mode ? modeSubject[mode] 
 
 export const plural = (count: number, one: string, many: string) => `${integer.format(count)} ${count === 1 ? one : many}`
 
-export function severeLede(total: number, startYear: number, endYear: number) {
+const ofThemFatal = (fatal: number) => `${fatal === 0 ? 'none' : integer.format(fatal)} of them fatal`
+
+export function severeLede(severe: ModeCounts, fatal: ModeCounts, mode: SevereMode | null, startYear: number, endYear: number) {
+  const total = modeTotal(severe)
   const when = startYear === endYear ? `in ${startYear}` : `from ${startYear} to ${endYear}`
   if (total === 0) return `No collisions ${when} were recorded with a serious injury or a death.`
-  return `${plural(total, 'collision', 'collisions')} ${when} ${total === 1 ? 'was' : 'were'} recorded with a serious injury or a death.`
+  const all = `${plural(total, 'collision', 'collisions')} ${when} ${total === 1 ? 'was' : 'were'} recorded with a serious injury or a death, ${ofThemFatal(modeTotal(fatal))}.`
+  return mode ? `${all} ${integer.format(severe[mode])} ${modeInvolved[mode]}, ${ofThemFatal(fatal[mode])}.` : all
 }
 
 export function share(count: number, total: number) {
@@ -87,6 +93,19 @@ export function shadeStep(count: number, max: number) {
   return max === 0 ? 0 : Math.min(SHADE_STEPS - 1, Math.floor((count / max) * SHADE_STEPS))
 }
 
+// Two of seven days would hold 29% if every day were alike.
+const WEEKEND_SHARE_MIN = 0.4
+
+function weekendNote(rows: TimeGrid['rows'], headlineStarts: number[]) {
+  const weekend = rows
+    .filter((row) => !headlineStarts.includes(row.start) && row.total >= TIME_PATTERN_MIN)
+    .map((row) => ({ start: row.start, share: (row.counts[5]! + row.counts[6]!) / row.total }))
+    .sort((a, b) => b.share - a.share)[0]
+  return weekend && weekend.share >= WEEKEND_SHARE_MIN
+    ? `Between ${hourLabel(weekend.start)} and ${hourLabel(weekend.start + 3)}, ${Math.round(weekend.share * 100)}% fall on a Saturday or Sunday. `
+    : ''
+}
+
 export function whenFinding(grid: TimeGrid, unknownHour: number, mode: SevereMode | null) {
   const unknown = unknownHour === 0
     ? 'Every severe collision has a recorded hour.'
@@ -104,7 +123,7 @@ export function whenFinding(grid: TimeGrid, unknownHour: number, mode: SevereMod
   const involving = mode ? ` ${modeInvolving[mode]}` : ''
   return {
     heading: `${Math.round((best.sum / grid.known) * 100)}% of severe collisions${involving} happen between ${hourLabel(best.start)} and ${hourLabel(best.start + 6)}`,
-    note: `A stronger shade means more severe collisions. ${unknown}`,
+    note: `${weekendNote(grid.rows, [best.start, (best.start + 3) % 24])}A stronger shade means more severe collisions. ${unknown}`,
   }
 }
 
@@ -122,6 +141,11 @@ function change(first: number, last: number) {
   return { direction: percent > 0 ? 'up' : 'down', phrase: `${percent > 0 ? 'rose' : 'fell'} ${Math.abs(percent)}%` } as const
 }
 
+// Matches the Explorer: percentages compare three-year averages that do not overlap.
+const PERIOD_YEARS = 3
+
+const moved = (first: number, last: number) => first === last ? `stayed at ${integer.format(first)}` : `went from ${integer.format(first)} to ${integer.format(last)}`
+
 export function trendFinding(annual: AnnualRow[]) {
   const complete = annual.filter((row) => !row.isPartial)
   const first = complete[0]
@@ -133,14 +157,25 @@ export function trendFinding(annual: AnnualRow[]) {
       damageFell: false,
     }
   }
-  const severe = change(modeTotal(first.severe), modeTotal(last.severe))
-  const minor = change(first.propertyDamageOnly, last.propertyDamageOnly)
+  if (complete.length < PERIOD_YEARS * 2) {
+    return {
+      heading: `Severe collisions ${moved(modeTotal(first.severe), modeTotal(last.severe))} while minor-crash records ${moved(first.propertyDamageOnly, last.propertyDamageOnly)}`,
+      note: `Compares ${first.year} with ${last.year}, the first and last complete years selected. Single years vary, so a percentage needs at least six complete years.`,
+      damageFell: last.propertyDamageOnly < first.propertyDamageOnly,
+    }
+  }
+  const [early, late] = [complete.slice(0, PERIOD_YEARS), complete.slice(-PERIOD_YEARS)]
+  const average = (rows: AnnualRow[], value: (row: AnnualRow) => number) => rows.reduce((sum, row) => sum + value(row), 0) / rows.length
+  const severeOf = (row: AnnualRow) => modeTotal(row.severe)
+  const damageOf = (row: AnnualRow) => row.propertyDamageOnly
+  const severe = change(average(early, severeOf), average(late, severeOf))
+  const minor = change(average(early, damageOf), average(late, damageOf))
   const heading = severe.direction === 'flat' && minor.direction === 'flat'
     ? 'Severe collisions and minor-crash records both stayed about the same'
     : `Severe collisions ${severe.phrase} ${severe.direction === minor.direction ? 'and' : 'while'} minor-crash records ${minor.phrase}`
   return {
     heading,
-    note: `Compares ${first.year} with ${last.year}, the first and last complete years selected.`,
-    damageFell: last.propertyDamageOnly < first.propertyDamageOnly,
+    note: `Compares the yearly average for ${yearSpan(early.map((row) => row.year))} with ${yearSpan(late.map((row) => row.year))}.`,
+    damageFell: average(late, damageOf) < average(early, damageOf),
   }
 }

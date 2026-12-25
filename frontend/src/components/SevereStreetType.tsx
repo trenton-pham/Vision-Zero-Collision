@@ -17,7 +17,7 @@ export function SevereStreetType({ data, mode, years, stale }: { data: SevereAna
       updating={stale && `Updating for ${years}…`}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
-      note={<>This shows where severe collisions concentrate, not risk per trip. Busy streets carry more people. Shares of severe collisions use the {integer.format(matched)} collisions matched to a street. {unmatchedNote(data.unmatchedStreet, mode)}</>}
+      note={<>This shows where severe collisions concentrate, not risk per trip. Busy streets carry more people. A speed limit with few street miles can have a high per-mile figure. Shares of severe collisions use the {integer.format(matched)} collisions matched to a street. {unmatchedNote(data.unmatchedStreet, mode)}</>}
       table={<table>
         <caption>Street miles and severe collisions by street type, {subject}, {years}</caption>
         <thead><tr><th scope="col">Street type</th><th scope="col">Street miles</th><th scope="col">Share of miles</th><th scope="col">Severe collisions</th><th scope="col">Share of severe</th></tr></thead>
@@ -37,11 +37,12 @@ export function SevereStreetType({ data, mode, years, stale }: { data: SevereAna
       />
       <table className={styles.speed}>
         <caption className="sr-only">Street miles and severe collisions by posted speed limit, {subject}, {years}</caption>
-        <thead><tr><th scope="col">Posted speed limit</th><th scope="col">Street miles</th><th scope="col">Severe</th></tr></thead>
+        <thead><tr><th scope="col">Posted speed limit</th><th scope="col">Street miles</th><th scope="col">Severe</th><th scope="col">Per mile</th></tr></thead>
         <tbody>{speeds.map((row) => <tr key={row.key}>
           <th scope="row">{row.label}</th>
           <td>{integer.format(Math.round(row.miles))}</td>
           <td>{integer.format(row.count)}</td>
+          <td>{row.perMile === null ? <><span aria-hidden="true">—</span><span className="sr-only">Not calculated</span></> : row.perMile < 0.05 ? '<0.1' : row.perMile.toFixed(1)}</td>
         </tr>)}</tbody>
       </table>
     </SevereCard>

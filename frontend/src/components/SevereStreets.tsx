@@ -1,8 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { SevereAnalysis } from '../lib/contracts'
 import { integer } from '../lib/format'
 import { countFor, subjectFor, type SevereMode } from '../lib/severeFindings'
-import { perMileExplanation, rankStreets, streetFinding } from '../lib/severeStreets'
+import { perMileExplanation, rankStreets, sortStreets, STAND_APART_MIN, streetFinding, type StreetSort } from '../lib/severeStreets'
 import { SevereCard } from './SevereCard'
 import styles from './SevereStreets.module.css'
 
@@ -15,13 +15,17 @@ export function SevereStreets({ data, mode, years, stale }: { data: SevereAnalys
   const rows = rankStreets(data.corridors, mode)
   const finding = streetFinding(rows, countFor(data.severe, mode), mode)
   const max = rows[0]?.count ?? 0
+  const [sort, setSort] = useState<StreetSort>('count')
+  const sortHeader = (by: StreetSort, label: string) => <th scope="col" aria-sort={sort === by ? 'descending' : undefined}>
+    <button type="button" className={styles.sort} aria-label={`Sort by ${label.toLowerCase()}`} onClick={() => setSort(by)}>{label}{sort === by && <span aria-hidden="true">↓</span>}</button>
+  </th>
   return (
     <SevereCard
       wide
       updating={stale && `Updating for ${years}…`}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
-      note={<>At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. Street miles count a divided street once. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions. {perMileExplanation}</>}
+      note={<>{max > 0 && max < STAND_APART_MIN && 'Counts this small can change the order from year to year. '}At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. Street miles count a divided street once. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions, and sorting only reorders them. {perMileExplanation}</>}
     >
       <div className={styles.layout}>
         <div className={styles.mapColumn}>
@@ -41,9 +45,9 @@ export function SevereStreets({ data, mode, years, stale }: { data: SevereAnalys
                 <thead><tr>
                   <th scope="col">Street</th>
                   <th scope="col"><span className="sr-only">{mode ? 'Bar of severe collisions' : 'Bar of severe collisions by mode'}</span></th>
-                  <th scope="col">Severe</th><th scope="col">Miles</th><th scope="col">Per mile</th>
+                  {sortHeader('count', 'Severe')}<th scope="col">Miles</th>{sortHeader('perMile', 'Per mile')}
                 </tr></thead>
-                <tbody>{rows.map((row) => <tr key={row.name}>
+                <tbody>{sortStreets(rows, sort).map((row) => <tr key={row.name}>
                   <th scope="row">{row.label}</th>
                   <td aria-hidden={mode ? true : undefined}>
                     <div className={styles.track}>

@@ -2,10 +2,8 @@
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; color: var(--ink-2); font-size: .75rem; line-height: 1.4; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 12px; height: 12px; border-radius: 2px; display: block; box-sizing: border-box; }
-.plot { display: flex; align-items: flex-end; gap: 4px; height: calc(var(--plot) + 22px); border-bottom: 1px solid var(--rule-strong); }
+.plot { display: flex; align-items: flex-end; gap: 4px; height: var(--plot); border-bottom: 1px solid var(--rule-strong); }
 .column { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
-.share { height: 22px; display: flex; align-items: center; justify-content: center; color: var(--ink); font: 500 .6875rem/1 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.column[data-emphasis] .share { font-weight: 700; }
 .stack { height: calc(var(--plot) * var(--ratio)); display: flex; flex-direction: column-reverse; gap: 2px; }
 .segment { min-height: 2px; border-radius: 2px; box-sizing: border-box; }
 .dark { background: var(--ink); }
@@ -13,10 +11,10 @@
 .daylight { background: var(--rule-strong); }
 .unknown { border: 1.5px dashed var(--ink); background: transparent; min-height: 4px; }
 .axis { display: flex; gap: 4px; margin-top: 6px; }
-.axis span { flex: 1; min-width: 0; text-align: center; color: var(--ink-2); font-size: .6875rem; line-height: 1.3; white-space: nowrap; }
+.shareLabel { margin: 4px 0 0; color: var(--ink-2); font-size: .75rem; line-height: 1.4; text-align: center; }
+.axis span { flex: 1; min-width: 0; text-align: center; color: var(--ink-2); font-size: .6875rem; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .axis span[data-emphasis] { color: var(--ink); font-weight: 700; }
 @media (max-width: 600px) {
   .chart { --plot: 160px; }
   .plot, .axis { gap: 2px; }
-  .share, .axis span { font-size: .625rem; }
 }

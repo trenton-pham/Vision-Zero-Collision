@@ -1,6 +1,6 @@
 .grid { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-variant-numeric: tabular-nums; }
-.grid thead th { padding: 0 0 4px; color: var(--ink-2); font: 500 .6875rem/1.3 var(--font-ui); text-align: center; }
-.grid tbody th { width: 5.5rem; padding-right: 8px; color: var(--ink-2); font: 500 .6875rem/1.3 var(--font-ui); text-align: left; white-space: nowrap; }
+.grid thead th { padding: 0 0 4px; color: var(--ink-2); font: 500 .75rem/1.3 var(--font-ui); text-align: center; }
+.grid tbody th { width: 5.5rem; padding-right: 8px; color: var(--ink-2); font: 500 .75rem/1.3 var(--font-ui); text-align: left; white-space: nowrap; }
 .cell { height: 34px; border-radius: 2px; text-align: center; font: 400 .75rem/1 var(--font-ui); }
 .total { text-align: center; color: var(--ink); font: 600 .75rem/1 var(--font-ui); }
 .grid thead th:first-child { width: 5.5rem; }
@@ -15,9 +15,8 @@
 .legend > .swatch:first-of-type { margin-left: 4px; }
 @media (max-width: 600px) {
   .grid { border-spacing: 1px; }
-  .grid tbody th { width: 4.25rem; padding-right: 4px; font-size: .625rem; white-space: normal; }
+  .grid tbody th { width: 4.25rem; padding-right: 4px; white-space: normal; }
   .grid thead th:first-child { width: 4.25rem; }
-  .grid thead th { font-size: .625rem; }
   .grid thead th:last-child, .total { width: 2.25rem; }
-  .cell { height: 32px; font-size: .6875rem; }
+  .cell { height: 34px; }
 }

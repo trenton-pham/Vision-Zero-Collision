@@ -61,7 +61,7 @@ def test_severity_rule_follows_the_description_not_people_counts():
     ])
     frame["SERIOUSINJURIES"] = [0, 0, 3, 0]
     result = analyse(frame, streets((1, "A ST", 1, 25, 5280.0)))
-    assert total(result.severe) == 2
+    assert total(result.severe) == 2 and total(result.fatal) == 1
     assert total(result.collisions) == 4
     assert result.annual[0].propertyDamageOnly == 1
 
@@ -187,6 +187,7 @@ def test_checked_in_snapshot_matches_independent_counts(store: DataStore):
     result = store.severe_analysis(2021, 2025)
     assert result.severe.model_dump() == {"walking": 461, "biking": 147, "motor": 661}
     assert total(result.collisions) == 34_883
+    assert total(result.fatal) == 143
     assert total(result.unknownHour) == 27
     blocks = [sum(total(c.severe) for c in result.times if c.startHour == hour) for hour in range(0, 24, 3)]
     assert blocks == [160, 66, 86, 113, 163, 252, 219, 183]

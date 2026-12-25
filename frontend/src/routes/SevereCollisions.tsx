@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/States'
 import { severeQuery } from '../lib/api'
 import { useRelease } from '../lib/dataset'
 import { yearSpan } from '../lib/format'
-import { modeLabel, modeTotal, SEVERE_MODES, severeLede, type SevereMode } from '../lib/severeFindings'
+import { countFor, modeLabel, modeTotal, plural, SEVERE_MODES, severeLede, subjectFor, type SevereMode } from '../lib/severeFindings'
 import { useDashboardParams } from '../lib/useUrlState'
 import styles from './SevereCollisions.module.css'
 
@@ -36,7 +36,7 @@ export function SevereCollisions() {
       <header className={styles.command}>
         <div>
           <h1>Serious &amp; fatal collisions</h1>
-          <p>{stale ? `Updating for ${years}…` : data ? severeLede(total, startYear, endYear) : ' '}</p>
+          <p className={styles.lede}>{stale && <span>{`Updating for ${years}…`}</span>}<span className={stale ? styles.held : undefined}>{data ? severeLede(data.severe, data.fatal, severeMode, startYear, endYear) : ' '}</span></p>
         </div>
         {query.data?.status !== 'unavailable' && <fieldset className={styles.mode}>
           <legend className="sr-only">Show only one mode in the time of day, darkness, streets and street type cards</legend>
@@ -52,6 +52,7 @@ export function SevereCollisions() {
         </fieldset>}
       </header>
 
+      <p className="sr-only" role="status">{data && !stale ? `${subjectFor(severeMode)}, ${years}: ${plural(countFor(data.severe, severeMode), 'severe collision', 'severe collisions')}.` : ''}</p>
       {query.isLoading && <LoadingState label="Loading serious and fatal collisions"/>}
       {query.error && <ErrorState error={query.error} onRetry={() => void query.refetch()}/>}
       {query.data?.status === 'unavailable' && (
