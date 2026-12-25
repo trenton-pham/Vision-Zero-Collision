@@ -39,6 +39,7 @@ def features(times: list[str] | None = None) -> dict:
                     "WEATHER": "Clear",
                     "ROADCOND": "Dry",
                     "LIGHTCOND": "Daylight",
+                    "SEGKEY": 1_000 + index,
                 },
             }
             for index, value in enumerate(times, start=1)

@@ -42,9 +42,12 @@ SOURCE_FIELDS = [
     "SERIOUSINJURIES",
     "FATALITIES",
     "PEDCOUNT",
+    "PEDCYLCOUNT",
     "INCDATE",
     "INCDTTM",
     "JUNCTIONTYPE",
+    "LIGHTCOND",
+    "SEGKEY",
     "MODDTTM",
 ]
 REQUIRED_FIELD_TYPES = {
@@ -56,11 +59,20 @@ REQUIRED_FIELD_TYPES = {
     "SERIOUSINJURIES": "esriFieldTypeInteger",
     "FATALITIES": "esriFieldTypeInteger",
     "PEDCOUNT": "esriFieldTypeInteger",
+    "PEDCYLCOUNT": "esriFieldTypeInteger",
     "INCDATE": "esriFieldTypeDate",
     "INCDTTM": "esriFieldTypeString",
     "JUNCTIONTYPE": "esriFieldTypeString",
+    "LIGHTCOND": "esriFieldTypeString",
+    "SEGKEY": "esriFieldTypeInteger",
     "MODDTTM": "esriFieldTypeDate",
 }
+
+
+def normalize_segkey(values: pd.Series) -> pd.Series:
+    """SDOT writes 0 when no street segment was matched; treat it as missing."""
+    segkey = pd.to_numeric(values, errors="coerce").astype("Int32")
+    return segkey.mask(segkey.eq(0))
 
 
 def batched(values: list[int], size: int = BATCH_SIZE) -> Iterable[list[int]]:
@@ -252,7 +264,7 @@ def clean_features(collection: dict[str, Any]) -> tuple[gpd.GeoDataFrame, dict[s
     if points["COLDETKEY"].duplicated().any():
         raise RuntimeError("ArcGIS records contain duplicate COLDETKEY values")
 
-    count_columns = ["INJURIES", "SERIOUSINJURIES", "FATALITIES", "PEDCOUNT"]
+    count_columns = ["INJURIES", "SERIOUSINJURIES", "FATALITIES", "PEDCOUNT", "PEDCYLCOUNT"]
     for column in count_columns:
         points[column] = pd.to_numeric(points[column], errors="coerce")
     if points[count_columns].isna().any().any():
@@ -276,6 +288,9 @@ def clean_features(collection: dict[str, Any]) -> tuple[gpd.GeoDataFrame, dict[s
         raise RuntimeError("More than 1% of ArcGIS severity descriptions are missing")
 
     points["JUNCTIONTYPE"] = points["JUNCTIONTYPE"].astype("string").str.strip().fillna("Unknown")
+    light = points["LIGHTCOND"].astype("string").str.strip()
+    points["LIGHTCOND"] = light.mask(light.eq(""), "Unknown").fillna("Unknown")
+    points["SEGKEY"] = normalize_segkey(points["SEGKEY"])
     points["YEAR"] = points["INCDATE"].dt.year.astype(int)
     points["MONTH"] = points["INCDATE"].dt.month.astype(int)
     points["HOUR"] = incident_time.dt.hour.where(has_incident_time)
