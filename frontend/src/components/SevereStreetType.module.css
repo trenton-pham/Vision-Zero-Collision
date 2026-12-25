@@ -1,0 +1,6 @@
+.speed { width: 100%; margin-top: 28px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.speed caption { padding: 0 0 8px; text-align: left; color: var(--ink-2); font-size: .75rem; font-weight: 500; }
+.speed th, .speed td { padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: .8125rem; font-weight: 400; text-align: right; }
+.speed th:first-child { text-align: left; color: var(--ink); }
+.speed thead th { color: var(--ink-2); font-weight: 500; font-size: .75rem; }
+.speed tbody td { color: var(--ink); }

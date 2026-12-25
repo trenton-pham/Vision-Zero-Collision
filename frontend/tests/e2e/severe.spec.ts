@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { releaseManifestSchema, severeResponseSchema } from '../../src/lib/contracts'
+import { readMap, settledMap } from './static-helpers'
 
 async function severe(request: APIRequestContext, start: number, end: number) {
   const release = releaseManifestSchema.parse(await (await request.get('/data/current.json')).json())
@@ -90,12 +91,12 @@ test('mode filter updates the time grid, the URL, and survives reload', async ({
   await page.locator('label', { hasText: /^Walking$/ }).click()
   await expect(page).toHaveURL(/mode=walking/)
   const walkingKnown = data.times.reduce((sum, cell) => sum + cell.severe.walking, 0)
-  await expect(page.getByText('People walking · 2021–2025')).toBeVisible()
+  await expect(page.getByText('People walking · 2021–2025')).toHaveCount(4)
   const totals = await whenGrid(page).locator('tbody tr td:last-child').allTextContents()
   expect(totals.reduce((sum, text) => sum + Number(text.replaceAll(',', '')), 0)).toBe(walkingKnown)
   await expect(page.getByRole('heading', { level: 2, name: /involving people walking happen between/ })).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: /^People walking are in 5\.5%/ })).toBeVisible()
-  await expect(page.getByText('Applies to the time of day card')).toBeVisible()
+  await expect(page.getByText('Applies to time of day, darkness, streets and street type')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Walking' })).toBeChecked()
   await page.locator('label', { hasText: /^All$/ }).click()
@@ -120,7 +121,7 @@ test('the mode control works from the keyboard', async ({ page }) => {
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('radio', { name: 'Motor vehicle only' })).toBeChecked()
   await expect(page).toHaveURL(/mode=motor/)
-  const group = page.getByRole('group', { name: 'Show only one mode in the time of day card' })
+  const group = page.getByRole('group', { name: 'Show only one mode in the time of day, darkness, streets and street type cards' })
   await expect(group).toBeVisible()
   const box = await page.getByRole('radio', { name: 'Motor vehicle only' }).evaluate((input) => input.closest('label')?.getBoundingClientRect().height ?? 0)
   expect(box).toBeGreaterThanOrEqual(44)
@@ -208,7 +209,7 @@ test('changing years holds the layout and never pairs an old finding with new ye
   await page.route('**/severe/*.json', async (route) => { await held; await route.continue() })
   await page.getByRole('slider', { name: 'Start year' }).focus()
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('heading', { level: 2, name: 'Updating for 2016–2026…', exact: true })).toHaveCount(3)
+  await expect(page.getByRole('heading', { level: 2, name: 'Updating for 2016–2026…', exact: true })).toHaveCount(6)
   await expect(page.getByRole('heading', { level: 2, name: /minor-crash records/ })).toHaveCount(0)
   expect(Math.abs(await height() - before)).toBeLessThanOrEqual(1)
   release()
@@ -245,5 +246,182 @@ test('trend labels never overlap', async ({ page }) => {
         .map((b) => `${a.text} / ${b.text}`))
     }))
     expect(overlaps, range).toEqual([])
+  }
+})
+
+const streetTable = (page: Page) => page.getByRole('table', { name: /^Streets with the most severe collisions/ })
+const rankedFor = (data: Awaited<ReturnType<typeof severe>>, mode: 'walking' | 'biking' | 'motor' | null) => data.corridors
+  .map((row) => ({ name: row.name, count: mode ? row.severe[mode] : total(row.severe), miles: row.miles, perMile: row.perMile[mode ?? 'all'] }))
+  .filter((row) => row.count > 0)
+  .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1))
+  .slice(0, 15)
+
+test('darkness by month shows the published counts and labels its years', async ({ page, request }) => {
+  const data = await severe(request, 2021, 2025)
+  await page.goto('/severe?start=2021&end=2025')
+  await expect(page.getByRole('heading', { level: 2, name: 'In December 72% happen after dark; in May, 24%' })).toBeVisible()
+  await expect(page.getByText('All modes · 2021–2025').nth(1)).toBeVisible()
+  expect(total(data.months[11]!.dark)).toBe(68)
+  const card = page.locator('section', { has: page.getByRole('heading', { level: 2, name: /happen after dark/ }) })
+  await expect(card.getByText('89 collisions have an unknown light condition and are outlined, not counted.')).toBeVisible()
+  await card.getByText('Show data table').click()
+  const table = card.getByRole('table', { name: /^Collisions by month and light condition/ })
+  const rows = await table.locator('tbody tr').evaluateAll((items) => items.map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent)))
+  expect(rows).toEqual(data.months.map((month) => {
+    const known = total(month.dark) + total(month.twilight) + total(month.daylight)
+    return [total(month.dark), total(month.twilight), total(month.daylight), total(month.unknown)].map((count) => count.toLocaleString('en-US')).concat(`${Math.round((total(month.dark) / known) * 100)}%`)
+  }))
+})
+
+test('darkness card names the years it uses when a partial year is selected', async ({ page }) => {
+  await page.goto('/severe?start=2015&end=2026')
+  await expect(page.getByText('All modes · 2015–2025').first()).toBeVisible()
+  await expect(page.getByText('Partial years are left out so months compare fairly.')).toBeVisible()
+})
+
+test('a partial year alone has no darkness comparison', async ({ page }) => {
+  await page.goto('/severe?start=2026&end=2026')
+  await expect(page.getByRole('heading', { level: 2, name: 'No complete year selected' })).toBeVisible()
+  await expect(page.getByText('2026 covers January to August, so its months cannot be compared. Add an earlier year to see darkness by month.')).toBeVisible()
+  await expect(streetTable(page)).toBeVisible()
+})
+
+test('streets follow the mode filter and the table matches the release', async ({ page, request }) => {
+  const data = await severe(request, 2021, 2025)
+  await page.goto('/severe?start=2021&end=2025')
+  await expect(page.getByRole('heading', { level: 2, name: 'Rainier Ave S and Aurora Ave N stand apart, with 74 and 70' })).toBeVisible()
+  for (const mode of [null, 'walking', 'biking', 'motor'] as const) {
+    if (mode) await page.locator('label', { hasText: new RegExp(`^${{ walking: 'Walking', biking: 'Biking', motor: 'Motor vehicle only' }[mode]}$`) }).click()
+    const expected = rankedFor(data, mode)
+    const read = async () => (await streetTable(page).locator('tbody tr').evaluateAll((items) => items.map((row) => [...row.querySelectorAll('td')].slice(1).map((cell) => cell.textContent?.replace('Not calculated', '').replace('—', '').trim() ?? ''))))
+    await expect.poll(read, mode ?? 'all').toEqual(expected.map((row) => [row.count.toLocaleString('en-US'), row.miles.toFixed(1), row.perMile === null ? '' : row.perMile.toFixed(1)]))
+  }
+})
+
+test('2021 to 2025 street and street type figures', async ({ page }) => {
+  await page.goto('/severe?start=2021&end=2025')
+  const streets = streetTable(page)
+  await expect(streets.getByRole('row', { name: /^Rainier Ave S/ })).toContainText('74')
+  await expect(streets.getByRole('row', { name: /^Rainier Ave S/ })).toContainText('8.0')
+  await expect(streets.getByRole('row', { name: /^Rainier Ave S/ })).toContainText('9.2')
+  const divided = streets.getByRole('row', { name: /^M L King Jr Way S/ })
+  for (const figure of ['38', '6.8', '5.6']) await expect(divided).toContainText(figure)
+  await expect(streets.getByRole('row', { name: /^4th Ave S/ })).toContainText('35')
+  await expect(streets.getByRole('row', { name: /^5th Ave\b/ })).toContainText('13.8')
+  await expect(page.getByRole('heading', { level: 2, name: 'Principal arterials are 10% of street miles and 50% of severe collisions' })).toBeVisible()
+  const card = page.locator('section', { has: page.getByRole('heading', { level: 2, name: /^Principal arterials/ }) })
+  await card.getByText('Show data table').click()
+  const types = card.getByRole('table', { name: /^Street miles and severe collisions by street type/ })
+  await expect(types.getByRole('row', { name: /^Principal arterial/ })).toContainText('9.5%')
+  await expect(types.getByRole('row', { name: /^Principal arterial/ })).toContainText('50.5%')
+  await expect(types.getByRole('row', { name: /^Highway or freeway/ })).toContainText('0.4%')
+  const speed = card.getByRole('table', { name: /posted speed limit/ })
+  const speeds = await speed.locator('tbody tr').evaluateAll((items) => items.map((row) => [...row.querySelectorAll('th, td')].map((cell) => cell.textContent)))
+  expect(speeds).toEqual([['20 mph', '1,291', '206'], ['25 mph', '421', '799'], ['30 mph', '69', '146'], ['35 mph', '13', '68'], ['40 mph or more', '87', '46'], ['Not recorded', '20', '3']])
+  await expect(card.getByText('1 collision could not be matched to a street.')).toBeVisible()
+  await expect(card.getByText('not risk per trip')).toBeVisible()
+})
+
+test('a single biking year makes no ranking claim', async ({ page }) => {
+  await page.goto('/severe?start=2025&end=2025&mode=biking')
+  await expect(page.getByRole('heading', { level: 2, name: '38 severe collisions involving people biking' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Too few collisions in most months to compare them' })).toBeVisible()
+  await expect(streetTable(page).locator('tbody tr').first()).toContainText('2nd Ave')
+})
+
+test('the High Injury Network can be hidden, and the page works without it', async ({ page }) => {
+  await page.goto('/severe?start=2021&end=2025')
+  const toggle = page.getByRole('checkbox', { name: 'Show High Injury Network' })
+  await expect(toggle).toBeChecked()
+  expect((await toggle.evaluate((input) => input.closest('label')?.getBoundingClientRect().height ?? 0))).toBeGreaterThanOrEqual(44)
+  await expect(page.getByText('High Injury Network 2026')).toBeVisible()
+  await settledMap(page)
+  const violet = async () => {
+    const { image } = await readMap(page)
+    return page.evaluate(async (data) => {
+      const picture = new Image()
+      picture.src = `data:image/png;base64,${data}`
+      await picture.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = picture.width
+      canvas.height = picture.height
+      const context = canvas.getContext('2d')!
+      context.drawImage(picture, 0, 0)
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+      let count = 0
+      for (let index = 0; index < pixels.length; index += 4) if ((pixels[index + 2] ?? 0) - (pixels[index + 1] ?? 0) > 40) count += 1
+      return count
+    }, image)
+  }
+  await toggle.uncheck()
+  await settledMap(page)
+  const hidden = await violet()
+  await toggle.check()
+  await expect.poll(violet).toBeGreaterThan(hidden * 1.25)
+  await toggle.uncheck()
+  await expect.poll(violet).toBeLessThan(hidden * 1.05)
+})
+
+for (const [label, hide] of [['absent from the release', 'manifest'], ['failing to load', 'request']] as const) {
+  test(`the High Injury Network control is hidden when the file is ${label}`, async ({ page }) => {
+    if (hide === 'manifest') {
+      await page.route('**/data/current.json', async (route) => {
+        const response = await route.fetch()
+        const release = await response.json()
+        delete release.files['high-injury-network.geojson']
+        await route.fulfill({ response, json: release })
+      })
+    } else {
+      await page.route('**/high-injury-network.geojson', (route) => route.abort())
+    }
+    await page.goto('/severe?start=2021&end=2025')
+    await expect(page.getByRole('heading', { level: 2, name: /stand apart/ })).toBeVisible()
+    await settledMap(page)
+    await expect(page.getByRole('checkbox', { name: 'Show High Injury Network' })).toHaveCount(0)
+    await expect(page.getByText('High Injury Network 2026')).toHaveCount(0)
+    await expect(page.getByText('Severe collision', { exact: true })).toBeVisible()
+    await expect(streetTable(page).locator('tbody tr')).toHaveCount(15)
+  })
+}
+
+test('the ranked table renders without the map code', async ({ page }) => {
+  let blocked = 0
+  await page.route(/maps-.*\.js/, (route) => { blocked += 1; return route.abort() })
+  await page.goto('/severe?start=2021&end=2025')
+  // The app reloads once after a failed download. The page has to survive the second failure.
+  await expect.poll(() => blocked).toBeGreaterThanOrEqual(2)
+  await expect(page.getByText('The map could not load.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: /stand apart/ })).toBeVisible()
+  await expect(streetTable(page).locator('tbody tr')).toHaveCount(15)
+})
+
+test('new charts have no overlapping labels and no horizontal overflow', async ({ page }) => {
+  for (const range of ['start=2025&end=2025', 'start=2021&end=2025', 'start=2015&end=2026', 'start=2015&end=2025']) {
+    await page.goto(`/severe?${range}`)
+    await expect(streetTable(page)).toBeVisible()
+    const boxes = await page.evaluate(() => {
+      const charts = [...document.querySelectorAll('[role="img"]')].filter((chart) => /^(Collisions by month and light|Share of street miles)/.test(chart.getAttribute('aria-label') ?? ''))
+      return charts.map((chart) => [...chart.querySelectorAll('span, b')]
+        .filter((node) => node.children.length === 0 && node.textContent?.trim())
+        .map((node) => ({ text: node.textContent, box: node.getBoundingClientRect().toJSON() })))
+    })
+    expect(boxes.length, range).toBe(2)
+    for (const labels of boxes) {
+      const overlaps = labels.flatMap((a, index) => labels.slice(index + 1)
+        .filter((b) => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom)
+        .map((b) => `${a.text} / ${b.text}`))
+      expect(overlaps, range).toEqual([])
+    }
+    expect(await noOverflow(page), range).toBe(true)
+  }
+})
+
+test('the streets and street type cards pass accessibility checks with a mode selected', async ({ page }) => {
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/severe?start=2021&end=2025&mode=walking')
+    await settledMap(page)
+    const result = await new AxeBuilder({ page }).analyze()
+    expect(result.violations.map((item) => `${scheme} ${item.id}`)).toEqual([])
   }
 })

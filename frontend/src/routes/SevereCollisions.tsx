@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
+import { SevereDarkness } from '../components/SevereDarkness'
+import { SevereStreets } from '../components/SevereStreets'
+import { SevereStreetType } from '../components/SevereStreetType'
 import { SevereTrend } from '../components/SevereTrend'
 import { SevereWhen } from '../components/SevereWhen'
 import { SevereWho } from '../components/SevereWho'
@@ -36,7 +39,7 @@ export function SevereCollisions() {
           <p>{stale ? `Updating for ${years}…` : data ? severeLede(total, startYear, endYear) : ' '}</p>
         </div>
         {query.data?.status !== 'unavailable' && <fieldset className={styles.mode}>
-          <legend className="sr-only">Show only one mode in the time of day card</legend>
+          <legend className="sr-only">Show only one mode in the time of day, darkness, streets and street type cards</legend>
           <div className={styles.choices}>
             {choices.map(({ value, label }) => (
               <label key={label}>
@@ -45,7 +48,7 @@ export function SevereCollisions() {
               </label>
             ))}
           </div>
-          <span className={styles.scope}>Applies to the time of day card</span>
+          <span className={styles.scope}>Applies to time of day, darkness, streets and street type</span>
         </fieldset>}
       </header>
 
@@ -63,6 +66,9 @@ export function SevereCollisions() {
         <div className={styles.grid} aria-busy={stale}>
           <SevereWho data={data} years={years} stale={stale}/>
           <SevereWhen data={data} mode={severeMode} years={years} stale={stale}/>
+          <SevereDarkness data={data} mode={severeMode} years={years} stale={stale}/>
+          <SevereStreets data={data} mode={severeMode} years={years} stale={stale}/>
+          <SevereStreetType data={data} mode={severeMode} years={years} stale={stale}/>
           <SevereTrend data={data} years={years} stale={stale}/>
         </div>
       )}

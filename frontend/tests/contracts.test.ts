@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   datasetMetaSchema,
+  highInjuryNetworkSchema,
   downtownComparisonResponseSchema,
   junctionBreakdownResponseSchema,
   neighborhoodFeatureCollectionSchema,
@@ -116,5 +117,16 @@ describe('junction breakdown contract', () => {
   })
   it('allows a hidden mean severity', () => {
     expect(junctionBreakdownResponseSchema.parse({ collisionCount: 5, categories: [{ ...category, collisionCount: 5, meanSeverity: null }] }).categories[0]?.meanSeverity).toBeNull()
+  })
+})
+
+describe('highInjuryNetworkSchema', () => {
+  const network = (geometry: unknown) => ({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { SEGMENT_NAME: 'AURORA AVE N', HIN_SCORE: 9 }, geometry }] })
+
+  it('accepts line geometry and rejects anything else', () => {
+    const line = [[-122.34, 47.6], [-122.34, 47.7]]
+    expect(highInjuryNetworkSchema.safeParse(network({ type: 'LineString', coordinates: line })).success).toBe(true)
+    expect(highInjuryNetworkSchema.safeParse(network({ type: 'MultiLineString', coordinates: [line, line] })).success).toBe(true)
+    expect(highInjuryNetworkSchema.safeParse(network({ type: 'Point', coordinates: [0, 0] })).success).toBe(false)
   })
 })

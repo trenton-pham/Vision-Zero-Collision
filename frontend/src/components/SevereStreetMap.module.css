@@ -1,0 +1,18 @@
+.frame { position: relative; flex: 1; min-height: 380px; background: var(--paper); overflow: hidden; border-radius: var(--radius-control); }
+.map { position: absolute; inset: 0; background: var(--paper); }
+.frame :global(.maplibregl-ctrl-group) { border-radius: var(--radius-control); background: var(--surface); box-shadow: var(--shadow-float); overflow: hidden; }
+.frame :global(.maplibregl-ctrl-group button) { width: 44px; height: 44px; }
+.frame :global(.maplibregl-ctrl-group button + button) { border-top-color: var(--rule); }
+.frame :global(.maplibregl-ctrl-icon) { filter: var(--map-icon-filter); }
+.frame :global(.maplibregl-ctrl-attrib) { background: var(--overlay); color: var(--ink-3); font: 400 .75rem/1.4 var(--font-ui); }
+.frame :global(.maplibregl-ctrl-attrib a) { color: var(--accent); }
+.unavailable { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px; color: var(--ink-2); background: var(--sunk); text-align: center; font-size: var(--step--1); }
+.footer { flex: none; min-height: 96px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; color: var(--ink-2); font-size: .75rem; line-height: 1.4; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; background: var(--ink); border: 1px solid var(--surface); box-shadow: 0 0 0 1px var(--rule-strong); }
+.line { width: 16px; height: 3px; border-radius: 2px; background: var(--accent); }
+.toggle { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--ink); font-size: .875rem; }
+.toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.toggle:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+@media (max-width: 600px) { .frame { min-height: 340px; } }
