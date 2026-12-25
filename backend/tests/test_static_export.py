@@ -44,7 +44,8 @@ def test_every_exported_selection_matches_python(single_year_store: DataStore, r
     directory, manifest = release
     assert len([key for key in manifest["files"] if key.startswith("citywide/")]) == 32
     assert len([key for key in manifest["files"] if key.startswith("neighborhoods/")]) == 94
-    assert verify_analytical_outputs(single_year_store, directory) == 132
+    assert {"severe/2025-2025.json", "high-injury-network.geojson"} <= set(manifest["files"])
+    assert verify_analytical_outputs(single_year_store, directory) == 134
     for mask in range(32):
         value = json.loads((directory / f"citywide/2025-2025/{mask}.json").read_bytes())
         assert value["summary"]["severities"] == severity_selection(mask)

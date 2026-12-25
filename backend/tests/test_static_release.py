@@ -13,11 +13,11 @@ from unittest.mock import MagicMock
 import pytest
 
 from backend.scripts.static_release import (
-    MAX_FILE_SIZE, assemble, canonical, check, digest, extract_archive, preflight, upload_result,
+    MAX_FILE_SIZE, RELEASE_PATH, assemble, canonical, check, digest, extract_archive, preflight, safe_path, upload_result,
 )
 
 
-def export(tmp_path: Path, version: str, *, include_series: bool = False) -> Path:
+def export(tmp_path: Path, version: str, *, include_series: bool = False, include_severe: bool = False) -> Path:
     root = tmp_path / f"export-{version}"
     payloads = {
         "meta.json": canonical({"datasetVersion": version}),
@@ -31,6 +31,9 @@ def export(tmp_path: Path, version: str, *, include_series: bool = False) -> Pat
     if include_series:
         payloads["neighborhood-series.json"] = b'{"neighborhoods":{}}'
         payloads["weekly-series.json"] = b'{"citywide":[],"neighborhoods":{},"snapshotDate":"2026-11-15"}'
+    if include_severe:
+        payloads["severe/2015-2016.json"] = b'{"status":"unavailable","selectedYears":[2015,2016]}'
+        payloads["high-injury-network.geojson"] = b'{"type":"FeatureCollection","features":[]}'
     manifest = {"schemaVersion": 1, "datasetVersion": version, "codeRevision": "abc", "dependencyFingerprint": "def", "meta": {"datasetVersion": version}, "files": {name: digest(content) for name, content in payloads.items()}}
     manifest["releaseId"] = digest(canonical(manifest))["sha256"]
     release = root / "data/releases" / manifest["releaseId"]
@@ -316,3 +319,23 @@ def test_smoke_checks_assets_concurrently_without_skipping_any(smoke_remote, mon
     assert maximum == 2
     assert all(smoke_remote.requests.count(name) == 1 for name in names)
     assert smoke_remote.requests.count('data/releases/missing/not-found.json') == 1
+
+
+def test_release_accepts_the_severe_and_high_injury_network_files(tmp_path):
+    site, archive = tmp_path / "site", tmp_path / "current.tar.gz"
+    manifest = assemble(export(tmp_path, "severe", include_severe=True), frontend(tmp_path, "severe"), site, archive)
+    assert {"severe/2015-2016.json", "high-injury-network.geojson"} <= set(manifest["files"])
+    restored = tmp_path / "restored"
+    extract_archive(archive, restored)
+    assert check(restored) == manifest
+
+
+@pytest.mark.parametrize("name", ["severe/2015.json", "severe/2015-2016/0.json", "severe/2015-2016.json.bak", "severe/x.json", "high-injury-network.json", "high-injury-network.geojson/x"])
+def test_release_allowlist_rejects_malformed_severe_paths(name):
+    assert RELEASE_PATH.fullmatch(name) is None
+
+
+@pytest.mark.parametrize("name", ["severe/../meta.json", "../high-injury-network.geojson", "/severe/2015-2016.json"])
+def test_release_rejects_traversal_in_severe_paths(name):
+    with pytest.raises(ValueError, match="Unsafe asset path"):
+        safe_path(name)
