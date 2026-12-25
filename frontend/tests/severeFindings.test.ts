@@ -94,7 +94,7 @@ describe('trendFinding', () => {
   it('compares the first and last complete years and ignores a partial year', () => {
     const result = trendFinding([annual(2021, 100, 200), annual(2022, 150, 100), annual(2026, 1, 1, true)])
     expect(result.heading).toBe('Severe collisions rose 50% while minor-crash records fell 50%')
-    expect(result.note).toBe('2021–2022 compared, complete years only.')
+    expect(result.note).toBe('Compares 2021 with 2022, the first and last complete years selected.')
     expect(result.damageFell).toBe(true)
   })
 

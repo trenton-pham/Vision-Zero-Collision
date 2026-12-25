@@ -265,8 +265,9 @@ def smoke(base_url: str, root: Path) -> None:
     content, immutable_headers = get(manifest_path)
     if json.loads(content) != current or "immutable" not in immutable_headers.get("Cache-Control", ""):
         raise ValueError("Immutable manifest or its cache policy is wrong")
-    for route in ("neighborhoods?startYear=2015&endYear=2016", "citywide?startYear=2015&endYear=2016", "severe?startYear=2015&endYear=2016"):
-        content, _ = get(route)
+    # Rollback smoke-tests archives built before /severe existed.
+    for route in ("neighborhoods", "citywide", *(["severe"] if "severe.html" in files else [])):
+        content, _ = get(f"{route}?startYear=2015&endYear=2016")
         if content != (root / "index.html").read_bytes():
             raise ValueError("Dashboard deep link does not serve the app")
     common = {"meta.json", "resolver.json", "neighborhoods.geojson", "neighborhood-series.json", "weekly-series.json", "high-injury-network.geojson"}

@@ -10,8 +10,8 @@ export function SevereWhen({ data, mode, years, stale }: { data: SevereAnalysis;
   const subject = subjectFor(mode)
   return (
     <SevereCard
-      busy={stale}
-      heading={stale ? `Updating for ${years}…` : finding.heading}
+      updating={stale && `Updating for ${years}…`}
+      heading={finding.heading}
       subline={`${subject} · ${years}`}
       note={<>
         <span className={styles.legend} aria-hidden="true">

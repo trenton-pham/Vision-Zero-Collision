@@ -1,5 +1,5 @@
 import type { ModeCounts, SevereAnalysis } from './contracts'
-import { integer, yearSpan } from './format'
+import { integer } from './format'
 
 export type SevereMode = keyof ModeCounts
 export const SEVERE_MODES: readonly SevereMode[] = ['walking', 'biking', 'motor']
@@ -140,7 +140,7 @@ export function trendFinding(annual: AnnualRow[]) {
     : `Severe collisions ${severe.phrase} ${severe.direction === minor.direction ? 'and' : 'while'} minor-crash records ${minor.phrase}`
   return {
     heading,
-    note: `${yearSpan([first.year, last.year])} compared, complete years only.`,
+    note: `Compares ${first.year} with ${last.year}, the first and last complete years selected.`,
     damageFell: last.propertyDamageOnly < first.propertyDamageOnly,
   }
 }

@@ -132,6 +132,9 @@ test('a partial year is labeled by coverage and drawn hollow', async ({ page }) 
   await expect(page.locator('svg circle[fill="var(--surface)"]')).toHaveCount(2)
   await expect(page.locator('svg tspan', { hasText: 'Jan–Aug' })).toHaveCount(2)
   await expect(page.locator('[data-partial]')).toHaveCount(3)
+  for (const text of ['162', '9,904', '3,800', '2015', '2025']) {
+    await expect(page.locator('svg text').filter({ hasText: new RegExp(`^${text}$`) })).toHaveCount(1)
+  }
   await page.getByText('Show data table').first().click()
   await expect(page.getByRole('row', { name: /2026.*Partial, Jan–Aug/ }).first()).toBeVisible()
   expect(await noOverflow(page)).toBe(true)
@@ -193,4 +196,36 @@ test('a range with too few known-hour collisions claims no pattern', async ({ pa
   await page.goto('/severe?start=2022&end=2025&mode=biking')
   await expect(page.getByRole('heading', { level: 2, name: 'Too few collisions to show a time pattern' })).toBeVisible()
   await expect(page.getByText(/Only 5 severe collisions have a recorded hour, which is too few to show a pattern/)).toBeVisible()
+})
+
+test('changing years holds the layout and never pairs an old finding with new years', async ({ page }) => {
+  await page.goto('/severe?start=2015&end=2026')
+  await expect(page.getByRole('heading', { level: 2, name: /minor-crash records/ })).toBeVisible()
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight)
+  const before = await height()
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/severe/*.json', async (route) => { await held; await route.continue() })
+  await page.getByRole('slider', { name: 'Start year' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', { level: 2, name: 'Updating for 2016–2026…', exact: true })).toHaveCount(3)
+  await expect(page.getByRole('heading', { level: 2, name: /minor-crash records/ })).toHaveCount(0)
+  expect(Math.abs(await height() - before)).toBeLessThanOrEqual(1)
+  release()
+  await expect(page.getByRole('heading', { level: 2, name: /minor-crash records/ })).toBeVisible()
+})
+
+test('trend labels never overlap', async ({ page }) => {
+  for (const range of ['start=2015&end=2026', 'start=2021&end=2026', 'start=2015&end=2025']) {
+    await page.goto(`/severe?${range}`)
+    const charts = page.getByRole('img', { name: /^Two line charts per year/ })
+    await expect(charts.locator('svg text').first()).toBeVisible()
+    const overlaps = await charts.locator('svg').evaluateAll((items) => items.flatMap((svg) => {
+      const boxes = [...svg.querySelectorAll('text')].map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() }))
+      return boxes.flatMap((a, index) => boxes.slice(index + 1)
+        .filter((b) => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom)
+        .map((b) => `${a.text} / ${b.text}`))
+    }))
+    expect(overlaps, range).toEqual([])
+  }
 })

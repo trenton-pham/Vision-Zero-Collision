@@ -3,19 +3,19 @@ import styles from './SevereCard.module.css'
 
 type Props = {
   heading: string
+  updating?: string | false
   subline: string
   note?: ReactNode
   table?: ReactNode
   wide?: boolean
-  busy?: boolean
   children: ReactNode
 }
 
-export function SevereCard({ heading, subline, note, table, wide = false, busy = false, children }: Props) {
+export function SevereCard({ heading, updating = false, subline, note, table, wide = false, children }: Props) {
   const headingId = useId()
   return (
-    <section className={`${styles.card} ${wide ? styles.wide : ''}`} aria-labelledby={headingId} aria-busy={busy}>
-      <h2 id={headingId} className={styles.heading}>{heading}</h2>
+    <section className={`${styles.card} ${wide ? styles.wide : ''}`} aria-labelledby={headingId} aria-busy={Boolean(updating)}>
+      <h2 id={headingId} className={styles.heading}>{updating ? <><span className={styles.held}>{heading}</span><span>{updating}</span></> : heading}</h2>
       <p className={styles.subline}>{subline}</p>
       <div className={styles.body}>{children}</div>
       {note && <p className={styles.note}>{note}</p>}

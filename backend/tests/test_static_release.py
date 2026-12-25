@@ -252,6 +252,17 @@ def test_smoke_recovers_from_temporary_server_errors(smoke_remote, status, name,
     assert f'HTTP {status}, attempt 1/5, CF-Ray test-ray' in capsys.readouterr().err
 
 
+@pytest.mark.parametrize('has_severe', [True, False])
+def test_smoke_requests_the_severe_page_only_when_the_site_has_it(smoke_remote, has_severe):
+    from backend.scripts.static_release import smoke
+
+    if not has_severe:
+        (smoke_remote.site / 'severe.html').unlink()
+        smoke_remote.failures['severe'] = [404]
+    smoke('https://preview.example.workers.dev', smoke_remote.site)
+    assert smoke_remote.requests.count('severe') == int(has_severe)
+
+
 def test_smoke_stops_after_five_server_errors(smoke_remote):
     from backend.scripts.static_release import smoke
 

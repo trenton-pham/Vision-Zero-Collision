@@ -20,13 +20,13 @@ function MiniLine({ title, color, rows, showAxis, dataAsOf }: { title: string; c
   const right = hasPartial ? 56 : PAD.side
   const span = width - PAD.side - right
   const step = Math.max(1, Math.ceil(MIN_LABEL_SPACING / (rows.length > 1 ? span / (rows.length - 1) : span)))
-  const labeled = (index: number) => (rows.length - 1 - index) % step === 0
   const max = Math.max(1, ...rows.map((row) => row.value)) * 1.1
   const x = (index: number) => PAD.side + (rows.length > 1 ? (index / (rows.length - 1)) * span : span / 2)
   const y = (value: number) => PAD.top + PLOT - (value / max) * PLOT
   const complete = rows.filter((row) => !row.partial)
   const partial = rows.find((row) => row.partial)
   const lastComplete = complete.length - 1
+  const labeled = (index: number) => index === 0 || index === lastComplete || (index % step === 0 && lastComplete - index >= step)
   const line = (indexes: number[]) => indexes.map((index, order) => `${order ? 'L' : 'M'}${x(index)} ${y(rows[index]!.value)}`).join('')
   return (
     <div className={styles.mini}>
@@ -43,7 +43,7 @@ function MiniLine({ title, color, rows, showAxis, dataAsOf }: { title: string; c
             {row.partial
               ? <text x={x(index) + 10} y={y(row.value) - 12} fill="var(--ink)" fontSize={11} fontWeight={500}>{integer.format(row.value)}<tspan x={x(index) + 10} dy={13} fill="var(--ink-2)" fontWeight={400}>{partialCoverage(row.year, dataAsOf)}</tspan></text>
               : labeled(index) && <text x={x(index)} y={y(row.value) - 10} textAnchor="middle" fill="var(--ink)" fontSize={11} fontWeight={500}>{integer.format(row.value)}</text>}
-            {showAxis && labeled(index) && <text x={x(index)} y={PAD.top + PLOT + 20} textAnchor="middle" fill="var(--ink-2)" fontSize={12}>{row.year}</text>}
+            {showAxis && (row.partial || labeled(index)) && <text x={row.partial && step > 1 ? x(index) - 4 : x(index)} y={PAD.top + PLOT + 20} textAnchor={row.partial && step > 1 ? 'start' : 'middle'} fill="var(--ink-2)" fontSize={12}>{row.year}</text>}
           </g>)}
         </svg>
       </div>
@@ -60,8 +60,8 @@ export function SevereTrend({ data, years, stale }: { data: SevereAnalysis; year
   const describe = (name: string, rows: Point[]) => `${name}: ${rows.map((row) => `${row.year} ${integer.format(row.value)}${row.partial ? ' (partial)' : ''}`).join(', ')}`
   return (
     <SevereCard
-      busy={stale}
-      heading={stale ? `Updating for ${years}…` : finding.heading}
+      updating={stale && `Updating for ${years}…`}
+      heading={finding.heading}
       subline={`All modes · ${years}`}
       note={<>{finding.note}{finding.damageFell && ' Fewer minor crashes are being recorded, which raises average severity. The records do not say why.'}{partial && ` ${partial.year} is partial (${partialCoverage(partial.year, dataAsOf)}). The dashed line and hollow point show it, and the comparison leaves it out.`}</>}
       table={<table>

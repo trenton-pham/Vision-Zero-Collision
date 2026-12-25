@@ -20,6 +20,7 @@
   .page { padding: 16px; }
   .command { gap: 16px; }
   .command h1 { font-size: 1.75rem; }
+  .command p { min-height: 3em; }
   .choices { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mode, .choices { width: 100%; }
 }

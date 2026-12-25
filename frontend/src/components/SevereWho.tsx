@@ -19,7 +19,7 @@ function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annu
   return (
     <div className={styles.multiple}>
       <h3>{modeSubject[mode]}</h3>
-      <div ref={ref} className={styles.plot} style={{ '--count': count } as React.CSSProperties}>
+      <div ref={ref} className={styles.plot}>
         {annual.map((row, index) => (
           <div key={row.year} className={styles.column}>
             <span className={styles.value} data-hidden={labeled(index) ? undefined : ''}>{integer.format(row.severe[mode])}</span>
@@ -46,8 +46,8 @@ export function SevereWho({ data, years, stale }: { data: SevereAnalysis; years:
   return (
     <SevereCard
       wide
-      busy={stale}
-      heading={stale ? `Updating for ${years}…` : whoHeading(data.collisions, data.severe)}
+      updating={stale && `Updating for ${years}…`}
+      heading={whoHeading(data.collisions, data.severe)}
       subline={`All modes · ${years}`}
       note={<>Severe means the worst recorded outcome is a serious injury or a death. Each collision has one mode: walking if a pedestrian was involved, otherwise biking, otherwise motor vehicle only. Police reports undercount walking and biking injuries.{partial && ` The hollow dashed bar is ${partial.year}, a partial year (${partialCoverage(partial.year, dataAsOf)}).`}</>}
       table={<>
