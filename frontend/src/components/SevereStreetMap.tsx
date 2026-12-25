@@ -28,8 +28,8 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
     if (!map) return
     map.addSource('network', { type: 'geojson', data: empty })
     map.addSource('collisions', { type: 'geojson', data: empty })
-    map.addLayer({ id: 'network', type: 'line', source: 'network', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-width': 2.5 } }, 'place-label')
-    map.addLayer({ id: 'collisions', type: 'circle', source: 'collisions', paint: { 'circle-radius': 3.5, 'circle-stroke-width': 1 } }, 'place-label')
+    map.addLayer({ id: 'network', type: 'line', source: 'network', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-width': 3 } }, 'place-label')
+    map.addLayer({ id: 'collisions', type: 'circle', source: 'collisions', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 1.75, 13, 4, 16, 6], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, .5, 13, 1] } }, 'place-label')
   }, [map])
 
   useEffect(() => {

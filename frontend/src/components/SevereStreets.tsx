@@ -19,7 +19,7 @@ export function SevereStreets({ data, mode, years, stale }: { data: SevereAnalys
       updating={stale && `Updating for ${years}…`}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
-      note={<>At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions. {perMileExplanation}</>}
+      note={<>At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. Street miles count a divided street once. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions. {perMileExplanation}</>}
     >
       <div className={styles.layout}>
         <div className={styles.mapColumn}>

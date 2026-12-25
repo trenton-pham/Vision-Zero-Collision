@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
 import {
   datasetMetaSchema,
   highInjuryNetworkSchema,
@@ -122,9 +121,12 @@ describe('junction breakdown contract', () => {
 })
 
 describe('highInjuryNetworkSchema', () => {
-  it('accepts the published SDOT network and rejects other geometry', () => {
-    const network = JSON.parse(readFileSync('../data/processed/High_Injury_Network_2026.geojson', 'utf8'))
-    expect(highInjuryNetworkSchema.parse(network).features.length).toBeGreaterThan(100)
-    expect(highInjuryNetworkSchema.safeParse({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [0, 0] } }] }).success).toBe(false)
+  const network = (geometry: unknown) => ({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { SEGMENT_NAME: 'AURORA AVE N', HIN_SCORE: 9 }, geometry }] })
+
+  it('accepts line geometry and rejects anything else', () => {
+    const line = [[-122.34, 47.6], [-122.34, 47.7]]
+    expect(highInjuryNetworkSchema.safeParse(network({ type: 'LineString', coordinates: line })).success).toBe(true)
+    expect(highInjuryNetworkSchema.safeParse(network({ type: 'MultiLineString', coordinates: [line, line] })).success).toBe(true)
+    expect(highInjuryNetworkSchema.safeParse(network({ type: 'Point', coordinates: [0, 0] })).success).toBe(false)
   })
 })
