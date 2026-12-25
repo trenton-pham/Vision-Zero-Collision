@@ -211,7 +211,6 @@ class DowntownComparisonResponse(ApiModel):
     annual: list[DowntownAnnual]
 
 
-
 class ModeCounts(ApiModel):
     walking: int
     biking: int

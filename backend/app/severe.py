@@ -106,7 +106,7 @@ def high_injury_network() -> dict:
 
 def collision_modes(frame: pd.DataFrame) -> pd.Series:
     return pd.Series(
-        np.select([frame["PEDCOUNT"] > 0, frame["PEDCYLCOUNT"].fillna(0) > 0], MODES[:2], MODES[2]),
+        np.select([frame["PEDCOUNT"] > 0, pd.to_numeric(frame["PEDCYLCOUNT"], errors="coerce") > 0], MODES[:2], MODES[2]),
         index=frame.index, dtype=object,
     )
 
