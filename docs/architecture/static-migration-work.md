@@ -21,6 +21,8 @@ Release-relative paths:
 - `neighborhoods.geojson`: unchanged FeatureCollection.
 - `citywide/START-END/MASK.json`: `{summary, heatmap, kde, spatialShift, downtownComparison, junctionBreakdown}`, each the unchanged corresponding Python response. `junctionBreakdown` stays for tabs opened on an earlier frontend.
 - `explorer/START-END.json`: `{summary, citywideTrend}` for all severities.
+- `severe/START-END.json`: the `/api/citywide/severe` response, a union on `status`. `unavailable` means the pinned dataset predates `PEDCYLCOUNT`, `LIGHTCOND` and `SEGKEY`. Every count is a `{walking, biking, motor}` object, and consumers sum the three.
+- `high-injury-network.geojson`: SDOT's pinned 2026 High Injury Network, unchanged.
 - `neighborhoods/ID.json`: `{contexts: {"START-END": NeighborhoodContext}}`.
 - `resolver.json`: `{projection, features: [{id, name, area, geometry, projectedGeometry}]}`. Geometry is GeoJSON Polygon or MultiPolygon; projectedGeometry is EPSG:26910; projection is its WKT1_GDAL definition. Areas are Python-computed square metres.
 
