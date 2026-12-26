@@ -42,3 +42,9 @@ FIGMA.md
 
 .DS_Store
 
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
