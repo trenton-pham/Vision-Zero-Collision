@@ -355,3 +355,41 @@ def test_existing_foreign_access_must_also_be_active(tmp_path, atlas_stub):
     assert [value for method, value in requests if method == 'STATUS'] == ['PENDING', 'ACTIVE']
     assert not (tmp_path / 'atlas-runner-ip.txt').exists()
     assert not any(method in {'POST', 'DELETE'} for method, _ in requests)
+
+
+DOCKER_STUB = '''docker() {
+  echo "$*" >> "$RUNNER_TEMP/docker"
+  case "$1" in
+    pull) case "$2" in $REFUSED) echo 'error from registry: Data limit exceeded' >&2; return 1 ;; esac ;;
+    exec) test "$READY" = yes ;;
+  esac
+}
+sleep() { :; }
+'''
+
+
+@pytest.mark.parametrize('refused,source', [
+    ('none', 'public.ecr.aws/'),
+    ('public.ecr.aws/*', 'mirror.gcr.io/'),
+    ('public.ecr.aws/*|mirror.gcr.io/*', 'docker.io/'),
+])
+def test_the_test_database_uses_the_next_registry_when_one_refuses(tmp_path, refused, source):
+    stub = DOCKER_STUB.replace('$REFUSED', refused)
+    result = run(stub + script('backend', 'Start the test database'), tmp_path, READY='yes')
+    assert result.returncode == 0, result.stdout
+    started = [line for line in (tmp_path / 'docker').read_text().splitlines() if line.startswith('run ')]
+    assert len(started) == 1
+    image = started[0].split()[-1]
+    assert image.startswith(source)
+    assert '@sha256:' in image
+
+
+@pytest.mark.parametrize('refused,ready,message', [
+    ('*', 'yes', 'No registry provided the test database image'),
+    ('none', 'no', 'The test database did not start'),
+])
+def test_an_unavailable_test_database_stops_the_job(tmp_path, refused, ready, message):
+    stub = DOCKER_STUB.replace('$REFUSED', refused)
+    result = run(stub + script('backend', 'Start the test database'), tmp_path, READY=ready)
+    assert result.returncode == 1
+    assert message in result.stdout
