@@ -107,7 +107,7 @@ Python 3.14, 256 MB, 60-second timeout, no function URL. It reuses `validate_man
 ### Schedule and alarms
 
 - Scheduler: once a day, with its own role limited to this function. Lambda's asynchronous retries are set to 0 so one failure is not counted three times.
-- **Verification failed:** Lambda `Errors` of 1 or more in an hour; missing data is not breaching. It resets after an hour, so an unresolved problem emails once a day.
+- **Verification failed:** Lambda `Errors` of 1 or more in an hour; missing data is not breaching. It resets within a few hours, so an unresolved problem emails once a day.
 - **Verification did not run:** Lambda `Invocations` below 1 for two consecutive days; missing data is breaching.
 
 ### IAM
