@@ -95,7 +95,7 @@ function StoryContent({ citywide, explorer }: { citywide: Awaited<ReturnType<typ
             <span className={styles.accentLine} {...(entrance && enter(150))}>drawn where they concentrate.</span>
           </h1>
           <p className={styles.lede} {...(entrance && enter(240))}>
-            Seattle Department of Transportation collision records{partial.length ? `, with ${partial.join(', ')} received through ${receivedThrough(meta.dataAsOf)}` : ''}. Darker ink lines mark denser collisions.
+            From Seattle Department of Transportation records{partial.length ? `, with ${partial.join(', ')} data through ${receivedThrough(meta.dataAsOf)}` : ''}. Darker lines mark areas with more collisions.
           </p>
           <div className={styles.actions} {...(entrance && enter(310))}>
             <Link className={styles.primary} to={`/neighborhoods?${range}`}>Explore neighborhoods <ArrowIcon className={styles.arrow}/></Link>
@@ -122,11 +122,10 @@ function StoryContent({ citywide, explorer }: { citywide: Awaited<ReturnType<typ
             <div {...(entrance && enter(480, 8))}><dt>Serious injuries</dt><dd data-statistic>{integer.format(metrics.seriousInjuries)}</dd></div>
             <div {...(entrance && enter(530, 8))}><dt>Fatalities</dt><dd data-statistic>{integer.format(metrics.fatalities)}</dd></div>
           </dl>
-          {partial.length > 0 && <p>{partial.join(', ')} partial · excluded from comparisons</p>}
         </aside>
       </section>
       <section className={styles.observations} aria-labelledby="observations-title">
-        <h2 id="observations-title">What the record shows</h2>
+        <h2 id="observations-title">What the records show</h2>
         <div ref={cards} className={styles.cards} data-pending={revealed ? undefined : ''}>
           {observations.map((card, index) => (
             <Link key={card.id} to={card.href} className={`${styles.card} ${card.featured ? styles.featured : ''}`} style={{ '--i': index } as CSSProperties}>

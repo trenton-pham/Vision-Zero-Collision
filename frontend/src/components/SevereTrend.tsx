@@ -65,7 +65,7 @@ export function SevereTrend({ data, years, updating }: { data: SevereAnalysis; y
       updating={updating}
       heading={finding.heading}
       subline={`All modes · ${years}`}
-      note={<>{finding.note}{finding.damageFell && ' Fewer minor crashes are being recorded, which raises average severity. The records do not say why.'}{partial && ` ${partial.year} is partial (${partialCoverage(partial.year, dataAsOf)}). The dashed line and hollow point show it, and the comparison leaves it out.`}</>}
+      note={<>{finding.note}{finding.damageFell && ' Average severity rises when fewer minor crashes are recorded, but the records alone do not explain why there are fewer.'}{partial && ` ${partial.year} is partial (${partialCoverage(partial.year, dataAsOf)}), so it is dashed in the chart and left out of the comparison.`}</>}
       table={<table>
         <caption>Serious or fatal and property damage only collisions per year</caption>
         <thead><tr><th scope="col">Year</th><th scope="col">Serious or fatal</th><th scope="col">Property damage only</th><th scope="col">Coverage</th></tr></thead>

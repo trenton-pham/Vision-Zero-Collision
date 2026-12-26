@@ -22,7 +22,7 @@ test('route, navigation and the 2021 to 2025 figures', async ({ page, request })
   await expect(page).toHaveURL(/\/severe/)
   await expect(page.getByRole('heading', { level: 1, name: 'Serious & fatal collisions' })).toBeVisible()
   await page.goto('/severe?start=2021&end=2025')
-  await expect(page.getByText('1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death, 143 of them fatal.')).toBeVisible()
+  await expect(page.getByText('1,269 recorded collisions from 2021 to 2025 seriously injured or killed someone, 143 of them fatal.')).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: 'People walking are in 53% of fatal collisions and 36% of severe ones' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: '38% of severe collisions happen between 3 pm and 9 pm' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: 'Severe collisions went from 221 to 246 while minor-crash records went from 5,764 to 3,800' })).toBeVisible()
@@ -52,11 +52,11 @@ test('year slicing changes the numbers and the headings', async ({ page, request
   const narrow = await severe(request, 2024, 2025)
   expect(total(narrow.severe)).toBeLessThan(total(wide.severe))
   await page.goto('/severe?start=2024&end=2025')
-  await expect(page.getByText(`${total(narrow.severe).toLocaleString('en-US')} collisions from 2024 to 2025 were recorded`)).toBeVisible()
+  await expect(page.getByText(`${total(narrow.severe).toLocaleString('en-US')} recorded collisions from 2024 to 2025 seriously`)).toBeVisible()
   await expect(page.getByText('All modes · 2024–2025').first()).toBeVisible()
   await page.goto('/severe?start=2025&end=2025')
   const single = await severe(request, 2025, 2025)
-  await expect(page.getByText(`${total(single.severe)} collisions in 2025 were recorded`)).toBeVisible()
+  await expect(page.getByText(`${total(single.severe)} recorded collisions in 2025 seriously`)).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: /^Choose two complete years/ })).toBeVisible()
 })
 
@@ -130,7 +130,7 @@ test('the mode control works from the keyboard', async ({ page }) => {
 
 test('a partial year is labeled by coverage and drawn hollow', async ({ page }) => {
   await page.goto('/severe?start=2015&end=2026')
-  await expect(page.getByText('The hollow dashed bar is 2026, a partial year (Jan–Aug).')).toBeVisible()
+  await expect(page.getByText('The dashed bar is 2026, a partial year (Jan–Aug).')).toBeVisible()
   await expect(page.locator('svg circle[fill="var(--surface)"]')).toHaveCount(2)
   await expect(page.locator('svg tspan', { hasText: 'Jan–Aug' })).toHaveCount(2)
   await expect(page.locator('[data-partial]')).toHaveCount(3)
@@ -162,7 +162,7 @@ test('a release without severe files shows the unavailable state, not an error',
   })
   await page.goto('/severe?start=2021&end=2025')
   await expect(page.getByRole('heading', { name: 'Serious and fatal details are not in this release yet' })).toBeVisible()
-  await expect(page.getByText('They appear after the next data refresh. Overview, Neighborhoods and Citywide are unaffected.')).toBeVisible()
+  await expect(page.getByText('They will appear after the next data refresh.')).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Open Citywide' })).toHaveAttribute('href', '/citywide?start=2021&end=2025')
   await page.getByRole('link', { name: 'Open Citywide' }).click()
@@ -181,7 +181,7 @@ test('a failed request offers a retry', async ({ page }) => {
   await page.goto('/severe?start=2021&end=2025')
   await expect(page.getByRole('alert')).toContainText('Boom')
   fail = false
-  await page.getByRole('button', { name: 'Retry request' }).click()
+  await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { level: 2, name: /^People walking are in/ })).toBeVisible()
 })
 
@@ -197,7 +197,7 @@ test('a range with too few known-hour collisions claims no pattern', async ({ pa
   })
   await page.goto('/severe?start=2022&end=2025&mode=biking')
   await expect(page.getByRole('heading', { level: 2, name: 'Too few collisions to show a time pattern' })).toBeVisible()
-  await expect(page.getByText(/Only 5 severe collisions have a recorded hour, which is too few to show a pattern/)).toBeVisible()
+  await expect(page.getByText(/Only 5 severe collisions have a recorded hour/)).toBeVisible()
 })
 
 test('changing years holds the layout and never pairs an old finding with new years', async ({ page }) => {
@@ -294,7 +294,7 @@ test('darkness by month shows the published counts and labels its years', async 
   await expect(page.getByText('All modes · 2021–2025').nth(1)).toBeVisible()
   expect(total(data.months[11]!.dark)).toBe(68)
   const card = page.locator('section', { has: page.getByRole('heading', { level: 2, name: /happened after dark/ }) })
-  await expect(card.getByText('89 collisions have an unknown light condition and are outlined, not counted.')).toBeVisible()
+  await expect(card.getByText('89 collisions have an unknown light condition and are outlined but not counted in the percentages.')).toBeVisible()
   await card.getByText('Show data table').click()
   const table = card.getByRole('table', { name: /^Severe collisions by month and light condition/ })
   const rows = await table.locator('tbody tr').evaluateAll((items) => items.map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent)))
@@ -349,8 +349,8 @@ test('2021 to 2025 street and street type figures', async ({ page }) => {
   const speed = card.getByRole('table', { name: /posted speed limit/ })
   const speeds = await speed.locator('tbody tr').evaluateAll((items) => items.map((row) => [...row.querySelectorAll('th, td')].map((cell) => cell.textContent)))
   expect(speeds).toEqual([['20 mph', '1,291', '206', '0.2'], ['25 mph', '421', '799', '1.9'], ['30 mph', '69', '146', '2.1'], ['35 mph', '13', '68', '5.3'], ['40 mph or more', '87', '46', '0.5'], ['Not recorded', '20', '3', '—Not calculated']])
-  await expect(card.getByText('1 collision could not be matched to a street.')).toBeVisible()
-  await expect(card.getByText('not risk per trip')).toBeVisible()
+  await expect(card.getByText('1 collision could not be matched to a street and is left out.')).toBeVisible()
+  await expect(card.getByText('does not mean a higher risk per trip')).toBeVisible()
 })
 
 test('a single biking year makes no ranking claim', async ({ page }) => {

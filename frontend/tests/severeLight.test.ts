@@ -15,7 +15,7 @@ describe('lightFinding', () => {
     expect(finding.heading).toBe('72% of severe collisions in December happened after dark, and 33% in June')
     expect(finding.highlight).toEqual([12, 6])
     expect(lightFinding(lightMonths(months, null), 'biking').heading).toContain('severe collisions involving people biking in December')
-    expect(finding.note).toContain('13 collisions have an unknown light condition and are outlined, not counted.')
+    expect(finding.note).toContain('13 collisions have an unknown light condition and are outlined but not counted in the percentages.')
   })
 
   it('uses the share among known light only and ignores the unknown', () => {
@@ -54,7 +54,7 @@ describe('lightFinding', () => {
   })
 
   it('states when nothing has an unknown light condition', () => {
-    expect(lightFinding(lightMonths(year([60, 40]), null), null).note).toContain('Every collision has a recorded light condition.')
+    expect(lightFinding(lightMonths(year([60, 40]), null), null).note).not.toContain('unknown light condition')
   })
 })
 

@@ -270,7 +270,7 @@ Two inks on cool paper, one violet, and one warm ramp that carries meaning. Both
 ### Hierarchy
 - **Display** (Jost 300, clamp(2.75rem, 3.9vw, 4.25rem), 1.05, balanced): the Overview's two-tone headline only. First line in ink, second line in violet.
 - **Headline** (Jost 300, 2.5rem, 1.1): route titles. 1.75rem on phones. The inspector's neighborhood name uses the same voice at 2.125rem (1.5rem below 960 px).
-- **Title** (Jost 300, 1.75rem, 1.2): section headings ("What the record shows", the trend card).
+- **Title** (Jost 300, 1.75rem, 1.2): section headings ("What the records show", the trend card).
 - **Numeral Hero** (Franklin 600, 2.5rem, tabular): the inspector's severity burden. Observation and shift figures use the same voice at 2rem and 2.25rem.
 - **Numeral** (Franklin 600, 1.625rem, tabular): metric grid values; 1.375rem in the compact grid.
 - **Readout Value** (Franklin 400, 1.625rem, 1.1, tabular): the Overview's readout column; lighter than metric numerals because it sits beside the display headline.
@@ -288,7 +288,7 @@ Two inks on cool paper, one violet, and one warm ramp that carries meaning. Both
 
 ## Layout
 
-**Shell.** A 232 px rail spans the full height on the left; an 84 px header carries the theme select and year slider on the right. The rail holds the brand, the circled icon nav (Overview, Neighborhoods, Citywide), and three widgets separated by hairlines: Current flow (ink thumbnail), Data as of (with partial-year note), and Severity ramp. Below 1200 px the rail collapses to an 84 px icon column and the widgets hide. Below 900 px the rail gives way to a header with the brand mark and text links.
+**Shell.** A 232 px rail spans the full height on the left; an 84 px header carries the theme select and year slider on the right. The rail holds the brand, the circled icon nav (Overview, Neighborhoods, Citywide), and three widgets separated by hairlines: Collision density (ink thumbnail), Data as of (with partial-year note), and Severity ramp. Below 1200 px the rail collapses to an 84 px icon column and the widgets hide. Below 900 px the rail gives way to a header with the brand mark and text links.
 
 **Overview.** A three-column hero (7fr copy, 5fr ink-flow, 200 px readout column divided by a hairline) fills the first viewport, with a 32 px gap and 24/32 px page padding. Observation cards follow in a row of three. Below 1200 px the readouts move under the hero in a four-up row; below 760 px everything stacks, the ink field drops to 420 px tall and readouts run two-up.
 
@@ -323,7 +323,7 @@ Gently rounded on a two-step scale: 6 px for controls, buttons, chips, notes, li
 *Collision density drawn as ink.*
 - **Engine:** the release KDE grid is upsampled 4×, smoothed with a separable Gaussian pass, and traced with `d3-contour` into 20 levels. The lowest ring starts at 7% of the peak so halos never spill onto water. A full trace computes in about 7 ms median.
 - **Stroke:** width and opacity rise with level (`0.35 + 1.4·f^1.6`, opacity `0.18 + 0.72·f`), all in Indigo Ink through `currentColor`; the top level is filled at 90% as the ink drop.
-- **Instances:** the Overview hero (20 levels, weight 1.1, draws in), the rail's Current flow thumbnail (14 levels, weight 0.45, static, links to the citywide density layer), and the Citywide KDE map layer (MapLibre lines, top level filled at 85%).
+- **Instances:** the Overview hero (20 levels, weight 1.1, draws in), the rail's Collision density thumbnail (14 levels, weight 0.45, static, links to the citywide density layer), and the Citywide KDE map layer (MapLibre lines, top level filled at 85%).
 - **Accessibility:** the hero SVG is a labeled image describing the years and what darkness means; the thumbnail is a labeled link.
 
 ### Navigation rail

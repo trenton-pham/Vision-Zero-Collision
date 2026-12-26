@@ -26,8 +26,8 @@ const ofThemFatal = (fatal: number) => `${fatal === 0 ? 'none' : integer.format(
 export function severeLede(severe: ModeCounts, fatal: ModeCounts, startYear: number, endYear: number) {
   const total = modeTotal(severe)
   const when = startYear === endYear ? `in ${startYear}` : `from ${startYear} to ${endYear}`
-  if (total === 0) return `No collisions ${when} were recorded with a serious injury or a death.`
-  return `${plural(total, 'collision', 'collisions')} ${when} ${total === 1 ? 'was' : 'were'} recorded with a serious injury or a death, ${ofThemFatal(modeTotal(fatal))}.`
+  if (total === 0) return `No recorded collisions ${when} seriously injured or killed anyone.`
+  return `${plural(total, 'recorded collision', 'recorded collisions')} ${when} seriously injured or killed someone, ${ofThemFatal(modeTotal(fatal))}.`
 }
 
 export function filterSummary(severe: ModeCounts, fatal: ModeCounts, mode: SevereMode | null) {
@@ -107,20 +107,20 @@ function weekendNote(rows: TimeGrid['rows'], headlineStarts: number[]) {
     .map((row) => ({ start: row.start, share: (row.counts[5]! + row.counts[6]!) / row.total }))
     .sort((a, b) => b.share - a.share)[0]
   return weekend && weekend.share >= WEEKEND_SHARE_MIN
-    ? `Between ${hourLabel(weekend.start)} and ${hourLabel(weekend.start + 3)}, ${Math.round(weekend.share * 100)}% fall on a Saturday or Sunday. `
+    ? `Between ${hourLabel(weekend.start)} and ${hourLabel(weekend.start + 3)}, ${Math.round(weekend.share * 100)}% fall on a Saturday or Sunday.`
     : ''
 }
 
 export function whenFinding(grid: TimeGrid, unknownHour: number, mode: SevereMode | null) {
   const unknown = unknownHour === 0
-    ? 'Every severe collision has a recorded hour.'
-    : `${plural(unknownHour, 'severe collision has', 'severe collisions have')} no recorded hour and ${unknownHour === 1 ? 'is' : 'are'} left out of the grid.`
+    ? ''
+    : ` ${plural(unknownHour, 'severe collision has', 'severe collisions have')} no recorded hour and ${unknownHour === 1 ? 'is' : 'are'} not shown.`
   if (grid.known < PATTERN_MIN) {
     return {
       heading: 'Too few collisions to show a time pattern',
       note: grid.known === 0
-        ? `No severe collisions have a recorded hour here, so there is no pattern to show. ${unknown}`
-        : `Only ${plural(grid.known, 'severe collision has', 'severe collisions have')} a recorded hour, which is too few to show a pattern. ${unknown}`,
+        ? `No severe collisions here have a recorded hour.${unknown}`
+        : `Only ${plural(grid.known, 'severe collision has', 'severe collisions have')} a recorded hour.${unknown}`,
     }
   }
   const sums = grid.rows.map((row, index) => ({ start: row.start, sum: row.total + grid.rows[(index + 1) % grid.rows.length]!.total }))
@@ -128,7 +128,7 @@ export function whenFinding(grid: TimeGrid, unknownHour: number, mode: SevereMod
   const involving = mode ? ` ${modeInvolving[mode]}` : ''
   return {
     heading: `${Math.round((best.sum / grid.known) * 100)}% of severe collisions${involving} happen between ${hourLabel(best.start)} and ${hourLabel(best.start + 6)}`,
-    note: `${weekendNote(grid.rows, [best.start, (best.start + 3) % 24])}A stronger shade means more severe collisions. ${unknown}`,
+    note: `${weekendNote(grid.rows, [best.start, (best.start + 3) % 24])}${unknown}`.trim(),
   }
 }
 

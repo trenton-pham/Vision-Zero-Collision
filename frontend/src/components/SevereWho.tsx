@@ -56,7 +56,7 @@ export function SevereWho({ data, years, updating }: { data: SevereAnalysis; yea
       updating={updating}
       heading={whoHeading(data.severe, data.fatal)}
       subline={`All modes · ${years}`}
-      note={<>Severe means the worst recorded outcome is a serious injury or a death. Each collision has one mode: walking if a pedestrian was involved, otherwise biking, otherwise motor vehicle only. Police reports undercount walking and biking injuries. The share of all collisions also shifts with how many minor crashes are recorded.{partial && ` The hollow dashed bar is ${partial.year}, a partial year (${partialCoverage(partial.year, dataAsOf)}).`}</>}
+      note={<>A severe collision is one where someone was seriously injured or killed. Each one is counted under a single mode, so a collision involving both a pedestrian and a cyclist counts as walking. Police reports undercount walking and biking injuries, so the actual numbers are likely higher. The share of all collisions also depends on how many minor crashes are recorded.{partial && ` The dashed bar is ${partial.year}, a partial year (${partialCoverage(partial.year, dataAsOf)}).`}</>}
       table={<>
         <table>
           <caption>Share of all, severe and fatal collisions by mode, {years}</caption>

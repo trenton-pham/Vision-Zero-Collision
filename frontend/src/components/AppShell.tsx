@@ -21,9 +21,9 @@ function YearRangeControl() {
   const partial = meta.partialYears.includes(draftYears[1])
   const receivedThroughDate = receivedThrough(meta.dataAsOf)
   return (
-    <div className={styles.yearControl} aria-label="Observed year range">
+    <div className={styles.yearControl} aria-label="Year range">
       <div className={styles.yearMeta}>
-        <span>Observed years</span>
+        <span>Years</span>
         <strong>{draftYears[0]}–{draftYears[1]}</strong>
       </div>
       <Slider.Root
@@ -75,14 +75,14 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
               <span className={styles.navIcon}><SevereIcon/></span><span>Serious &amp; fatal</span>
             </NavLink>
           </nav>
-          {dataAsOf && <section className={styles.widget} aria-label="Current flow">
-            <span className="readout-label">Current flow</span>
+          {dataAsOf && <section className={styles.widget} aria-label="Collision density">
+            <span className="readout-label">Collision density</span>
             <Suspense fallback={null}><CurrentFlow/></Suspense>
           </section>}
           <section className={styles.widget} aria-label="Dataset">
             <span className="readout-label">Data as of</span>
             <strong className={styles.widgetValue}>{dataAsOf ?? 'Loading'}</strong>
-            {partialYears.length > 0 && <span className={styles.widgetNote}>{partialYears.join(', ')} partial · excluded from comparisons</span>}
+            {partialYears.length > 0 && <span className={styles.widgetNote}>{partialYears.join(', ')} is partial and left out of comparisons</span>}
           </section>
           <section className={styles.widget} aria-label="Severity ramp, lower to higher burden">
             <span className="readout-label">Severity ramp</span>
@@ -145,7 +145,7 @@ export function AppShell() {
 
   const content = <ShellContent dataAsOf={release.data?.meta.dataAsOf} partialYears={release.data?.meta.partialYears}>
     {release.error && <ErrorState error={release.error} onRetry={() => void release.refetch()}/>}
-    {release.data ? <RouteEntry/> : !release.error && <LoadingState label="Loading dataset metadata"/>}
+    {release.data ? <RouteEntry/> : !release.error && <LoadingState label="Loading dashboard"/>}
   </ShellContent>
   return release.data ? <ReleaseProvider release={release.data} recoverRelease={recoverRelease}>{content}</ReleaseProvider> : content
 }

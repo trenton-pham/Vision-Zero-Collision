@@ -37,7 +37,7 @@ test('empty selection shows citywide context and supports URL-backed monthly gra
   await page.getByRole('button', { name: 'Monthly' }).click()
   await expect(page).toHaveURL(/grain=monthly/)
   await expect(page.getByRole('heading', { name: 'Collision trends' })).toBeVisible()
-  await expect(page.getByText(/2026 partial · received through aug 31/i)).toBeVisible()
+  await expect(page.getByText(/2026 is partial, with data through aug 31/i)).toBeVisible()
 
   const picker = page.getByRole('combobox', { name: 'Neighborhood' })
   await picker.fill('Ballard')
@@ -69,7 +69,7 @@ test('heatmap scale waits for density data instead of showing an invalid range',
   })
   await page.goto('/citywide?start=2025&end=2025')
   try {
-    await expect(page.getByText('Computing citywide analysis', { exact: true })).toBeVisible()
+    await expect(page.getByText('Loading citywide data', { exact: true })).toBeVisible()
     await expect(page.getByText(/^≤.* collisions$/)).toHaveCount(0)
     await expect(page.getByText(/^1–0 collisions$/)).toHaveCount(0)
   } finally {
@@ -84,7 +84,7 @@ test('citywide analysis exposes independent severity controls', async ({ page })
   await page.getByText('Fatal', { exact: true }).click()
   await expect(page).toHaveURL(/severity=fatal/)
   await expect(page.getByRole('heading', { name: 'Citywide Analysis' })).toBeVisible()
-  await expect(page.getByText('Complete-year spatial shift')).toBeVisible()
+  await expect(page.getByText('Shift in average location')).toBeVisible()
   await page.locator('#severity-filters').getByText('Unknown', { exact: true }).click()
   await expect(page).toHaveURL(/severity=fatal%2Cunknown/)
   await page.locator('#severity-filters').getByText('Unknown', { exact: true }).click()
@@ -114,8 +114,8 @@ test('citywide Canvas stays painted through layers, zoom, and data changes', asy
   const heatmap = await readCanvas()
   await page.getByRole('tab', { name: 'KDE density' }).click()
   await expect(page).toHaveURL(/layer=kde/)
-  await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
-  await expect(page.getByText('Relative smoothed density (KDE), ink lines')).toBeVisible()
+  await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
+  await expect(page.getByText('Relative density (KDE)')).toBeVisible()
   await expect.poll(async () => {
     const density = await readCanvas()
     return density.image !== heatmap.image
@@ -154,7 +154,7 @@ test('citywide Canvas stays painted through layers, zoom, and data changes', asy
   const fatal = citywideBundleSchema.parse(fatalPayload).summary
   const collisionCount = page.locator('dt').filter({ hasText: /^Collisions$/ }).locator('..').locator('dd')
   await expect(collisionCount).toHaveText(new Intl.NumberFormat('en-US').format(fatal.metrics.collisionCount))
-  await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
+  await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   await expect.poll(async () => {
     const filtered = await readCanvas()
     return filtered.painted && filtered.image !== beforeFilter.image
@@ -172,7 +172,7 @@ test('citywide Canvas stays painted through layers, zoom, and data changes', asy
   await expect(collisionCount).toHaveText(new Intl.NumberFormat('en-US').format(partial.metrics.collisionCount))
   expect(partial.warnings.length).toBeGreaterThan(0)
   for (const warning of partial.warnings) await expect(page.getByText(warning, { exact: false })).toBeVisible()
-  await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
+  await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   await expect.poll(async () => {
     const changed = await readCanvas()
     return changed.painted && changed.image !== beforeYearChange.image
@@ -193,7 +193,7 @@ test('invalid severity links normalize in place and retain Unknown', async ({ pa
   await expect(page).toHaveURL(/severity=unknown(?:&|$)/)
   if (await page.locator('#severity-filters').getAttribute('open') === null) await page.locator('#severity-filters > summary').click()
   await expect(page.locator('#severity-filters').getByText('Unknown', { exact: true })).toBeVisible()
-  await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
+  await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   expect(await page.evaluate(() => history.length)).toBe(before + 1)
   await page.goBack()
   await expect(page).toHaveURL(/\/neighborhoods\?start=2025&end=2025/)
@@ -204,7 +204,7 @@ test('downtown comparison uses complete years only', async ({ page }) => {
   await expect(page.getByText('No complete years in range')).toBeVisible()
   await expect(page.getByText('no complete year in range')).toBeVisible()
   await page.goto('/citywide?start=2025&end=2026')
-  await expect(page.getByText('2025 · latest complete selected year')).toBeVisible()
+  await expect(page.getByText('2025, the latest complete year selected')).toBeVisible()
 })
 
 test('a later map click wins when resolution replies arrive out of order', async ({ page }) => {
@@ -286,7 +286,7 @@ for (const route of ['neighborhoods', 'citywide']) {
       await page.getByText('Fatal', { exact: true }).click()
       await expect(page.getByRole('checkbox', { name: 'Fatal', exact: true })).toBeChecked()
       await page.getByRole('tab', { name: 'KDE density' }).click()
-      await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
+      await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
     }
     const results = await new AxeBuilder({ page }).include('#main-content').analyze()
     expect(results.violations.filter((violation) => ['critical', 'serious'].includes(violation.impact ?? ''))).toEqual([])
@@ -306,7 +306,7 @@ test('capture finish-review surface', async ({ page }, testInfo) => {
   await page.goto('/citywide?start=2018&end=2026&severity=serious-injury,fatal')
   await expect(page.getByRole('heading', { name: 'Citywide Analysis' })).toBeVisible()
   await expect(page.getByText('Collision map')).toBeVisible()
-  await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
+  await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   await page.screenshot({
     path: `../.impeccable/review/${testInfo.project.name}-citywide.png`,
     fullPage: true,

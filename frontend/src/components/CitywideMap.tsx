@@ -3,6 +3,7 @@ import type { ExpressionSpecification, GeoJSONSource } from 'maplibre-gl'
 import type { FeatureCollection } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { DowntownComparisonResponse, HeatmapResponse, KdeResponse, SpatialShiftResponse } from '../lib/contracts'
+import { yearSpan } from '../lib/format'
 import { inkFlow, inkStroke } from '../lib/inkFlow'
 import { useMapLibre } from './useMapLibre'
 import styles from './CitywideMap.module.css'
@@ -81,10 +82,10 @@ export function CitywideMap({
   return (
     <div className={styles.frame} aria-busy={!failed && !idle}>
       {failed
-        ? <p className={styles.unavailable} role="note">Map unavailable in this browser. The summary and charts still follow the selected filters.</p>
+        ? <p className={styles.unavailable} role="note">This browser cannot show the map. The figures and charts still work.</p>
         : <div ref={containerRef} className={styles.map}/>}
       <div className={styles.legend}>
-        <strong>{layer === 'heatmap' ? 'Collisions per grid cell' : 'Relative smoothed density (KDE), ink lines'}</strong>
+        <strong>{layer === 'heatmap' ? 'Collisions per grid cell' : 'Relative density (KDE)'}</strong>
         {layer === 'kde' && <>
           <span><i className={styles.inkLow} style={{ background: tokens.ink }}/>Lower density</span>
           <span><i className={styles.inkHigh} style={{ background: tokens.ink }}/>Higher density</span>
@@ -95,8 +96,8 @@ export function CitywideMap({
         </>}
         {bbox && <span className={styles.annotation}><i className={styles.outline} style={{ borderColor: tokens.ink2 }}/>Downtown boundary</span>}
         {shiftPoints && shift?.status === 'available' && <>
-          <span className={styles.annotation}><i className={styles.centroid} style={{ background: tokens.ink3 }}/>{shift.before.label} center</span>
-          <span className={styles.annotation}><i className={styles.centroid} style={{ background: tokens.accent }}/>{shift.after.label} center</span>
+          <span className={styles.annotation}><i className={styles.centroid} style={{ background: tokens.ink3 }}/>{`Average location, ${yearSpan(shift.before.years)}`}</span>
+          <span className={styles.annotation}><i className={styles.centroid} style={{ background: tokens.accent }}/>{`Average location, ${yearSpan(shift.after.years)}`}</span>
         </>}
       </div>
     </div>

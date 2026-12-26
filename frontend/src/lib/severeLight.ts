@@ -26,15 +26,15 @@ export function lightFinding(rows: LightMonth[], mode: SevereMode | null) {
   const known = rows.reduce((sum, row) => sum + row.known, 0)
   const unknown = rows.reduce((sum, row) => sum + row.unknown, 0)
   const unknownNote = unknown === 0
-    ? 'Every collision has a recorded light condition.'
-    : `${plural(unknown, 'collision has', 'collisions have')} an unknown light condition and ${unknown === 1 ? 'is' : 'are'} outlined, not counted.`
-  const note = `Percentages count only collisions with a known light condition, and need at least ${LIGHT_MONTH_MIN} in a month. ${unknownNote} Partial years are left out so months compare fairly. Winter months also have more hours of darkness.`
+    ? ''
+    : ` ${plural(unknown, 'collision has', 'collisions have')} an unknown light condition and ${unknown === 1 ? 'is' : 'are'} outlined but not counted in the percentages.`
+  const note = `Winter months have more hours of darkness, so a higher share after dark is expected. Months with fewer than ${LIGHT_MONTH_MIN} collisions with a known light condition show no percentage.${unknownNote} Partial years are left out so months compare fairly.`
   if (known < PATTERN_MIN) {
-    return { heading: 'Too few collisions to compare light conditions', note: `Only ${plural(known, 'collision has', 'collisions have')} a known light condition, which is too few to compare months. ${unknownNote} Partial years are left out.`, highlight: [] as number[] }
+    return { heading: 'Too few collisions to compare light conditions', note: `Only ${plural(known, 'collision has', 'collisions have')} a known light condition.${unknownNote} Partial years are left out.`, highlight: [] as number[] }
   }
   const ranked = rows.filter((row): row is LightMonth & { darkShare: number } => row.darkShare !== null)
   if (ranked.length < 2) {
-    return { heading: 'Too few collisions in most months to compare them', note: `Fewer than two months have ${LIGHT_MONTH_MIN} collisions with a known light condition. ${unknownNote} Partial years are left out.`, highlight: [] as number[] }
+    return { heading: 'Too few collisions in most months to compare them', note: `Fewer than two months have ${LIGHT_MONTH_MIN} collisions with a known light condition.${unknownNote} Partial years are left out.`, highlight: [] as number[] }
   }
   const byShare = [...ranked].sort((a, b) => b.darkShare - a.darkShare || b.known - a.known || a.month - b.month)
   const high = byShare[0]!

@@ -128,12 +128,12 @@ describe('street types', () => {
     expect(few.matched).toBe(29)
     expect(typeFinding(few.rows, few.matched, null).heading).toBe('Too few collisions to compare street types')
     const flat = typeRows([group('principal', 'P', 10, 10, 0, 10), group('not-arterial', 'N', 90, 90, 0, 90)], null)
-    expect(typeFinding(flat.rows, flat.matched, null).heading).toBe('No arterial type has more of the severe collisions than of the street miles')
+    expect(typeFinding(flat.rows, flat.matched, null).heading).toBe('No arterial type has more than its share of severe collisions')
   })
 
   it('says how many collisions could not be matched', () => {
-    expect(unmatchedNote({ walking: 0, biking: 0, motor: 1 }, null)).toBe('1 collision could not be matched to a street.')
-    expect(unmatchedNote({ walking: 2, biking: 0, motor: 1 }, null)).toBe('3 collisions could not be matched to a street.')
-    expect(unmatchedNote({ walking: 2, biking: 0, motor: 1 }, 'biking')).toBe('Every severe collision was matched to a street.')
+    expect(unmatchedNote({ walking: 0, biking: 0, motor: 1 }, null)).toBe('1 collision could not be matched to a street and is left out.')
+    expect(unmatchedNote({ walking: 2, biking: 0, motor: 1 }, null)).toBe('3 collisions could not be matched to a street and are left out.')
+    expect(unmatchedNote({ walking: 2, biking: 0, motor: 1 }, 'biking')).toBe('')
   })
 })

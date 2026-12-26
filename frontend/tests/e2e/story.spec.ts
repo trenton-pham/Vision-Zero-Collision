@@ -18,9 +18,9 @@ test('the overview headline and readouts come from the pinned release', async ({
 
 test('observation cards open the matching working view', async ({ page }) => {
   await page.goto('/?start=2018&end=2025')
-  const cards = page.getByRole('region', { name: 'What the record shows' }).getByRole('link')
+  const cards = page.getByRole('region', { name: 'What the records show' }).getByRole('link')
   await expect(cards).toHaveCount(3)
-  const burden = cards.filter({ hasText: 'Highest observed burden' })
+  const burden = cards.filter({ hasText: 'Highest severity burden' })
   const name = await burden.locator('strong').innerText()
   await burden.click()
   await expect(page).toHaveURL(/\/neighborhoods\?neighborhood=[^&]+&start=2018&end=2025/)

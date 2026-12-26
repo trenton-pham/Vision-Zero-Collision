@@ -6,7 +6,7 @@ import { perMileExplanation, rankStreets, sortStreets, STAND_APART_MIN, streetFi
 import { SevereCard } from './SevereCard'
 import styles from './SevereStreets.module.css'
 
-const MapNotLoaded = () => <p className={styles.unavailable} role="note">The map could not load. The ranked table lists the same streets.</p>
+const MapNotLoaded = () => <p className={styles.unavailable} role="note">The map could not load. The table still ranks the streets.</p>
 
 const SevereStreetMap = lazy(() => import('./SevereStreetMap').then((module) => ({ default: module.SevereStreetMap }), () => ({ default: MapNotLoaded })))
 
@@ -25,7 +25,7 @@ export function SevereStreets({ data, mode, years, updating }: { data: SevereAna
       updating={updating}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
-      note={<>{max > 0 && max < STAND_APART_MIN && 'Counts this small can change the order from year to year. '}At intersections, SDOT assigns the collision to one of the crossing streets. The High Injury Network is context, not proof. It is likely built from crash records too. Street names, street miles and the High Injury Network are from SDOT. Street miles count a divided street once. The table lists the {rows.length < 15 ? 'streets' : '15 streets'} with the most severe collisions, and sorting only reorders them. Per-mile figures are totals for {years}. {perMileExplanation}</>}
+      note={<>{max > 0 && max < STAND_APART_MIN && 'Counts this small can change the order from year to year. '}SDOT assigns each intersection collision to only one of the crossing streets, so the other street’s count can look lower than it should. The High Injury Network is shown for context. However, it is probably built from crash records too, so some overlap with these collisions is expected. Street names, street miles and the network come from SDOT, and a divided street’s miles are counted once. {rows.length === 15 && 'Sorting only reorders these 15 streets, so a shorter street with a higher per-mile figure may not be listed. '}{perMileExplanation}</>}
     >
       <div className={styles.layout}>
         <div className={styles.mapColumn}>

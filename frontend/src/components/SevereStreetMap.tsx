@@ -53,7 +53,7 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
     <>
       <div className={styles.frame} aria-busy={!failed && !idle}>
         {failed
-          ? <p className={styles.unavailable} role="note">Map unavailable in this browser. The ranked table lists the same streets.</p>
+          ? <p className={styles.unavailable} role="note">This browser cannot show the map. The table still ranks the streets.</p>
           : <div ref={containerRef} className={styles.map}/>}
       </div>
       {!failed && <div className={styles.footer}>

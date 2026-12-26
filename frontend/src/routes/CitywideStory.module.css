@@ -32,7 +32,6 @@
 .readouts dl > div { padding: 16px 0; border-bottom: 1px solid var(--rule); }
 .readouts dt, .cardLabel { color: var(--ink-3); font: 500 .6875rem/1.3 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; }
 .readouts dd { margin: 6px 0 0; color: var(--ink); font: 400 1.625rem/1.1 var(--font-ui); font-variant-numeric: tabular-nums; }
-.readouts p { margin: 0; color: var(--ink-2); font-size: .75rem; line-height: 1.4; }
 .observations { margin-top: 16px; }
 .observations h2 { margin: 0 0 20px; font-size: 1.75rem; line-height: 1.2; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

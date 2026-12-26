@@ -90,8 +90,8 @@ for (const failure of ['delay', 'fail'] as const) {
     await page.goto('/neighborhoods?start=2015&end=2024')
     const section = page.getByRole('region', { name: 'Seattle citywide collisions by junction type' })
     if (failure === 'fail') {
-      await expect(page.getByRole('button', { name: 'Retry request' })).toBeVisible({ timeout: 20_000 })
-      await expect(section.getByText('Junction types unavailable. Retry the statistics request above to restore this table.')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible({ timeout: 20_000 })
+      await expect(section.getByText('Junction types could not load. Use “Try again” above.')).toBeVisible()
       await expect(section.getByRole('table')).toHaveCount(0)
     } else {
       await expect(section.getByRole('status')).toHaveText(/Loading Seattle citywide junction types/)
@@ -99,7 +99,7 @@ for (const failure of ['delay', 'fail'] as const) {
     }
     const top = (await section.boundingBox())!.y
     release()
-    if (failure === 'fail') await page.getByRole('button', { name: 'Retry request' }).click()
+    if (failure === 'fail') await page.getByRole('button', { name: 'Try again' }).click()
     await expect(section.getByRole('table')).toBeVisible()
     expect((await section.boundingBox())!.y, 'section keeps its position when the map and panel mount').toBeCloseTo(top, 0)
     const panel = page.getByRole('complementary', { name: 'Seattle citywide context' })

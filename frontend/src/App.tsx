@@ -10,7 +10,7 @@ const NeighborhoodExplorer = lazy(() => import('./routes/NeighborhoodExplorer').
 
 export function App() {
   return (
-    <Suspense fallback={<LoadingState label="Loading application workspace"/>}>
+    <Suspense fallback={<LoadingState label="Loading dashboard"/>}>
       <Routes>
         <Route element={<AppShell/>}>
           <Route index element={<CitywideStory/>}/>
