@@ -20,6 +20,12 @@ terraform apply watchdog.tfplan
 
 Read the plan before you apply it. After the first apply, open the confirmation email from AWS and confirm the subscription. Alerts are not delivered until you do.
 
+Then store the recorder role for the workflow's `record` job:
+
+```sh
+gh variable set AWS_RECORDER_ROLE_ARN --body "$(terraform output -raw recorder_role_arn)"
+```
+
 ## Remove everything
 
 Run `terraform destroy`. An administrator can then delete the `claude-watchdog` user and the two bootstrap policies.
