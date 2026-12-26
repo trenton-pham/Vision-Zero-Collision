@@ -47,7 +47,7 @@ export function rankStreets(corridors: SevereAnalysis['corridors'], mode: Severe
 export type StreetSort = 'count' | 'perMile'
 export const sortStreets = (rows: StreetRow[], by: StreetSort) => by === 'count' ? rows : [...rows].sort((a, b) => (b.perMile ?? -1) - (a.perMile ?? -1))
 
-export const perMileExplanation = `A dash means the street has fewer than ${PER_MILE_MIN_COUNT} severe collisions or under ${PER_MILE_MIN_MILES} mile, too few for a per-mile figure.`
+export const perMileExplanation = `A dash means fewer than ${PER_MILE_MIN_COUNT} severe collisions or under ${PER_MILE_MIN_MILES} mile of street.`
 
 export function streetFinding(rows: StreetRow[], total: number, mode: SevereMode | null) {
   const involving = mode ? ` ${modeInvolving[mode]}` : ''
@@ -105,7 +105,7 @@ export function typeFinding(rows: TypeRow[], matched: number, mode: SevereMode |
     .filter((row) => row.key in ARTERIAL_PLURALS && row.mileShare > 0 && row.count > 0)
     .sort((a, b) => b.severeShare / b.mileShare - a.severeShare / a.mileShare)[0]
   if (!lead || lead.severeShare <= lead.mileShare) {
-    return { heading: 'No arterial type has more of the severe collisions than of the street miles', lead: null }
+    return { heading: 'No arterial type has more than its share of severe collisions', lead: null }
   }
   const involving = mode ? ` ${modeInvolving[mode]}` : ''
   return { heading: `${ARTERIAL_PLURALS[lead.key]} are ${wholePercent(lead.mileShare)} of street miles and ${wholePercent(lead.severeShare)} of severe collisions${involving}`, lead }
@@ -113,5 +113,5 @@ export function typeFinding(rows: TypeRow[], matched: number, mode: SevereMode |
 
 export const unmatchedNote = (unmatched: ModeCounts, mode: SevereMode | null) => {
   const count = countFor(unmatched, mode)
-  return count === 0 ? 'Every severe collision was matched to a street.' : `${plural(count, 'collision', 'collisions')} could not be matched to a street.`
+  return count === 0 ? '' : `${plural(count, 'collision', 'collisions')} could not be matched to a street and ${count === 1 ? 'is' : 'are'} left out.`
 }

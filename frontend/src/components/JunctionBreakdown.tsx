@@ -23,8 +23,8 @@ export function JunctionBreakdown({ breakdown, warnings, scope, years }: Props) 
       {(typeof breakdown === 'object' || breakdown === 'loading') && warnings.map((warning) => <p className={styles.warning} key={warning}>{warning}. Counts and shares include this incomplete year.</p>)}
       <div className={styles.body} aria-busy={breakdown === 'loading'}>
         {breakdown === 'loading' && <p className={styles.note} role="status">Loading {scope} junction types…</p>}
-        {breakdown === 'failed' && <p className={styles.note}>Junction types unavailable. Retry the statistics request above to restore this table.</p>}
-        {breakdown === 'unavailable' && <p className={styles.note}>Junction types are not included in this dataset release.</p>}
+        {breakdown === 'failed' && <p className={styles.note}>Junction types could not load. Use “Try again” above.</p>}
+        {breakdown === 'unavailable' && <p className={styles.note}>This release has no junction data.</p>}
         {typeof breakdown === 'object' && (breakdown.collisionCount === 0 ? <EmptyState title={`No collisions in ${scope} for ${years}`} body="Widen the year range to see junction types."/> : <table className={styles.table}>
           <caption className="sr-only">{`Collisions and mean severity by junction type, ${scope}, ${years}`}</caption>
           <thead><tr><th scope="col">Junction type</th><th scope="col">Collisions (share of {integer.format(breakdown.collisionCount)})</th><th scope="col">Mean severity</th></tr></thead>
@@ -37,7 +37,7 @@ export function JunctionBreakdown({ breakdown, warnings, scope, years }: Props) 
             </tr>
           })}</tbody>
         </table>)}
-        {typeof breakdown === 'object' && <p className={styles.note}>{`Shares use every collision in ${scope} for ${years}, including unknown junction types. Counts describe observed collisions, not risk. Mean severity = burden ÷ collisions. A dash marks a type with fewer than ${JUNCTION_MIN_MEAN_N} collisions.`}</p>}
+        {typeof breakdown === 'object' && <p className={styles.note}>{`Shares include collisions with an unknown junction type. Mean severity is severity burden divided by collisions, and types with fewer than ${JUNCTION_MIN_MEAN_N} collisions show a dash. However, a high count alone does not show that a junction type is riskier.`}</p>}
       </div>
     </section>
   )

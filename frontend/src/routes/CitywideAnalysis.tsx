@@ -48,7 +48,6 @@ export function CitywideAnalysis() {
       <section className={styles.command}>
         <div>
           <h1>Citywide Analysis</h1>
-          <p>Explore collision concentrations and changes across Seattle.</p>
         </div>
         <details id="severity-filters" className={styles.filterDetails} open={filtersOpen} onToggle={(event) => setFiltersOpen(event.currentTarget.open)}>
           <summary>Severity filters · {state.severities.length ? `${state.severities.length} selected` : 'all levels'}</summary>
@@ -60,14 +59,14 @@ export function CitywideAnalysis() {
         </details>
       </section>
 
-      {summary.isLoading && <LoadingState label="Computing citywide analysis"/>}
-      <p className={styles.updating} role="status">{!summary.isLoading && (summary.isFetching || layerQuery.isFetching || shift.isFetching || downtown.isFetching) ? 'Computing citywide analysis…' : ''}</p>
+      {summary.isLoading && <LoadingState label="Loading citywide data"/>}
+      <p className={styles.updating} role="status">{!summary.isLoading && (summary.isFetching || layerQuery.isFetching || shift.isFetching || downtown.isFetching) ? 'Loading citywide data…' : ''}</p>
       {firstError && <ErrorState error={firstError} onRetry={() => {
         void bundle.refetch()
       }}/>}
       {summary.data && !summary.isLoading && (
         <>
-          {summary.data.warnings.map((warning) => <div className={styles.warning} key={warning}>{warning} · excluded from spatial shift and downtown comparison</div>)}
+          {summary.data.warnings.map((warning) => <div className={styles.warning} key={warning}>{warning}. Left out of the average-location and downtown comparisons.</div>)}
           <div className={styles.workspace} aria-busy={summary.isFetching || layerQuery.isFetching}>
             <section className={styles.mapColumn}>
               <div className={styles.panelBar}>
@@ -84,25 +83,25 @@ export function CitywideAnalysis() {
                 </div>
               </div>
               <div id="density-panel" role="tabpanel" aria-labelledby={`${state.cityLayer}-tab`} tabIndex={0}>
-                {summary.data.metrics.collisionCount === 0 ? <EmptyState title="No collisions match" body="Broaden the year range or severity filters to restore the map."/> : <Suspense fallback={<LoadingState label="Loading map"/>}><CitywideMap layer={state.cityLayer} heatmap={heatmap.data} kde={kde.data} shift={shift.data} downtown={downtown.data}/></Suspense>}
+                {summary.data.metrics.collisionCount === 0 ? <EmptyState title="No collisions match" body="Widen the year range or clear a severity filter."/> : <Suspense fallback={<LoadingState label="Loading map"/>}><CitywideMap layer={state.cityLayer} heatmap={heatmap.data} kde={kde.data} shift={shift.data} downtown={downtown.data}/></Suspense>}
               </div>
-              <p className={styles.mapNote}>{state.cityLayer === 'kde' ? 'KDE smooths nearby collision locations into relative density. Values describe concentration, not the probability of a future collision.' : 'Each circle summarizes collisions in a grid cell. Larger circles represent more records.'}</p>
+              <p className={styles.mapNote}>{state.cityLayer === 'kde' ? 'Darker lines mark areas with more recorded collisions. This shows where collisions have been recorded, but it does not predict where they will happen next.' : 'Each circle covers one grid cell. Larger circles mean more collisions.'}</p>
             </section>
             <aside className={styles.readouts} aria-label="Citywide figures" data-statistics-summary aria-busy={summary.isFetching}>
               <MetricGrid metrics={summary.data.metrics} variant="headline"/>
               <div className={styles.extraReadout}>
                 <span className="readout-label">Downtown mean severity</span>
                 <strong data-statistic={latestCompleteDowntownYear?.downtownMeanSeverity != null ? '' : undefined}>{metricValue(latestCompleteDowntownYear?.downtownMeanSeverity ?? null, 'decimal')}</strong>
-                <span>{latestCompleteDowntownYear ? `${latestCompleteDowntownYear.year} · latest complete selected year` : downtown.data ? 'No complete year in range' : 'Loading comparison'}</span>
+                <span>{latestCompleteDowntownYear ? `${latestCompleteDowntownYear.year}, the latest complete year selected` : downtown.data ? 'No complete year in range' : 'Loading comparison'}</span>
               </div>
             </aside>
           </div>
           <div className={styles.cardRow}>
               <section className={`${styles.analysisCard} ${styles.featured}`}>
-                <h2 className={styles.cardLabel}>Complete-year spatial shift</h2>
+                <h2 className={styles.cardLabel}>Shift in average location</h2>
                 <div><strong data-statistic={shift.data?.shiftMeters != null ? '' : undefined} className={styles.shiftValue}>{shift.data?.shiftMeters == null ? '—' : `${integer.format(shift.data.shiftMeters)} m`}</strong></div>
-                <p>{shift.data?.status === 'available' ? `${yearSpan(shift.data.before.years)} average collision location to ${yearSpan(shift.data.after.years)} average location.` : 'The selected range needs complete years on both sides of 2020.'}</p>
-                {shift.data?.excludedYears.length ? <small>Excluded: {shift.data.excludedYears.join(', ')} partial</small> : null}
+                <p>{shift.data?.status === 'available' ? `The average collision location moved this far from ${yearSpan(shift.data.before.years)} to ${yearSpan(shift.data.after.years)}.` : 'Select complete years from before and after the start of 2020.'}</p>
+                {shift.data?.excludedYears.length ? <small>{shift.data.excludedYears.join(', ')} is partial and left out.</small> : null}
               </section>
               <section className={styles.analysisCard}>
                 <h2 className={styles.cardLabel}>Downtown vs rest of Seattle</h2>
@@ -117,14 +116,14 @@ export function CitywideAnalysis() {
                       <Line dataKey="outerCollisions" name="Rest of Seattle" stroke="var(--ink-3)" strokeWidth={2} dot={false} isAnimationActive={false}/>
                     </LineChart>
                   </ResponsiveContainer>
-                </div> : <EmptyState title="No complete years in range" body="Choose a range with a complete year for the downtown comparison."/>)}
+                </div> : <EmptyState title="No complete years in range" body="Choose a range with at least one complete year."/>)}
                 {completeDowntownYears.length > 0 && <details className={styles.chartData}><summary>View comparison data</summary><div><table><caption>Complete-year collision counts</caption><thead><tr><th scope="col">Year</th><th scope="col">Downtown</th><th scope="col">Rest of Seattle</th></tr></thead><tbody>{completeDowntownYears.map((row) => <tr key={row.year}><th scope="row">{row.year}</th><td>{integer.format(row.downtownCollisions)}</td><td>{integer.format(row.outerCollisions)}</td></tr>)}</tbody></table></div></details>}
               </section>
           </div>
           <details data-statistics-summary className={styles.secondaryMetrics}>
             <summary>More collision measures</summary>
             <MetricGrid metrics={summary.data.metrics} variant="secondary"/>
-            <p className={styles.mapNote}>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. Mean severity divides this total by collisions. The weights are this project’s own index, so do not compare it with other agencies’ scores. Mean severity also rises when fewer minor crashes are recorded, and those records have fallen since 2015. Neighborhood Explorer always includes every severity level.</p>
+            <p className={styles.mapNote}>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. Mean severity is that total divided by the number of collisions. The weights are specific to this project, so these scores cannot be compared with another agency’s. Mean severity also rises when fewer minor crashes are recorded. Those records have fallen since 2015, so a higher mean does not necessarily mean collisions became more severe.</p>
           </details>
         </>
       )}

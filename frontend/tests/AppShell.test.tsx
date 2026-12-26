@@ -47,7 +47,7 @@ describe('AppShell dataset refresh', () => {
   it('withholds routes until metadata is loaded', () => {
     vi.spyOn(api, 'release').mockImplementation(() => new Promise(() => {}))
     renderShell(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
-    expect(screen.getByText('Loading dataset metadata')).toBeInTheDocument()
+    expect(screen.getByText('Loading dashboard')).toBeInTheDocument()
     expect(screen.queryByText('Dashboard')).not.toBeInTheDocument()
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
   })
@@ -58,7 +58,7 @@ describe('AppShell dataset refresh', () => {
     renderShell(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     expect(await screen.findByText('Metadata unavailable')).toBeInTheDocument()
     expect(screen.queryByText('Dashboard')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Retry request' }))
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Dashboard')).toBeInTheDocument()
     expect(metaRequest).toHaveBeenCalledTimes(2)
   })

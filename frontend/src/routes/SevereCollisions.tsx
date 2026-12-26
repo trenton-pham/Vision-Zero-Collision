@@ -51,11 +51,11 @@ export function SevereCollisions() {
       {query.data?.status === 'unavailable' && (
         <div className={styles.unavailable}>
           <h2>Serious and fatal details are not in this release yet</h2>
-          <p>They appear after the next data refresh. Overview, Neighborhoods and Citywide are unaffected.</p>
+          <p>They will appear after the next data refresh.</p>
           <Link to={`/citywide?start=${startYear}&end=${endYear}`}>Open Citywide</Link>
         </div>
       )}
-      {data && total === 0 && !stale && <EmptyState title={`No serious or fatal collisions in ${years}`} body="Choose a wider range of years to see who is involved, when, and the trend."/>}
+      {data && total === 0 && !stale && <EmptyState title={`No serious or fatal collisions in ${years}`} body="Choose a wider range of years."/>}
       {data && (total > 0 || stale) && (
         <div className={styles.grid} aria-busy={stale}>
           <SevereWho data={data} years={years} updating={updating}/>

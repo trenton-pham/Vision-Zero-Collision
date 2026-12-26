@@ -15,9 +15,9 @@ describe('severeLede', () => {
   const lede = (total: number, fatal: number, start: number, end: number) => severeLede(counts(0, 0, total), counts(0, 0, fatal), start, end)
 
   it('says how many collisions were fatal', () => {
-    expect(lede(1269, 143, 2021, 2025)).toBe('1,269 collisions from 2021 to 2025 were recorded with a serious injury or a death, 143 of them fatal.')
-    expect(lede(246, 0, 2025, 2025)).toBe('246 collisions in 2025 were recorded with a serious injury or a death, none of them fatal.')
-    expect(lede(0, 0, 2025, 2025)).toBe('No collisions in 2025 were recorded with a serious injury or a death.')
+    expect(lede(1269, 143, 2021, 2025)).toBe('1,269 recorded collisions from 2021 to 2025 seriously injured or killed someone, 143 of them fatal.')
+    expect(lede(246, 0, 2025, 2025)).toBe('246 recorded collisions in 2025 seriously injured or killed someone, none of them fatal.')
+    expect(lede(0, 0, 2025, 2025)).toBe('No recorded collisions in 2025 seriously injured or killed anyone.')
   })
 })
 
@@ -57,14 +57,14 @@ describe('time of day', () => {
     expect(grid.known).toBe(1242)
     expect(whenFinding(grid, 27, null)).toEqual({
       heading: '38% of severe collisions happen between 3 pm and 9 pm',
-      note: 'A stronger shade means more severe collisions. 27 severe collisions have no recorded hour and are left out of the grid.',
+      note: '27 severe collisions have no recorded hour and are not shown.',
     })
   })
 
   it('wraps past midnight and names the mode', () => {
     const grid = timeGrid(times([100, 5, 5, 5, 5, 5, 5, 100], 'walking'), 'walking')
     expect(whenFinding(grid, 1, 'walking').heading).toBe('87% of severe collisions involving people walking happen between 9 pm and 3 am')
-    expect(whenFinding(grid, 1, 'walking').note).toContain('1 severe collision has no recorded hour and is left out')
+    expect(whenFinding(grid, 1, 'walking').note).toContain('1 severe collision has no recorded hour and is not shown')
   })
 
   it('ends a pair at midnight in words', () => {
@@ -76,9 +76,9 @@ describe('time of day', () => {
     expect(grid.known).toBe(29)
     expect(whenFinding(grid, 3, null)).toEqual({
       heading: 'Too few collisions to show a time pattern',
-      note: 'Only 29 severe collisions have a recorded hour, which is too few to show a pattern. 3 severe collisions have no recorded hour and are left out of the grid.',
+      note: 'Only 29 severe collisions have a recorded hour. 3 severe collisions have no recorded hour and are not shown.',
     })
-    expect(whenFinding(timeGrid(times([0, 0, 0, 0, 0, 0, 0, 0]), null), 2, null).note).toContain('No severe collisions have a recorded hour')
+    expect(whenFinding(timeGrid(times([0, 0, 0, 0, 0, 0, 0, 0]), null), 2, null).note).toContain('No severe collisions here have a recorded hour')
     expect(whenFinding(timeGrid(times([30, 0, 0, 0, 0, 0, 0, 0]), null), 0, null).heading).toContain('100%')
   })
 
@@ -86,7 +86,7 @@ describe('time of day', () => {
     const data = times([0, 5, 5, 5, 5, 100, 100, 5]).map((cell) => cell.startHour === 0 ? { ...cell, severe: counts(0, 0, cell.day >= 5 ? 20 : 10) } : cell)
     const finding = whenFinding(timeGrid(data, null), 0, null)
     expect(finding.heading).toContain('between 3 pm and 9 pm')
-    expect(finding.note).toMatch(/^Between midnight and 3 am, 44% fall on a Saturday or Sunday\. /)
+    expect(finding.note).toMatch(/^Between midnight and 3 am, 44% fall on a Saturday or Sunday\./)
   })
 
   it('shades with exactly five steps relative to the busiest cell', () => {

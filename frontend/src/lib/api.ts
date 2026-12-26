@@ -17,7 +17,7 @@ import { CITYWIDE_SEVERITIES, type CitywideSeverity } from './severity'
 
 export class ReleaseUnavailableError extends Error {
   constructor(readonly releaseId: string) {
-    super('This dataset release is no longer available. Checking for the current release.')
+    super('This data has been replaced. Checking for the current version.')
   }
 }
 
@@ -47,17 +47,17 @@ async function request<T>(path: string, schema: z.ZodType<T>, signal?: AbortSign
     body = await response.json()
   } catch (error) {
     if (signal?.aborted || isAbortError(error)) throw error
-    throw new Error('The server returned invalid dashboard data.', { cause: { path, error } })
+    throw new Error('The dashboard received data it could not read.', { cause: { path, error } })
   }
   const result = schema.safeParse(body)
   if (!result.success) {
-    throw new Error('The server returned invalid dashboard data.', { cause: { path, issues: result.error.issues } })
+    throw new Error('The dashboard received data it could not read.', { cause: { path, issues: result.error.issues } })
   }
   return result.data
 }
 
 function releaseRequest<T>(release: ReleaseManifest, path: string, schema: z.ZodType<T>, signal?: AbortSignal) {
-  if (!Object.hasOwn(release.files, path)) throw new Error('The requested dashboard data is not included in this release.')
+  if (!Object.hasOwn(release.files, path)) throw new Error('This data is not included in this release.')
   return request(`/data/releases/${release.releaseId}/${path}`, schema, signal, release)
 }
 
@@ -74,7 +74,7 @@ export const api = {
   neighborhoodContext: async (release: ReleaseManifest, id: string, startYear: number, endYear: number, signal?: AbortSignal) => {
     const bundle = await releaseRequest(release, `neighborhoods/${encodeURIComponent(id)}.json`, neighborhoodBundleSchema, signal)
     const context = bundle.contexts[`${startYear}-${endYear}`]
-    if (!context) throw new Error('The requested year range is not included in this release.')
+    if (!context) throw new Error('These years are not included in this release.')
     return context
   },
   citywide: (release: ReleaseManifest, startYear: number, endYear: number, severities: CitywideSeverity[], signal?: AbortSignal) => {

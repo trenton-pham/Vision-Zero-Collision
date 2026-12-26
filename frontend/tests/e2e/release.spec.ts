@@ -30,7 +30,7 @@ test('a release switch withholds old citywide values until the new bundle arrive
   refresh = true
   await page.clock.fastForward(300_001)
   try {
-    await expect(page.getByText('Computing citywide analysis', { exact: true })).toBeVisible()
+    await expect(page.getByText('Loading citywide data', { exact: true })).toBeVisible()
     await expect(counts).toHaveCount(0)
     await expect(page).toHaveURL(url)
   } finally { pending.release() }
@@ -92,15 +92,15 @@ test('changing filters withholds previous spatial results while retaining the up
     await route.continue()
   })
   await page.goto('/citywide?start=2015&end=2026')
-  await expect(page.getByText('2015–2019 average collision location', { exact: false })).toBeVisible()
+  await expect(page.getByText('moved this far from 2015–2019', { exact: false })).toBeVisible()
   // Use the URL-backed route transition so the component retains the prior query observer.
   await page.evaluate(() => {
     history.pushState(null, '', '/citywide?start=2025&end=2025')
     dispatchEvent(new PopStateEvent('popstate'))
   })
   try {
-    await expect(page.getByText('2015–2019 average collision location', { exact: false })).toHaveCount(0)
+    await expect(page.getByText('moved this far from 2015–2019', { exact: false })).toHaveCount(0)
     await expect(page.getByRole('img', { name: /Complete-year collision comparison/ })).toHaveCount(0)
   } finally { pending.release() }
-  await expect(page.getByText('2025 · latest complete selected year')).toBeVisible()
+  await expect(page.getByText('2025, the latest complete year selected')).toBeVisible()
 })

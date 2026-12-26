@@ -59,7 +59,7 @@ test('theme persists and repaints the density canvas without losing the selected
   await theme.selectOption('dark')
   const image = async () => (await readMap(page)).image
   await settledMap(page)
-  await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
+  await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   const dark = await image()
   await theme.selectOption('light')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -72,7 +72,7 @@ test('theme persists and repaints the density canvas without losing the selected
   await expect(page.getByRole('tab', { name: 'KDE density' })).toBeFocused()
   await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'kde-tab')
   await expect(page).toHaveURL(/layer=kde/)
-  await expect(page.getByText(/^Computing citywide analysis/)).toBeHidden()
+  await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   const highKey = page.getByText('Higher density').locator('i')
   await expect(highKey).toHaveCSS('background-color', 'rgb(14, 29, 58)')
   for (const appearance of ['dark', 'light']) {

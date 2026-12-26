@@ -80,7 +80,7 @@ export function NeighborhoodExplorer() {
   const combined = useQuery({
     queryKey: ['neighborhood-series', release.releaseId],
     queryFn: neighborhoods.length > 1 ? ({ signal }) => {
-      if (!Object.hasOwn(release.files, 'neighborhood-series.json')) throw new Error('Combined neighborhood statistics require a newer dataset release. Single-neighborhood results are still available.')
+      if (!Object.hasOwn(release.files, 'neighborhood-series.json')) throw new Error('This release cannot combine neighborhoods. Select one at a time to see its statistics.')
       return api.neighborhoodSeries(release, signal)
     } : skipToken,
     select: (series) => combineNeighborhoods(series, neighborhoods, state.startYear, state.endYear, meta),
@@ -145,11 +145,11 @@ export function NeighborhoodExplorer() {
       const result = await api.resolveNeighborhood(release, lat, lng, controller.signal)
       if (!isCurrent()) return
       if (result.id) currentSelection.current.select(result.id, result.name, window.location.search)
-      else setAnnouncement('That map location is outside the assigned Seattle neighborhood area.')
+      else setAnnouncement("That spot is outside Seattle's mapped neighborhoods.")
     } catch (error) {
       if (isCurrent()) {
         recoverRelease(error)
-        setAnnouncement(error instanceof Error ? error.message : 'Unable to resolve that location.')
+        setAnnouncement(error instanceof Error ? error.message : 'Could not find a neighborhood there.')
       }
     } finally {
       if (isCurrent()) {
@@ -195,7 +195,6 @@ export function NeighborhoodExplorer() {
       <section className={styles.command} aria-label="Neighborhood controls">
         <div className={styles.title}>
           <h1>Neighborhood Explorer</h1>
-          <p>Explore recorded collisions across Seattle's 94 neighborhoods.</p>
         </div>
         <NeighborhoodPicker neighborhoods={geo.data} selectedIds={neighborhoods} onSelect={(id) => {
           const feature = geo.data?.features.find((item) => item.properties.id === id)
@@ -240,15 +239,15 @@ export function NeighborhoodExplorer() {
               <details id="neighborhood-details" className={styles.inspectorDetails} open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
                 <summary>Collision and injury details</summary>
                 {activeQuery.data?.warnings.map((warning) => <div className={styles.warning} key={warning}>{warning}</div>)}
-                {!activeQuery.data && meta.partialYears.some((year) => year >= state.startYear && year <= state.endYear) && <div className={styles.warning}>Partial-year observations are excluded from trend comparisons.</div>}
+                {!activeQuery.data && meta.partialYears.some((year) => year >= state.startYear && year <= state.endYear) && <div className={styles.warning}>Partial years are left out of trend comparisons.</div>}
                 <MetricGrid metrics={activeQuery.data?.metrics} variant="inspector"/>
                 <details className={styles.methodNote}>
                   <summary>About these measures</summary>
-                  <p>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. It is a weighted total, not a measure of future risk.</p>
-                  <p>The weights are this project’s own index, so do not compare it with other agencies’ scores. Mean severity also rises when fewer minor crashes are recorded, and those records have fallen since 2015.</p>
+                  <p>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. It adds up recorded harm and does not measure future risk.</p>
+                  <p>The weights are specific to this project, so these scores cannot be compared with another agency’s. Mean severity also rises when fewer minor crashes are recorded. Those records have fallen since 2015, so a higher mean does not necessarily mean collisions became more severe.</p>
                   <p>{neighborhoods.length > 0
-                    ? 'Neighborhood results include all severity levels, independent of Citywide Analysis filters. Combined totals include only collisions assigned to the selected neighborhoods.'
-                    : 'Seattle totals include every collision record, including records not assigned to a neighborhood. Select a neighborhood to compare local conditions.'}</p>
+                    ? 'Severity filters from the Citywide page do not apply here. Totals include only collisions assigned to the selected neighborhoods.'
+                    : 'Seattle totals include collisions that were not assigned to a neighborhood.'}</p>
                 </details>
               </details>
             </div>
@@ -259,7 +258,7 @@ export function NeighborhoodExplorer() {
       <section className={styles.trendSection} aria-label={`${trendScope} collision trend`}>
         <div className={styles.trendHead}>
           <div className={styles.trendTitle}>
-            <div><h2>Collision trends</h2><p>{trendScope} · {grain} observations</p></div>
+            <div><h2>Collision trends</h2><p>{trendScope}</p></div>
             <div className={styles.grainControl} role="group" aria-label="Trend time interval">
               <button type="button" aria-pressed={grain === 'annual'} onClick={() => setTrendGrain('annual')}>Annual</button>
               <button type="button" aria-pressed={grain === 'monthly'} onClick={() => setTrendGrain('monthly')}>Monthly</button>
@@ -271,7 +270,7 @@ export function NeighborhoodExplorer() {
               <span>{activeQuery.data.comparison.firstPeriod.years.join(', ')} vs {activeQuery.data.comparison.lastPeriod.years.join(', ')} · annual averages</span>
               <strong data-statistic>{signedPercent(activeQuery.data.comparison.collisionChangePercent)} collisions</strong>
               <strong data-statistic>{signedPercent(activeQuery.data.comparison.severityChangePercent)} burden</strong>
-            </> : <><span>Trend comparison · {state.startYear}–{state.endYear}</span><strong>Insufficient complete years</strong></>}
+            </> : <><span>Trend comparison · {state.startYear}–{state.endYear}</span><strong>Needs six complete years</strong></>}
           </div>}
           {activeQuery.isLoading && <div className={styles.comparison} aria-busy="true">
             <span>Loading trend comparison</span><strong>— collisions</strong><strong>— burden</strong>
@@ -282,16 +281,16 @@ export function NeighborhoodExplorer() {
         />}
         <div className={styles.trendBody} aria-busy={grain === 'weekly' ? weekly.isFetching : activeQuery.isFetching}>
           {grain === 'weekly' ? <>
-            {!weeklyAvailable && <p className={styles.methodNote}>Weekly data is unavailable for this release. Select Annual or Monthly to view the trend.</p>}
+            {!weeklyAvailable && <p className={styles.methodNote}>This release has no weekly data. Choose Annual or Monthly.</p>}
             {weekly.isLoading && <LoadingState label={`Loading ${trendScope} weekly trend`}/>}
             {weeklyAvailable && weekly.error && <ErrorState error={weekly.error} onRetry={() => { void weekly.refetch() }}/>}
             {weekly.data && !weekly.error && <>
-              {!weekly.data.monthPrecision && <p className={styles.methodNote}>Weekly uses the observed years on this release. For a month range, select Annual or Monthly.</p>}
+              {!weekly.data.monthPrecision && <p className={styles.methodNote}>In this release, the weekly chart follows the year slider. To pick months, choose Annual or Monthly.</p>}
               <TrendChart grain="weekly" weekly={weekly.data.points}/>
             </>}
           </> : <>
             {activeQuery.isLoading && <LoadingState label={`Loading ${trendScope} trend`}/>}
-            {activeQuery.error && !activeQuery.data && <p className={styles.methodNote}>Trend unavailable. Retry the statistics request above to restore this chart.</p>}
+            {activeQuery.error && !activeQuery.data && <p className={styles.methodNote}>The trend could not load. Use “Try again” above.</p>}
             {activeQuery.data && chartMonths && <TrendChart
               annual={grain === 'annual' && narrowed ? annualTrendFromMonths(chartMonths) : activeQuery.data.annual}
               monthly={chartMonths} grain={grain}

@@ -85,7 +85,7 @@ test('old releases explain unavailable combined data and retain singleton result
     return { ...release, files }
   })
   await page.goto('/neighborhoods?neighborhood=ballard&neighborhood=fremont')
-  await expect(page.getByText(/Combined neighborhood statistics require a newer dataset release/)).toBeVisible()
+  await expect(page.getByText(/This release cannot combine neighborhoods/)).toBeVisible()
   await page.getByRole('button', { name: 'Remove Fremont' }).click()
   await expect(page.getByRole('heading', { name: 'Ballard', exact: true })).toBeVisible()
   await expect(page.getByRole('complementary', { name: 'Selected neighborhood context' })).toHaveAttribute('aria-busy', 'false')

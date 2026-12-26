@@ -57,7 +57,7 @@ test('a weekly deep link on an older release leaves the other intervals usable',
     return { ...release, files }
   })
   await page.goto('/neighborhoods?start=2025&end=2025&grain=weekly')
-  await expect(page.getByText(/Weekly data is unavailable for this release/)).toBeVisible()
+  await expect(page.getByText(/This release has no weekly data/)).toBeVisible()
   await page.getByRole('button', { name: 'Monthly', exact: true }).click()
   await expect(page.getByRole('img', { name: /^Monthly trend chart/ })).toBeVisible()
 })

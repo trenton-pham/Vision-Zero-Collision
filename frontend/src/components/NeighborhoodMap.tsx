@@ -88,7 +88,7 @@ export function NeighborhoodMap({
   return (
     <div className={styles.frame} aria-busy={busy || (!failed && !idle)}>
       {failed
-        ? <p className={styles.unavailable} role="note">Map unavailable in this browser. Use the neighborhood search to select areas.</p>
+        ? <p className={styles.unavailable} role="note">This browser cannot show the map. Use the search to pick neighborhoods.</p>
         : <div ref={containerRef} className={styles.map}/>}
       {!failed && <button className={styles.reset} type="button" onClick={() => fit(cityBounds, 11, false)}>Reset map</button>}
       <div className={styles.legend} role="img" aria-label={`Neighborhood map scale from 0 to ${maximum.toLocaleString()}, in ${RAMP_STEPS} steps from pale yellow to dark red`}>

@@ -57,8 +57,8 @@ describe('TrendChart partial-year metadata', () => {
       </DatasetMetaProvider>,
     )
 
-    expect(screen.getByText(/2027 partial · received through FEB 28/i)).toBeInTheDocument()
-    expect(screen.getByRole('img')).toHaveAccessibleName(/2027 observations are partial/i)
+    expect(screen.getByText(/2027 is partial, with data through FEB 28/i)).toBeInTheDocument()
+    expect(screen.getByRole('img')).toHaveAccessibleName(/2027 is a partial year/i)
   })
 })
 

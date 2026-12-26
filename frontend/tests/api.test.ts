@@ -71,7 +71,7 @@ describe('severe collisions', () => {
     respond({ status: 'unavailable', selectedYears: [2021] })
     await expect(api.severe(withSevere, 2021, 2023)).resolves.toEqual({ status: 'unavailable', selectedYears: [2021] })
     respond({ ...available, severe: { walking: 1 } })
-    await expect(api.severe(withSevere, 2021, 2023)).rejects.toThrow('invalid dashboard data')
+    await expect(api.severe(withSevere, 2021, 2023)).rejects.toThrow('data it could not read')
   })
 })
 
@@ -84,14 +84,14 @@ describe('API response validation', () => {
   it('rejects malformed successful payloads with endpoint diagnostics', async () => {
     respond({ ok: true })
     await expect(api.release()).rejects.toMatchObject({
-      message: 'The server returned invalid dashboard data.',
+      message: 'The dashboard received data it could not read.',
       cause: { path: '/data/current.json', issues: expect.any(Array) },
     })
   })
 
   it('reports invalid JSON in a successful response', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('<html>', { status: 200 }))
-    await expect(api.release()).rejects.toThrow('The server returned invalid dashboard data.')
+    await expect(api.release()).rejects.toThrow('The dashboard received data it could not read.')
   })
 
   it('uses string HTTP details', async () => {
