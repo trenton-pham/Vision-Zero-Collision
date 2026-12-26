@@ -291,21 +291,26 @@ jobs:
             curl --silent --show-error --digest --user "$ATLAS_PUBLIC_KEY:$ATLAS_PRIVATE_KEY" \
               --connect-timeout 5 --max-time 10 --header 'Accept: application/vnd.atlas.2023-01-01+json' "$@"
           }
+          claim_entry() {
+            echo "runner_ip=$runner_ip" >> "$GITHUB_OUTPUT"
+            echo "$runner_ip" > "$RUNNER_TEMP/atlas-runner-ip.txt"
+          }
+          add_entry() {
+            local delete_after payload
+            delete_after="$(date --utc --date='+2 hours' +'%Y-%m-%dT%H:%M:%SZ')"
+            payload="$(jq --null-input --arg ip "$runner_ip" --arg expires "$delete_after" --arg comment "$ownership" '[{ipAddress:$ip,comment:$comment,deleteAfterDate:$expires}]')"
+            atlas --fail --header 'Content-Type: application/json' --request POST --data "$payload" --output /dev/null "$@" "${entry%/*}"
+          }
           status="$(atlas --output "$RUNNER_TEMP/atlas-entry.json" --write-out '%{http_code}' "$entry")"
           case "$status" in
             200) comment="$(jq -r '.comment // ""' "$RUNNER_TEMP/atlas-entry.json")" ;;
             404) comment="$ownership" ;;
             *) echo "Atlas access lookup failed with HTTP $status"; exit 1 ;;
           esac
-          if [[ "$comment" == "$ownership" ]]; then
-            echo "runner_ip=$runner_ip" >> "$GITHUB_OUTPUT"
-            echo "$runner_ip" > "$RUNNER_TEMP/atlas-runner-ip.txt"
-          fi
+          if [[ "$comment" == "$ownership" ]]; then claim_entry; fi
           if [[ "$status" == '404' ]]; then
-            delete_after="$(date --utc --date='+2 hours' +'%Y-%m-%dT%H:%M:%SZ')"
-            payload="$(jq --null-input --arg ip "$runner_ip" --arg expires "$delete_after" --arg comment "$ownership" '[{ipAddress:$ip,comment:$comment,deleteAfterDate:$expires}]')"
             command_status=0
-            atlas --fail --header 'Content-Type: application/json' --request POST --data "$payload" --output /dev/null "${entry%/*}" || command_status=$?
+            add_entry || command_status=$?
             if (( command_status != 0 )); then
               status="$(atlas --output "$RUNNER_TEMP/atlas-entry.json" --write-out '%{http_code}' "$entry")"
               test "$status" = '200' || exit "$command_status"
@@ -341,7 +346,11 @@ jobs:
                 echo "Atlas IP entry lookup failed (curl exit $command_status)"
                 exit 1
               elif [[ "$status" == '404' ]]; then
-                echo 'Atlas IP entry is missing'
+                # Atlas can accept an entry and never list it. Waiting does not recover it.
+                echo 'Atlas IP entry is missing; adding it again'
+                (( (remaining = deadline - SECONDS) > 0 )) || break
+                claim_entry
+                add_entry --max-time "$((remaining < 10 ? remaining : 10))" || echo 'Adding the Atlas IP entry failed'
               elif [[ "$status" != '200' ]]; then
                 echo "Atlas IP entry lookup failed with HTTP $status"
                 exit 1
