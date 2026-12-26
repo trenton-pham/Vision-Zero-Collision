@@ -142,3 +142,76 @@ During cutover, compare `/data/current.json` with the published Atlas metadata, 
 Open tabs poll the current manifest every five minutes. Queries and immutable URLs include the release ID; responses from an older release cannot populate a newer query. Missing expired releases trigger a bounded refresh while preserving URL filters. Expired lazy chunks can reload once per frontend build and URL.
 
 The free hosting assumptions are documented by [Cloudflare's static asset pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) and [asset limits](https://developers.cloudflare.com/workers/platform/limits/). Initial bootstrap and subsequent version promotion follow [Cloudflare's deployment management requirements](https://developers.cloudflare.com/workers/versions-and-deployments/deployment-management/).
+
+## Respond to watchdog alerts
+
+A daily AWS check compares the live site with the recorded production runs and sends an email when something is wrong. The website and its publication workflow do not depend on it. The [watchdog design](../designs/aws-watchdog.md) explains the rules and costs. The [infrastructure README](../../infrastructure/aws/README.md) covers how to set up, pause, and remove it.
+
+All resources are in `us-west-2`, except the IAM and budget resources, which are global.
+
+| Resource | Purpose |
+| --- | --- |
+| DynamoDB table `collision-watchdog` | One `RUN` row per recorded production run and one `CHECK` row per day |
+| Lambda function `collision-watchdog` | Checks the site |
+| Log group `/aws/lambda/collision-watchdog` | Keeps the function's logs for 30 days |
+| Schedule `collision-watchdog-daily` | Starts the check at 9:00 AM America/Los_Angeles |
+| Alarms `collision-watchdog-check-failed` and `collision-watchdog-check-not-running` | Report a failed check, or two days without a check |
+| SNS topic `collision-watchdog-alerts` | Sends the alarm emails |
+| Budget `collision-watchdog-zero-spend` | Sends an email when monthly spending, before credits, passes $0.01 |
+| IAM roles `collision-watchdog-recorder`, `-check`, and `-scheduler` | Give the `record` job, the function, and the schedule their access |
+
+### Find the cause
+
+Sign in, then read the latest checks:
+
+```sh
+aws login --profile claude-login
+export AWS_PROFILE=claude-watchdog AWS_REGION=us-west-2
+aws dynamodb query --table-name collision-watchdog --no-scan-index-forward --max-items 3 \
+  --key-condition-expression 'pk = :kind' --expression-attribute-values '{":kind": {"S": "CHECK"}}' \
+  --query 'Items[].{day: sk.S, outcome: outcome.S, detail: detail.S, live: releaseId.S, expected: expectedReleaseId.S, refreshAgeDays: refreshAgeDays.N}'
+```
+
+To read the latest production runs, replace `CHECK` with `RUN` and use this `--query` value:
+
+```text
+Items[].{run: sk.S, atlas: atlasStatus.S, website: websiteStatus.S, release: releaseId.S, recordedAt: recordedAt.S}
+```
+
+### When `check-failed` sends an email
+
+Use the `outcome` of the newest row:
+
+- **`site_invalid`.** The site did not respond, or a file did not match its checksum. `detail` names the problem. Open the site and `/data/current.json`. If the site is still broken, follow the website regression steps in [Recovery and cutover](#recovery-and-cutover).
+- **`mismatch`.** The live release has differed from the last recorded release for two days. Open the latest production runs in GitHub Actions. Either the `record` job failed, or a release changed outside the workflow. If the live release is the one you want, start a `publish-only` run to record it.
+- **`refresh_stale`.** No refresh has reached the site for 8 days. Read the latest `RUN` rows:
+  - If a refresh from the last 8 days has `website` set to `not_attempted` or `failed`, fix the failed step, then start a `publish-only` run.
+  - If there is no recent refresh, start a `refresh-and-publish` run.
+  - If the scheduled runs have stopped, GitHub may have disabled the workflow. Run `gh workflow enable monthly-collision-sync.yml`.
+- **No row for today.** The function stopped before it saved a result. Run `aws logs tail /aws/lambda/collision-watchdog --since 1d`.
+
+After the fix, run the check again:
+
+```sh
+aws lambda invoke --function-name collision-watchdog /dev/stdout
+```
+
+The result replaces today's row. The alarm can take a few hours to return to `OK`, and it does not send an email when it does. An unresolved problem sends one email a day.
+
+### When `check-not-running` sends an email
+
+The check has not run for two days. Read the schedule's state:
+
+```sh
+aws scheduler get-schedule --name collision-watchdog-daily --query State
+```
+
+If the state is `DISABLED`, someone paused the check. If it is `ENABLED`, run the check by hand with the command above to see whether the function works. One false alert is likely soon after the alarm is first created, because there are no earlier checks.
+
+### When the budget sends an email
+
+Open **Billing and Cost Management** as an administrator and find the service with the charge. The design's [cost section](../designs/aws-watchdog.md#cost) lists the likely causes. The budget covers the whole AWS account, so another project can trigger it.
+
+### When a production run reports a recording failure
+
+The site is not affected. Check that the `AWS_RECORDER_ROLE_ARN` repository variable matches `terraform output -raw recorder_role_arn`. AWS trusts only the `main` branch of this repository by name, so renaming the repository also breaks recording. After the fix, start a `publish-only` run to record the live release.
