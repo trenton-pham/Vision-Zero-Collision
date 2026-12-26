@@ -600,6 +600,14 @@ jobs:
       DRY_RUN: ${{ inputs.dry_run || 'false' }}
       ACTION: ${{ inputs.action || 'publish-only' }}
       WRANGLER_SEND_METRICS: 'false'
+    outputs:
+      promotion: ${{ steps.promote.outcome }}
+      worker_version: ${{ steps.release.outputs.worker_version }}
+      release_id: ${{ steps.release.outputs.release_id }}
+      dataset_version: ${{ steps.release.outputs.dataset_version }}
+      data_as_of: ${{ steps.release.outputs.data_as_of }}
+      collision_count: ${{ steps.release.outputs.collision_count }}
+      partial_years: ${{ steps.release.outputs.partial_years }}
     steps:
       - uses: actions/checkout@v4
       - name: Require a new production run
@@ -724,6 +732,24 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: frontend/node_modules/.bin/wrangler versions deploy "$VERSION_ID@100%" --yes --config wrangler.jsonc
+      - name: Describe the promoted release for the run record
+        id: release
+        if: steps.promote.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          current = json.loads(Path('build/site/data/current.json').read_text())
+          meta = current['meta']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('worker_version=' + os.environ['VERSION_ID'] + '\n')
+              output.write('release_id=' + current['releaseId'] + '\n')
+              output.write('dataset_version=' + current['datasetVersion'] + '\n')
+              output.write('data_as_of=' + meta['dataAsOf'] + '\n')
+              output.write('collision_count=' + str(meta['collisionCount']) + '\n')
+              output.write('partial_years=' + json.dumps(meta['partialYears']) + '\n')
+          PY
       - name: Enable the production workers.dev address
         if: steps.promote.outcome == 'success'
         env:
@@ -759,6 +785,36 @@ jobs:
               output.write('Website promotion: ' + (os.environ['WEBSITE_STATUS'] or 'not attempted') + '\n\n')
               output.write('Cloudflare version: ' + os.environ.get('VERSION_ID', 'not uploaded') + '\n')
           PY
+
+  record:
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.repository == 'trenton-pham/Vision-Zero-Collision'
+    needs: [verify, prepare_publication, production_export, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # An AWS failure must never fail a publication.
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in to AWS as the recorder
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_RECORDER_ROLE_ARN }}
+          aws-region: us-west-2
+          mask-aws-account-id: true
+      - name: Record this run
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          ACTION: ${{ inputs.action || (github.event_name == 'schedule' && 'refresh-and-publish') || 'publish-only' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: python3 -m backend.scripts.record_run
+      - name: Report a recording failure
+        if: failure()
+        run: |
+          echo '::warning::The AWS run record was not saved. Publication is unaffected.'
+          echo 'AWS run record: not saved. Publication is unaffected.' >> "$GITHUB_STEP_SUMMARY"
 
   timings:
     if: always() && github.repository == 'trenton-pham/Vision-Zero-Collision'
