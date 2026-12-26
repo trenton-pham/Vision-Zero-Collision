@@ -96,6 +96,8 @@ method = args[args.index('--request') + 1] if '--request' in args else 'GET'
 ip = url.rsplit('/', 1)[1]
 if ip == 'status':
     sequence = data.get('statuses', ['ACTIVE'])
+    if 'lost_posts' in data and not data['entries']:
+        sequence = ['404']
     value = sequence.pop(0) if len(sequence) > 1 else sequence[0]
     data['requests'].append(['STATUS', value])
     state.write_text(json.dumps(data))
@@ -127,7 +129,10 @@ if method == 'GET' and any(request[0] == 'STATUS' for request in data['requests'
 data['requests'].append([method, ip])
 if method == 'POST':
     record = json.loads(args[args.index('--data') + 1])[0]
-    data['entries'][record['ipAddress']] = record
+    if data.get('lost_posts', 0) > 0:
+        data['lost_posts'] -= 1
+    else:
+        data['entries'][record['ipAddress']] = record
 elif method == 'DELETE':
     data['entries'].pop(ip, None)
 else:
@@ -238,6 +243,27 @@ def test_reader_recovers_when_another_reader_creates_shared_access_first(tmp_pat
     assert [method for method, _ in data['requests']] == ['GET', 'POST', 'GET', 'STATUS']
     assert data['entries']['198.51.100.7']['comment'] == 'collision-publication-123'
     assert not (tmp_path / 'sleeps').exists()
+
+
+@pytest.mark.parametrize('lost_posts', [1, 3])
+@pytest.mark.parametrize('job_name', ['prepare_publication', 'production_export'])
+def test_atlas_admission_adds_a_lost_entry_again(tmp_path, atlas_stub, job_name, lost_posts):
+    state, functions, environment = atlas_stub
+    state.write_text(json.dumps({'entries': {}, 'requests': [], 'lost_posts': lost_posts, 'statuses': ['PENDING', 'ACTIVE']}))
+    result = run(functions + script(job_name, 'Temporarily allow this runner in Atlas'), tmp_path, **environment)
+    assert result.returncode == 0, result.stdout
+    data = json.loads(state.read_text())
+    assert data['entries']['198.51.100.7']['comment'] == 'collision-publication-123'
+    assert [method for method, _ in data['requests']].count('POST') == lost_posts + 1
+
+
+def test_an_entry_added_after_foreign_access_disappears_is_cleaned_up(tmp_path, atlas_stub):
+    state, functions, environment = atlas_stub
+    foreign = {'198.51.100.7': {'comment': 'managed outside this run'}}
+    state.write_text(json.dumps({'entries': foreign, 'requests': [], 'statuses': ['404', 'ACTIVE'], 'fallback_lookup': '404'}))
+    result = run(functions + script('production_export', 'Temporarily allow this runner in Atlas'), tmp_path, **environment)
+    assert result.returncode == 0, result.stdout
+    assert (tmp_path / 'atlas-runner-ip.txt').read_text().strip() == '198.51.100.7'
 
 
 @pytest.mark.parametrize('job_name', ['prepare_publication', 'production_export'])
