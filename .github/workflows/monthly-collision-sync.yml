@@ -60,14 +60,27 @@ jobs:
   backend:
     needs: artifacts
     runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: public.ecr.aws/docker/library/mongo:8.2@sha256:41afd6e1183f57e4e4d03ab733070671fca8553da2b36f15d6e3fc9760494d17
-        ports: ['27017:27017']
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
-          --health-interval 10s --health-timeout 5s --health-retries 10
     steps:
+      # A service container can use only one registry, and one refused download would stop a publication.
+      - name: Start the test database
+        run: |
+          image=library/mongo:8.2@sha256:41afd6e1183f57e4e4d03ab733070671fca8553da2b36f15d6e3fc9760494d17
+          started=''
+          for registry in public.ecr.aws/docker mirror.gcr.io docker.io; do
+            if docker pull "$registry/$image"; then
+              docker run --detach --name mongodb --publish 27017:27017 "$registry/$image"
+              started=yes
+              break
+            fi
+          done
+          test -n "$started" || { echo 'No registry provided the test database image'; exit 1; }
+          for _ in $(seq 1 30); do
+            if docker exec mongodb mongosh --quiet --eval 'db.runCommand({ ping: 1 })'; then exit 0; fi
+            sleep 2
+          done
+          docker logs --tail 50 mongodb
+          echo 'The test database did not start'
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
