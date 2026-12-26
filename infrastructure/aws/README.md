@@ -26,6 +26,10 @@ Then store the recorder role for the workflow's `record` job:
 gh variable set AWS_RECORDER_ROLE_ARN --body "$(terraform output -raw recorder_role_arn)"
 ```
 
+## Pause the daily check
+
+An alarm reports two days without a check, so disable its actions as well. Set `state = "DISABLED"` on the schedule and `actions_enabled = false` on the `not_running` alarm in `check.tf`, then plan and apply.
+
 ## Remove everything
 
 Run `terraform destroy`. An administrator can then delete the `claude-watchdog` user and the two bootstrap policies.
