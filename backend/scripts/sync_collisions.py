@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
 import geopandas as gpd
 import httpx

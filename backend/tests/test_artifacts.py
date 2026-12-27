@@ -4,7 +4,6 @@ import json
 from datetime import date
 from pathlib import Path
 
-import geopandas as gpd
 import pandas as pd
 import pytest
 

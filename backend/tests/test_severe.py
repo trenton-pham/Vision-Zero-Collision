@@ -12,7 +12,7 @@ from backend.app.data import SEVERITY_KEYS, DataStore
 from backend.app.main import app, get_store
 from backend.app.repository import DatasetBundle
 from backend.app.severe import MODES, collision_modes, light_key, reference_from, severe_analysis, speed_key
-from backend.app.static_export import analytical_files, canonical_json, verify_analytical_outputs, write_export
+from backend.app.static_export import analytical_files, canonical_json, write_export
 
 SEVERE = SEVERITY_KEYS["serious-injury"]
 FATAL = SEVERITY_KEYS["fatal"]
