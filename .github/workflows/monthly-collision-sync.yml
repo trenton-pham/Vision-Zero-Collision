@@ -42,15 +42,15 @@ jobs:
     if: github.repository == 'trenton-pham/Vision-Zero-Collision'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen --extra test
       - run: uv run --frozen python -m backend.scripts.build_artifacts
       - name: Save ci-dashboard
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-dashboard
           path: data/dashboard
@@ -81,20 +81,20 @@ jobs:
           docker logs --tail 50 mongodb
           echo 'The test database did not start'
           exit 1
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen --extra test
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ci-dashboard
           path: data/dashboard
       - run: uv run --frozen pytest backend/tests -q
         env:
           MONGODB_TEST_URI: mongodb://127.0.0.1:27017
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -108,8 +108,8 @@ jobs:
     if: github.repository == 'trenton-pham/Vision-Zero-Collision'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -120,7 +120,7 @@ jobs:
         working-directory: frontend
       - run: node --test frontend/scripts/publication-archives.test.mjs frontend/scripts/preview-navigation.test.mjs
       - name: Save ci-frontend
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-frontend
           path: frontend/dist
@@ -135,13 +135,13 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen --extra test
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ci-dashboard
           path: data/dashboard
@@ -150,7 +150,7 @@ jobs:
           SHARD_INDEX: ${{ matrix.shard }}
         run: uv run --frozen python -m backend.scripts.export_static --output build/shard --backend artifacts --verify --shard-index "$SHARD_INDEX" --shard-count 12 --code-revision "$GITHUB_SHA"
       - name: Save ci-export-${{ matrix.shard }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-export-${{ matrix.shard }}
           path: build/shard
@@ -162,24 +162,24 @@ jobs:
     needs: [export, frontend]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen --extra test
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: ci-export-*
           path: build/shards
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ci-frontend
           path: frontend/dist
       - run: uv run --frozen python -m backend.scripts.export_static --merge-shards build/shards --output build/export --code-revision "$GITHUB_SHA" --shard-count 12
       - run: uv run --frozen python -m backend.scripts.static_release assemble --export-dir build/export --frontend-dir frontend/dist --output build/site --archive-output build/current-release.tar.gz
       - name: Save ci-site
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-site
           path: build/site
@@ -195,15 +195,15 @@ jobs:
       matrix:
         project: [desktop, mobile]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --legacy-peer-deps
         working-directory: frontend
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ci-site
           path: build/site
@@ -243,21 +243,21 @@ jobs:
       sync_dataset_version: ${{ steps.sync.outputs.dataset_version }}
       previous_found: ${{ steps.previous.outputs.found }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Require a new production run
         id: attempt
         env:
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           test "$RUN_ATTEMPT" = '1' || { echo 'Start a new workflow_dispatch publish-only run instead of rerunning this attempt.'; exit 1; }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen --extra test
       - name: Restore last successful production archive
         id: previous
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           ROLLBACK_VERSION: ${{ inputs.worker_version }}
         with:
@@ -467,7 +467,7 @@ jobs:
           PYDATA
       - name: Transfer the validated recovery archive
         if: steps.previous.outputs.found == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: publication-previous
           path: ${{ runner.temp }}/previous-release/current-release.tar.gz
@@ -519,17 +519,17 @@ jobs:
     env:
       MONGODB_DATABASE: seattle_collision
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Require a new production run
         id: attempt
         env:
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           test "$RUN_ATTEMPT" = '1' || { echo 'Start a new workflow_dispatch publish-only run instead of rerunning this attempt.'; exit 1; }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen --extra test
       - name: Temporarily allow this runner in Atlas
         id: atlas
@@ -551,7 +551,7 @@ jobs:
           python -m backend.scripts.publication_diagnostics --log "$RUNNER_TEMP/export.log" --stage "Static export" --exit-code "$command_status"
           if (( command_status != 0 )); then exit "$command_status"; fi
       - name: Save publication-export-${{ matrix.shard }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: publication-export-${{ matrix.shard }}
           path: build/shard
@@ -560,7 +560,7 @@ jobs:
           retention-days: 1
       - name: Save this reader's Atlas access for cleanup
         if: always() && steps.atlas.outputs.runner_ip != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: publication-atlas-${{ matrix.shard }}
           path: ${{ runner.temp }}/atlas-runner-ip.txt
@@ -573,7 +573,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: publication-atlas-*
           path: atlas-readers
@@ -631,32 +631,32 @@ jobs:
       collision_count: ${{ steps.release.outputs.collision_count }}
       partial_years: ${{ steps.release.outputs.partial_years }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Require a new production run
         id: attempt
         env:
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           test "$RUN_ATTEMPT" = '1' || { echo 'Start a new workflow_dispatch publish-only run instead of rerunning this attempt.'; exit 1; }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen --extra test
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --legacy-peer-deps
         working-directory: frontend
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ci-frontend
           path: frontend/dist
       - name: Recover the validated previous archive
         if: needs.prepare_publication.outputs.previous_found == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: publication-previous
           path: ${{ runner.temp }}/previous-release
@@ -672,7 +672,7 @@ jobs:
           PYDATA
       - name: Recover all verified production shards
         if: needs.prepare_publication.outputs.export_needed == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: publication-export-*
           path: build/shards
@@ -740,7 +740,7 @@ jobs:
           test "$latest" = "$GITHUB_SHA" || { echo 'Main changed during this run. Re-run from current main.'; exit 1; }
       - name: Save candidate recovery archive before promotion
         if: env.DRY_RUN != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: collision-static-${{ github.run_id }}-${{ env.VERSION_ID }}
           path: build/current-release.tar.gz
@@ -787,7 +787,7 @@ jobs:
         if: always() && steps.attempt.outcome == 'success'
         env:
           PROMOTED: ${{ steps.promote.outcome }}
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { prune } = await import(`${process.env.GITHUB_WORKSPACE}/frontend/scripts/publication-archives.mjs`)
@@ -819,7 +819,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Sign in to AWS as the recorder
         uses: aws-actions/configure-aws-credentials@v6
         with:
@@ -846,7 +846,7 @@ jobs:
       actions: read
     steps:
       - name: Report workflow and job durations
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const run = await github.rest.actions.getWorkflowRun({...context.repo, run_id: context.runId})
