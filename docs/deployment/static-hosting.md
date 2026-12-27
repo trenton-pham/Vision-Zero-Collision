@@ -1,6 +1,6 @@
 # Static dashboard publication
 
-The live dashboard is [vision-zero-collision.trentonpham.workers.dev](https://vision-zero-collision.trentonpham.workers.dev). Production publication and desktop/mobile browser checks passed on November 5, 2026. The legacy Render service is suspended; its configuration and last deployment (`7c03b224fbf18ae021e57c04aee641898fd88c10`) are retained temporarily as a recovery reference.
+The live dashboard is [vision-zero-collision.trentonpham.workers.dev](https://vision-zero-collision.trentonpham.workers.dev). Production publication and desktop/mobile browser checks passed on November 5, 2026. The legacy Render service is suspended. Commit `4a70f12` removed its `Dockerfile` and `render.yaml`, which remain available in Git history. Recovery uses the retained Cloudflare archives described below.
 
 React and versioned JSON responses are served directly by Cloudflare Workers Static Assets. There is no Worker request handler, production Python process, or browser database connection. Python/FastAPI remains the reference implementation and local development server. Atlas retains immutable datasets and the authoritative weekly synchronization process.
 
@@ -41,11 +41,10 @@ The checked-in fixtures cover shared boundaries, overlapping interiors, nearest 
 
 ## Cloudflare and GitHub setup
 
-1. Disable automatic deployment on the existing Render service before merging this migration. `render.yaml` records `autoDeploy: false`, but a repository change alone does not confirm the live setting changed. Preserve the existing deployed image; its Dockerfile is a legacy API reference, not the new publication path.
-2. Install the locked frontend dependencies and authenticate with `frontend/node_modules/.bin/wrangler login`.
-3. Bootstrap the new Worker once with `frontend/node_modules/.bin/wrangler deploy --config wrangler.bootstrap.jsonc`. Cloudflare requires an initial deployment before `versions upload`. This uses a minimal static page with the production workers.dev address disabled; preview URLs remain enabled. The bootstrap contains no dashboard data or handler.
-4. In the GitHub `production` environment, set the variable `STATIC_WEBSITE_URL` to the production origin above.
-5. Configure the following environment secrets. The export identity must have read-only access to `seattle_collision`.
+1. Install the locked frontend dependencies and authenticate with `frontend/node_modules/.bin/wrangler login`.
+2. Only when creating a new Worker, bootstrap it once with `frontend/node_modules/.bin/wrangler deploy --config wrangler.bootstrap.jsonc`. Cloudflare requires an initial deployment before `versions upload`. This uses a minimal static page with the production workers.dev address disabled; preview URLs remain enabled. The bootstrap contains no dashboard data or handler. The config is intentionally not in this repository because the production Worker already exists.
+3. In the GitHub `production` environment, set the variable `STATIC_WEBSITE_URL` to the production origin above.
+4. Configure the following environment secrets. The export identity must have read-only access to `seattle_collision`.
 
 | Secret | Purpose |
 | --- | --- |
@@ -137,7 +136,7 @@ The command prints the resulting dataset version. Start a new **publish-only** w
 
 If promotion succeeded but a later workflow step failed, use the pre-promotion recovery archive and the actual Cloudflare deployment record. Do not assume the failed workflow means production never changed. If the production pointer and latest retained archive disagree, reconcile the deployed version and archive before resuming automated publication.
 
-During cutover, compare `/data/current.json` with the published Atlas metadata, exercise both views and map clicks on desktop and mobile, and verify that browser requests contain no `/api`, Render, or Atlas data calls. Verify an idle first visit after at least 15 minutes as well. Update project links and suspend Render only after those checks pass. Keep its configuration and last deployed image as a temporary recovery reference.
+The cutover from Render is complete. After a later hosting change, compare `/data/current.json` with the published Atlas metadata, exercise every view and map clicks on desktop and mobile, and verify that browser requests contain no `/api` or Atlas data calls. Verify an idle first visit after at least 15 minutes as well.
 
 Open tabs poll the current manifest every five minutes. Queries and immutable URLs include the release ID; responses from an older release cannot populate a newer query. Missing expired releases trigger a bounded refresh while preserving URL filters. Expired lazy chunks can reload once per frontend build and URL.
 

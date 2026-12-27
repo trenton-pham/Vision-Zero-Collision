@@ -27,6 +27,7 @@ The research questions are:
 | Dashboard | React, TypeScript, Vite, MapLibre GL, Recharts |
 | API & Data Storage | FastAPI, local Parquet artifacts, MongoDB Atlas |
 | Deployment & Refresh | Cloudflare Workers Static Assets, GitHub Actions |
+| Publication Monitoring | AWS Lambda, DynamoDB, EventBridge Scheduler, CloudWatch, SNS, Terraform |
 
 ## Datasets
 
@@ -188,7 +189,9 @@ The dashboard has an Overview and three working views:
 
 See [PRODUCT.md](./PRODUCT.md) and [DESIGN.md](./DESIGN.md) for the product and visual contracts.
 
-The [architecture guide](./docs/architecture/architecture-guide.md) describes request handling, dataset publication, response validation, and the source files behind them.
+The [static hosting guide](./docs/deployment/static-hosting.md) describes the current architecture. The [architecture guide](./docs/architecture/architecture-guide.md) is a historical reference for the application before the static migration.
+
+A daily AWS check compares the live site with the recorded production runs and sends an email when something is wrong. The dashboard does not depend on it. See the [watchdog design](./docs/designs/aws-watchdog.md) and the [infrastructure README](./infrastructure/aws/README.md).
 
 ## Repository layout
 
@@ -196,7 +199,7 @@ The [architecture guide](./docs/architecture/architecture-guide.md) describes re
 scripts/                     Offline collision and vehicle cleaning workflow
 notebooks/                   EDA, geospatial analysis, and severity regression
 backend/app/                 FastAPI routes, schemas, and analytical services
-backend/scripts/             Artifact builder, ArcGIS sync, and rollback commands
+backend/scripts/             Artifact builder, ArcGIS sync, static export, release, and rollback commands
 backend/tests/               Assignment, metric, and API tests
 frontend/src/                React/TypeScript application
 frontend/tests/              Unit, browser, responsive, and accessibility tests
@@ -204,7 +207,9 @@ data/raw/                    Downloaded source files (gitignored)
 data/cleaned/                Cleaned analytical inputs and exclusions (gitignored)
 data/processed/              Preserved source Parquet, GeoJSON, and lineage
 data/dashboard/              Reproducible generated artifacts (gitignored)
-.github/workflows/           Monthly validation and publication workflow
+docs/                        Hosting guide, architecture records, and designs
+infrastructure/aws/          Terraform for the publication watchdog
+.github/workflows/           Validation, weekly refresh, and publication workflow
 ```
 
 ## Local development
@@ -344,8 +349,6 @@ npm run test:e2e
 ```
 
 After building and assembling `build/site` as described in the static hosting guide, Playwright starts a local Wrangler static server on port 4173. It exercises 1440 px desktop and 390 px mobile layouts, keyboard-only neighborhood selection, URL restoration, route-specific filters, partial-year behavior, release recovery, and automated accessibility checks. The review directory stores browser-test screenshots.
-
-The [October 18, 2026 verification record](./.audit/onboarding-verification.md) covers application commit `2a7fa31`, including its live deployment and browser checks. Those historical results do not establish that later commits are deployed. Container checks performed after later changes must be recorded separately. Direct Atlas inspection was blocked during that audit.
 
 MongoDB integration tests run when `MONGODB_TEST_URI` is set. Use a separate test database instance; GitHub Actions supplies MongoDB 8.2 as a service container.
 
