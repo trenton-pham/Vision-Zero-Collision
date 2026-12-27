@@ -220,7 +220,7 @@ The dashboard now reads generated static files. Follow the [static hosting guide
 
 Install Docker and the VS Code Dev Containers extension, then open the repository with **Dev Containers: Reopen in Container**. You can also open the repository in GitHub Codespaces. Wait for container creation to finish before opening a terminal.
 
-The container supplies Python 3.11 and Node 22.12 or later within Node 22. It installs dependencies, generates dashboard artifacts, builds React, and starts FastAPI on port 8000. Open forwarded port 8000 to use the dashboard. The container uses local artifact mode. You do not need host Python, a host `.venv`, MongoDB credentials, raw data downloads, or notebook extras for the dashboard.
+The container supplies Python 3.11 and Node 22.19 or later within Node 22. It installs dependencies, generates dashboard artifacts, builds React, and starts FastAPI on port 8000. Open forwarded port 8000 to use the dashboard. The container uses local artifact mode. You do not need host Python, a host `.venv`, MongoDB credentials, raw data downloads, or notebook extras for the dashboard.
 
 Python and frontend dependencies live in container volumes mounted at `.venv` and `frontend/node_modules`. The container's `.venv` uses Python 3.11. An old host Python 3.10 `.venv` is unsupported and can be removed from the host after closing any processes that use it. Removing the host environment does not remove the container volume.
 
@@ -246,7 +246,7 @@ Open forwarded port 5173. Vite proxies only `/data` to port 8000. Use port 8000 
 
 ### Optional native setup
 
-If you work outside the container, install Python 3.11 and Node 22.12 or later within Node 22. The application package supports Python 3.11 through 3.14. Python 3.11 matches the container and CI. Remove any existing Python 3.10 `.venv` before creating its replacement. Run from the repository root:
+If you work outside the container, install Python 3.11 and Node 22.19 or later within Node 22. The application package supports Python 3.11 through 3.14. Python 3.11 matches the container and CI. Remove any existing Python 3.10 `.venv` before creating its replacement. Run from the repository root:
 
 ```bash
 python3.11 --version
