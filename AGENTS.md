@@ -70,7 +70,7 @@ recovery.
 
 ## Verification by change
 
-Match CI with Python 3.11 (`uv`) and Node 22.12+ within Node 22. Run from the repo
+Match CI with Python 3.11 (`uv`) and Node 22.19+ within Node 22. Run from the repo
 root after the hosting guide's setup.
 
 | Change | Evidence to collect |

@@ -6,7 +6,7 @@ React and versioned JSON responses are served directly by Cloudflare Workers Sta
 
 ## Local development and verification
 
-Use Python 3.11, uv, and Node 22.12 or later. From the repository root:
+Use Python 3.11, uv, and Node 22.19 or later. From the repository root:
 
 ```sh
 uv sync --python 3.11 --frozen --extra test
