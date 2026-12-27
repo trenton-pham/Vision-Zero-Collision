@@ -38,6 +38,6 @@ The active dataset contains 106,799 collisions through October 5, 2026, version 
 
 Verification includes 101 backend tests with real isolated MongoDB, 141 frontend unit tests, 114 serial browser tests, all analytical filter exports compared against the reference HTTP API, 232 live-geometry browser/Python cases, archive-policy regressions, actual GitHub archive restoration, an isolated Cloudflare version rollback, and isolated MongoDB rollback. Results and scope are recorded in [the verification record](static-migration-verification.md).
 
-Render is suspended with automatic deployment off. Its configuration and last deployment `7c03b224fbf18ae021e57c04aee641898fd88c10` are retained temporarily for recovery. Production credentials and the website address are configured in GitHub; the main-branch publication workflow completed successfully, including temporary Atlas access cleanup.
+Render was suspended at cutover with automatic deployment off. Its last deployment was `7c03b224fbf18ae021e57c04aee641898fd88c10`. Commit `4a70f12` later removed its configuration, which remains in Git history. Production credentials and the website address are configured in GitHub; the main-branch publication workflow completed successfully, including temporary Atlas access cleanup.
 
 The user's existing README modeling edits and notebook edits were preserved and excluded from migration publication. Generated releases, credentials, and local verification receipts remain outside Git.

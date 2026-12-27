@@ -30,7 +30,7 @@ Before cutover, Render metadata reported 106,799 collisions through October 5, 2
 
 Cloudflare bootstrap version `8612ba33-59ba-4f40-99ad-1046fc43a87d` initialized the static Worker with its production workers.dev address disabled. No public dashboard cutover is established by that initialization.
 
-The current-Atlas export passed after the computer's temporary IP access rule was added. Production publication and the live desktop/mobile checks passed. The Render service is suspended with automatic deployment off; its configuration and last deployment remain as a recovery reference. GitHub production credentials and the website URL are configured.
+The current-Atlas export passed after the computer's temporary IP access rule was added. Production publication and the live desktop/mobile checks passed. The Render service is suspended with automatic deployment off; commit `4a70f12` later removed its configuration, which remains in Git history. GitHub production credentials and the website URL are configured.
 
 ## Cloudflare preview
 

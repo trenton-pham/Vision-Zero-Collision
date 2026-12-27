@@ -1,6 +1,6 @@
 # Seattle Collision Dashboard Architecture Guide
 
-Historical reference for repository snapshot `2a7fa31`, documented October 18, 2026. The frontend API calls and Docker production flow below describe the application before the November 5 static migration. They are not the current deployment instructions.
+Historical reference for repository snapshot `2a7fa31`, documented October 18, 2026. The frontend API calls and Docker production flow below describe the application before the November 5 static migration. They are not the current deployment instructions. Render is retired, and commit `4a70f12` removed the `Dockerfile`, `render.yaml`, and `.dockerignore` described below.
 
 For the current architecture, read the [static hosting guide](../deployment/static-hosting.md). Cloudflare serves React and precomputed analytical JSON. GitHub Actions exports pinned Atlas datasets with the existing Python calculations. FastAPI remains a local analytical reference. The [verification record](static-migration-verification.md) documents the live cutover and recovery checks.
 
