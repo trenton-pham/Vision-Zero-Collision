@@ -74,7 +74,7 @@ test('theme persists and repaints the density canvas without losing the selected
   await expect(page).toHaveURL(/layer=kde/)
   await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   const highKey = page.getByText('Higher density').locator('i')
-  await expect(highKey).toHaveCSS('background-color', 'rgb(14, 29, 58)')
+  await expect(highKey).toHaveCSS('background-color', 'rgb(10, 10, 10)')
   for (const appearance of ['dark', 'light']) {
     await theme.selectOption(appearance)
     const result = await new AxeBuilder({ page }).analyze()

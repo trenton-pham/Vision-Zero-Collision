@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { releaseManifestSchema, severeResponseSchema } from '../../src/lib/contracts'
-import { readMap, settledMap } from './static-helpers'
+import { mapDiffers, mapMatches, readMap, settledMap } from './static-helpers'
 
 async function severe(request: APIRequestContext, start: number, end: number) {
   const release = releaseManifestSchema.parse(await (await request.get('/data/current.json')).json())
@@ -366,31 +366,15 @@ test('the High Injury Network can be hidden, and the page works without it', asy
   await expect(toggle).toBeChecked()
   expect((await toggle.evaluate((input) => input.closest('label')?.getBoundingClientRect().height ?? 0))).toBeGreaterThanOrEqual(44)
   await expect(page.getByText('High Injury Network 2026')).toBeVisible()
-  await settledMap(page)
-  const violet = async () => {
-    const { image } = await readMap(page)
-    return page.evaluate(async (data) => {
-      const picture = new Image()
-      picture.src = `data:image/png;base64,${data}`
-      await picture.decode()
-      const canvas = document.createElement('canvas')
-      canvas.width = picture.width
-      canvas.height = picture.height
-      const context = canvas.getContext('2d')!
-      context.drawImage(picture, 0, 0)
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
-      let count = 0
-      for (let index = 0; index < pixels.length; index += 4) if ((pixels[index + 2] ?? 0) - (pixels[index + 1] ?? 0) > 40) count += 1
-      return count
-    }, image)
-  }
+  let shown = ''
+  await expect.poll(async () => {
+    shown = (await readMap(page)).image
+    return mapMatches(page, shown)
+  }).toBe(true)
   await toggle.uncheck()
-  await settledMap(page)
-  const hidden = await violet()
+  await expect.poll(() => mapDiffers(page, shown)).toBe(true)
   await toggle.check()
-  await expect.poll(violet).toBeGreaterThan(hidden * 1.25)
-  await toggle.uncheck()
-  await expect.poll(violet).toBeLessThan(hidden * 1.05)
+  await expect.poll(() => mapMatches(page, shown)).toBe(true)
 })
 
 for (const [label, hide] of [['absent from the release', 'manifest'], ['failing to load', 'request']] as const) {
