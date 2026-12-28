@@ -36,15 +36,14 @@ test('search dismisses and keeps keyboard navigation inside its scrollable resul
   const list = page.getByRole('listbox')
   await expect(list.getByRole('option')).toHaveCount(94)
   for (let index = 0; index < 15; index += 1) await picker.press('ArrowDown')
-  const visible = await picker.evaluate((input) => {
+  await expect.poll(() => picker.evaluate((input) => {
     const option = document.getElementById(input.getAttribute('aria-activedescendant') ?? '')
     const list = option?.parentElement
     if (!option || !list) return false
     const itemBounds = option.getBoundingClientRect()
     const listBounds = list.getBoundingClientRect()
     return itemBounds.top >= listBounds.top && itemBounds.bottom <= listBounds.bottom
-  })
-  expect(visible).toBe(true)
+  })).toBe(true)
   await page.getByRole('heading', { name: 'Neighborhood Explorer' }).click()
   await expect(list).toBeHidden()
   await picker.focus()
