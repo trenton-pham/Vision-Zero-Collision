@@ -19,7 +19,7 @@ function MiniLine({ title, color, rows, showAxis, dataAsOf }: { title: string; c
   const width = measured || 320
   const plot = width >= WIDE ? PLOT.wide : PLOT.narrow
   const hasPartial = rows.some((row) => row.partial)
-  const right = hasPartial ? 56 : PAD.side
+  const right = hasPartial ? 64 : PAD.side
   const span = width - PAD.side - right
   const step = Math.max(1, Math.ceil(MIN_LABEL_SPACING / (rows.length > 1 ? span / (rows.length - 1) : span)))
   const max = Math.max(1, ...rows.map((row) => row.value)) * 1.1

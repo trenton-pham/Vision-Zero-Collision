@@ -19,7 +19,7 @@ export function SevereCard({ heading, updating = false, subline, note, table, wi
       <p className={styles.subline}>{subline}</p>
       <div className={styles.body}>{children}</div>
       {note && <p className={styles.note}>{note}</p>}
-      {table && <details className={styles.disclosure}><summary>Show data table</summary><div className={styles.tables}>{table}</div></details>}
+      {table && <details className={styles.disclosure}><summary>Show data table</summary><div className={styles.tables} role="group" aria-label="Data table" tabIndex={0}>{table}</div></details>}
     </section>
   )
 }

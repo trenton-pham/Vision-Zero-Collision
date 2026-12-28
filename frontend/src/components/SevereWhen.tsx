@@ -13,14 +13,7 @@ export function SevereWhen({ data, mode, years, updating }: { data: SevereAnalys
       updating={updating}
       heading={finding.heading}
       subline={`${subject} · ${years}`}
-      note={<>
-        <span className={styles.legend} aria-hidden="true">
-          Fewer
-          {Array.from({ length: SHADE_STEPS }, (_, step) => <i key={step} className={styles.swatch} data-step={step}/>)}
-          More
-        </span>
-        {finding.note}
-      </>}
+      note={finding.note}
     >
       <table className={styles.grid}>
         <caption className="sr-only">Severe collisions by time of day and weekday, {subject}, {years}</caption>
@@ -31,6 +24,11 @@ export function SevereWhen({ data, mode, years, updating }: { data: SevereAnalys
           <td className={styles.total}>{integer.format(row.total)}</td>
         </tr>)}</tbody>
       </table>
+      <p className={styles.legend} aria-hidden="true">
+        Fewer
+        {Array.from({ length: SHADE_STEPS }, (_, step) => <i key={step} className={styles.swatch} data-step={step}/>)}
+        More
+      </p>
     </SevereCard>
   )
 }

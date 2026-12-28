@@ -1,21 +1,17 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 48px; align-items: start; }
-.multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.multiple { min-width: 0; position: relative; padding-bottom: 20px; }
-.multiple h3 { margin: 0 0 4px; color: var(--ink); font: 500 .75rem/1.3 var(--font-ui); }
-.plot { height: 150px; padding-top: 18px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--rule-strong); box-sizing: border-box; }
+.multiples { display: grid; gap: 12px; }
+.multiple { min-width: 0; position: relative; }
+.multiple:last-child { padding-bottom: 20px; }
+.multiple h3 { margin: 0 0 4px; color: var(--ink); font: 600 .8125rem/1.3 var(--font-ui); }
+.plot { height: 84px; padding-top: 18px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--rule-strong); box-sizing: border-box; }
 .column { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .value { flex: none; color: var(--ink); font: 500 .6875rem/1.3 var(--font-ui); white-space: nowrap; }
 .value[data-overhang] { align-self: flex-start; }
-.bar { flex: none; width: 100%; max-width: 32px; display: block; border-radius: 2px 2px 0 0; background: var(--ink); }
+.bar { flex: none; width: 100%; max-width: 48px; display: block; border-radius: 2px 2px 0 0; background: var(--ink); }
 .bar[data-partial] { box-sizing: border-box; background: transparent; border: 1.5px dashed var(--ink); border-bottom: 0; }
 .axis { display: flex; gap: 2px; margin-top: 6px; }
 .axis span { flex: 1; min-width: 0; text-align: center; color: var(--ink-2); font-size: .6875rem; line-height: 1.3; white-space: nowrap; }
 .value[data-hidden], .axis span[data-hidden] { visibility: hidden; }
 .coverage { position: absolute; right: 0; bottom: 0; color: var(--ink-2); font-size: .6875rem; line-height: 1.3; white-space: nowrap; }
+.coverage[data-only] { left: 0; text-align: center; }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) {
-  .multiples { gap: 10px; }
-  .multiples:not([data-dense]) h3 { min-height: 2.6em; display: flex; align-items: flex-end; }
-  .multiples[data-dense] { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .multiples[data-dense] .plot { height: 110px; }
-}

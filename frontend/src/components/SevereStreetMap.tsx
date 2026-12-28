@@ -36,6 +36,8 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
 
   useEffect(() => {
     if (!map) return
+    // Paler roads keep the gray network line easy to follow.
+    map.setPaintProperty('road-major', 'line-color', tokens.rule)
     map.setPaintProperty('network', 'line-color', tokens.network)
     map.setPaintProperty('collisions', 'circle-color', tokens.ink)
     map.setPaintProperty('collisions', 'circle-stroke-color', tokens.surface)
