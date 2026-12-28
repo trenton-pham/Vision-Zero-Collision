@@ -36,6 +36,8 @@ test('route, navigation and the 2021 to 2025 figures', async ({ page, request })
 test('four mobile links fit with 44 px targets', async ({ page }) => {
   test.skip(test.info().project.name !== 'mobile')
   await page.goto('/severe')
+  // The shell remounts when the release loads, so links measured earlier can be detached.
+  await expect(page.getByRole('slider', { name: 'End year' })).toBeAttached()
   const links = page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link')
   await expect(links).toHaveCount(4)
   for (const box of await links.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()))) {
