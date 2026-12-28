@@ -85,7 +85,7 @@ export function CitywideMap({
           const size = 2 * (CIRCLE.radius + CIRCLE.radiusRange * Math.sqrt(value))
           return <span key={weight}><i className={styles.circle} style={{ width: size, height: size, opacity: CIRCLE.opacity + CIRCLE.opacityRange * value }}/>{`${integer.format(weight)} ${weight === 1 ? 'collision' : 'collisions'}`}</span>
         })}
-        {bbox && <span><i className={styles.outline}/>Downtown boundary</span>}
+        <span><i className={styles.outline}/>Downtown boundary</span>
       </div>
     </>
   )

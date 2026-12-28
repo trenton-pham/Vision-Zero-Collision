@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readMap, settledMap } from './static-helpers'
 
 test('the page opens on the density drawing, and neither layer uses severity colors', async ({ page }) => {
@@ -33,28 +33,83 @@ test('the shift inset shows both averages when one is outside downtown', async (
   }
 })
 
-test('the map sits beside its analysis on wide screens, and loading data moves nothing', async ({ page }) => {
-  await page.goto('/citywide?start=2015&end=2025')
+const layout = (page: Page) => page.locator('main').evaluate((main) => ['.maplibregl-map', 'aside', 'section:has(h2)', 'details[data-statistics-summary]']
+  .flatMap((selector) => [...main.querySelectorAll(selector)].map((element) => { const { x, y, width, height } = element.getBoundingClientRect(); return [x, y + window.scrollY, width, height].map(Math.round) })))
+
+test('the map sits beside its analysis on wide screens and above it on phones', async ({ page }) => {
+  await page.goto('/citywide')
   await settledMap(page)
-  const layout = () => page.locator('main').evaluate((main) => ['.maplibregl-map', 'aside', 'section:has(> div > h2)', 'details[data-statistics-summary]']
-    .flatMap((selector) => [...main.querySelectorAll(selector)].map((element) => { const { x, y, width, height } = element.getBoundingClientRect(); return [x, y, width, height].map(Math.round) })))
-  const ready = await layout()
-  const [map, figures] = ready
+  const [map, figures] = await layout(page)
   if (test.info().project.name === 'desktop') expect(figures?.[0]).toBeGreaterThan((map?.[0] ?? 0) + (map?.[2] ?? 0))
   else expect(figures?.[1]).toBeGreaterThan((map?.[1] ?? 0) + (map?.[3] ?? 0))
+})
 
+for (const [name, start, next] of [['a location shift', 2015, 2016], ['no location shift', 2021, 2022]] as const) {
+  test(`loading data moves nothing for years with ${name}`, async ({ page }) => {
+    await page.goto(`/citywide?start=${start}&end=2025`)
+    await settledMap(page)
+    await page.getByText('View comparison data').click()
+    const ready = await layout(page)
+    let release: () => void = () => {}
+    const held = new Promise<void>((resolve) => { release = resolve })
+    await page.route(`**/citywide/${next}-2025/0.json`, async (route) => { await held; await route.continue() })
+    await page.getByRole('slider', { name: 'Start year' }).press('ArrowRight')
+    await expect(page.getByText('Updating…')).toBeVisible()
+    expect(await layout(page)).toEqual(ready)
+    release()
+    await expect(page.getByText('Updating…')).toBeHidden()
+    await expect(page.getByRole('region', { name: 'Comparison data' }).getByRole('row')).toHaveCount(2025 - next + 2)
+    expect((await layout(page)).slice(0, -1).map(([x, y]) => [x, y])).toEqual(ready.slice(0, -1).map(([x, y]) => [x, y]))
+  })
+}
+
+test('the page keeps its height while the map code loads', async ({ page }) => {
   let release: () => void = () => {}
   const held = new Promise<void>((resolve) => { release = resolve })
-  await page.route('**/citywide/2016-2025/0.json', async (route) => { await held; await route.continue() })
-  await page.getByRole('slider', { name: 'Start year' }).press('ArrowRight')
-  await expect(page.getByText('Updating…')).toBeVisible()
-  expect(await layout()).toEqual(ready)
+  await page.route('**/assets/CitywideMap-*.js', async (route) => { await held; await route.continue() })
+  await page.goto('/citywide')
+  await expect(page.getByText('Loading map')).toBeVisible()
+  const top = () => page.locator('details[data-statistics-summary]').evaluate((element) => Math.round(element.getBoundingClientRect().top))
+  const before = await top()
   release()
-  await expect(page.getByText('moved this far from 2016–2019', { exact: false })).toBeVisible()
-  expect(await layout()).toEqual(ready)
+  await settledMap(page)
+  expect(Math.abs(await top() - before)).toBeLessThanOrEqual(1)
 })
 
 test('a single complete year still shows on the downtown chart', async ({ page }) => {
   await page.goto('/citywide?start=2025&end=2026')
   await expect(page.getByRole('img', { name: /^Complete-year collision comparison/ }).locator('circle')).toHaveCount(2)
+})
+
+test('the active severity levels are exposed to assistive technology', async ({ page }) => {
+  await page.goto('/citywide')
+  await expect(page.getByRole('main')).toMatchAriaSnapshot('- text: /all levels/')
+  await page.goto('/citywide?severity=fatal,injury')
+  await expect(page.getByRole('main')).toMatchAriaSnapshot('- text: /2 selected/')
+})
+
+test('the empty message goes away as soon as the filter is cleared', async ({ page }) => {
+  await page.goto('/citywide?start=2024&end=2024&severity=unknown')
+  await expect(page.getByText('No collisions match')).toBeVisible()
+  let release: () => void = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/citywide/2024-2024/0.json', async (route) => { await held; await route.continue() })
+  const showAll = page.getByRole('button', { name: 'Show all levels' })
+  if (!await showAll.isVisible()) await page.getByText('Severity filters', { exact: false }).click()
+  await showAll.click()
+  await expect(page.getByText('Updating…')).toBeVisible()
+  await expect(page.getByText('No collisions match')).toHaveCount(0)
+  release()
+  await settledMap(page)
+})
+
+test('turning the screen while data loads does not cut off a card', async ({ page }) => {
+  await page.goto('/citywide?start=2015&end=2025')
+  await settledMap(page)
+  await page.route('**/citywide/2016-2025/0.json', () => {})
+  await page.getByRole('slider', { name: 'Start year' }).press('ArrowRight')
+  await expect(page.getByText('Updating…')).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 800 })
+  const hidden = () => page.locator('main section:has(h2)').evaluateAll((cards) => cards.map((card) => (card as HTMLElement).style.height))
+  await expect.poll(async () => (await hidden()).every((height) => height === '')).toBe(true)
 })

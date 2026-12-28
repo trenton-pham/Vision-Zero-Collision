@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/States'
 import { citywideQuery } from '../lib/api'
 import { useDatasetMeta, useRelease } from '../lib/dataset'
 import { integer, metricValue, yearSpan } from '../lib/format'
+import { useHeldHeight } from '../lib/useHeldHeight'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { useDashboardParams } from '../lib/useUrlState'
 import { CITYWIDE_SEVERITIES, type CitywideSeverity } from '../lib/severity'
@@ -45,17 +46,19 @@ export function CitywideAnalysis() {
     state.setSeverities(state.severities.includes(value) ? state.severities.filter((item) => item !== value) : [...state.severities, value])
   }
 
+  const shiftCard = useHeldHeight<HTMLElement>(!shift.data)
+  const downtownCard = useHeldHeight<HTMLElement>(!downtown.data)
   const excludedYears = shift.data?.excludedYears ?? partialYears.filter((year) => year >= state.startYear && year <= state.endYear)
-  const filterLabel = `Severity · ${state.severities.length ? `${state.severities.length} selected` : 'all levels'}`
+  const filterState = state.severities.length ? `${state.severities.length} selected` : 'all levels'
 
   return (
     <div className={styles.page}>
       <h1>Citywide Analysis</h1>
       <details id="severity-filters" className={styles.filters} open={!narrow || filtersOpen} onToggle={(event) => { if (narrow) setFiltersOpen(event.currentTarget.open) }}>
-        <summary className={styles.filterToggle}>{filterLabel}</summary>
+        <summary className={styles.filterToggle}>Severity filters · {filterState}</summary>
         <fieldset className={styles.severity}>
           <legend className="sr-only">Severity</legend>
-          <span className={styles.filterLabel} aria-hidden="true">{filterLabel}</span>
+          <span className={styles.filterLabel}>Severity · {filterState}</span>
           {CITYWIDE_SEVERITIES.map(([value, label]) => <label key={value}><input type="checkbox" checked={state.severities.includes(value)} onChange={() => toggleSeverity(value)}/><span className={styles.pill} data-press-feedback><CheckIcon/>{label}</span></label>)}
           {state.severities.length > 0 && <button type="button" className={styles.showAll} onClick={() => state.setSeverities([])}>Show all levels</button>}
         </fieldset>
@@ -85,7 +88,7 @@ export function CitywideAnalysis() {
                 </div>
               </div>
               <div id="density-panel" className={styles.density} role="tabpanel" aria-labelledby={`${state.cityLayer}-tab`} tabIndex={0}>
-                {summary.data.metrics.collisionCount === 0 ? <EmptyState title="No collisions match" body="Widen the year range or clear a severity filter."/> : <Suspense fallback={<LoadingState label="Loading map"/>}><CitywideMap layer={state.cityLayer} heatmap={heatmap.data} kde={kde.data} downtown={downtown.data}/></Suspense>}
+                {!summary.isPlaceholderData && summary.data.metrics.collisionCount === 0 ? <EmptyState title="No collisions match" body="Widen the year range or clear a severity filter."/> : <Suspense fallback={<LoadingState label="Loading map"/>}><CitywideMap layer={state.cityLayer} heatmap={heatmap.data} kde={kde.data} downtown={downtown.data}/></Suspense>}
               </div>
               <div className={styles.mapNotes}>
                 <p hidden={state.cityLayer !== 'kde'}>Heavier lines mark areas with more recorded collisions. This shows where collisions have been recorded, but it does not predict where they will happen next.</p>
@@ -96,7 +99,7 @@ export function CitywideAnalysis() {
               <aside className={styles.figures} aria-label="Citywide figures" data-statistics-summary aria-busy={summary.isFetching}>
                 <MetricGrid metrics={summary.data.metrics} variant="headline"/>
               </aside>
-              <section className={styles.shiftCard}>
+              <section className={styles.shiftCard} {...shiftCard}>
                 <div>
                   <h2>Shift in average location</h2>
                   <strong data-statistic={shift.data?.shiftMeters != null ? '' : undefined}>{shift.data?.shiftMeters == null ? '—' : `${integer.format(shift.data.shiftMeters)} m`}</strong>
@@ -108,7 +111,7 @@ export function CitywideAnalysis() {
                   ? <ShiftInset className={styles.inset} shift={shift.data} bbox={downtown.data.bbox} kde={kde.data}/>
                   : !shift.data && <div className={styles.inset}/>}
               </section>
-              <section className={styles.downtownCard}>
+              <section className={styles.downtownCard} {...downtownCard}>
                 <div className={styles.downtownHead}>
                   <div>
                     <h2>Downtown vs rest of Seattle</h2>
@@ -134,7 +137,7 @@ export function CitywideAnalysis() {
                     </ResponsiveContainer>
                   </div> : <EmptyState title="No complete years in range" body="Choose a range with at least one complete year."/>)}
                 </div>
-                {(!downtown.data || completeDowntownYears.length > 0) && <details className={styles.chartData}><summary>View comparison data</summary><div><table><caption>Complete-year collision counts</caption><thead><tr><th scope="col">Year</th><th scope="col">Downtown</th><th scope="col">Rest of Seattle</th></tr></thead><tbody>{completeDowntownYears.map((row) => <tr key={row.year}><th scope="row">{row.year}</th><td>{integer.format(row.downtownCollisions)}</td><td>{integer.format(row.outerCollisions)}</td></tr>)}</tbody></table></div></details>}
+                {(!downtown.data || completeDowntownYears.length > 0) && <details className={styles.chartData}><summary>View comparison data</summary><div role="region" aria-label="Comparison data" tabIndex={0}><table><caption>Complete-year collision counts</caption><thead><tr><th scope="col">Year</th><th scope="col">Downtown</th><th scope="col">Rest of Seattle</th></tr></thead><tbody>{completeDowntownYears.map((row) => <tr key={row.year}><th scope="row">{row.year}</th><td>{integer.format(row.downtownCollisions)}</td><td>{integer.format(row.outerCollisions)}</td></tr>)}</tbody></table></div></details>}
               </section>
             </div>
           </div>
