@@ -2,10 +2,10 @@
 .root > label { display: block; margin-bottom: 7px; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); }
 .inputWrap { height: 46px; border: 1px solid var(--rule-strong); border-radius: var(--radius-control); background: var(--surface); display: flex; align-items: center; }
 .inputWrap:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
-.inputWrap > svg { width: 18px; margin-left: 12px; color: var(--ink-3); flex: 0 0 auto; }
-.inputWrap input { min-width: 0; flex: 1; height: 100%; padding: 0 10px; border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 1rem/1.4 var(--font-ui); }
+.inputWrap > svg { width: 18px; margin-left: 16px; color: var(--ink-3); flex: 0 0 auto; }
+.inputWrap input { min-width: 0; flex: 1; height: 100%; padding: 0 14px; border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 1rem/1.4 var(--font-ui); }
 .inputWrap input::placeholder { color: var(--ink-3); }
-.clear { height: 100%; min-width: 44px; padding: 0 12px; border: 0; border-left: 1px solid var(--rule); border-radius: 0 var(--radius-control) var(--radius-control) 0; background: transparent; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); cursor: pointer; }
+.clear { height: 100%; min-width: 44px; padding: 0 16px; border: 0; border-left: 1px solid var(--rule); border-radius: 0 var(--radius-control) var(--radius-control) 0; background: transparent; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .clear:hover { color: var(--ink); }
   .list li:hover { color: var(--ink); background: var(--accent-soft); }
@@ -13,7 +13,7 @@
 .popup { position: absolute; top: calc(100% + 4px); left: 0; right: 0; border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-float); opacity: 1; transform: translateY(0); transform-origin: top left; }
 .resultCount { margin: 0; padding: 10px 14px; color: var(--ink-2); font: 400 .75rem/1.5 var(--font-ui); }
 .list { max-height: 320px; overflow: auto; margin: 0; padding: 4px; list-style: none; }
-.list li { min-height: 44px; border-radius: var(--radius-control); display: flex; align-items: center; padding: 0 10px; color: var(--ink-2); cursor: pointer; font: 400 .875rem/1.5 var(--font-ui); }
+.list li { min-height: 44px; border-radius: var(--radius-nested); display: flex; align-items: center; padding: 0 10px; color: var(--ink-2); cursor: pointer; font: 400 .875rem/1.5 var(--font-ui); }
 .list li.active { color: var(--ink); background: var(--accent-soft); }
 .list li[aria-selected="true"] { color: var(--accent); }
 .list li[aria-selected="true"]::after { content: 'Selected'; margin-left: auto; color: var(--ink-2); font: 500 .75rem/1.4 var(--font-ui); }
@@ -32,4 +32,4 @@
 .search { position: relative; }
 .selections { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; list-style: none; padding: 0; margin: 8px 0 0; }
 .chipIcon { width: 14px; height: 14px; }
-.selections button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--rule-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); font: inherit; font-size: .8125rem; cursor: pointer; }
+.selections button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border: 1px solid var(--rule-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); font: inherit; font-size: .8125rem; cursor: pointer; }

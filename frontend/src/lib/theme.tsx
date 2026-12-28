@@ -34,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   if (document.documentElement.dataset.theme !== resolvedTheme || document.documentElement.style.colorScheme !== resolvedTheme) {
     document.documentElement.dataset.theme = resolvedTheme
     document.documentElement.style.colorScheme = resolvedTheme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme === 'dark' ? '#0a1222' : '#f5f6f9')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme === 'dark' ? '#0a0a0a' : '#f5f5f5')
   }
 
   useEffect(() => {

@@ -1,6 +1,6 @@
-.frame { position: relative; flex: 1; min-height: 380px; background: var(--paper); overflow: hidden; border-radius: var(--radius-control); }
+.frame { position: relative; flex: 1; min-height: 380px; background: var(--paper); overflow: hidden; border-radius: var(--radius-nested); }
 .map { position: absolute; inset: 0; background: var(--paper); }
-.frame :global(.maplibregl-ctrl-group) { border-radius: var(--radius-control); background: var(--surface); box-shadow: var(--shadow-float); overflow: hidden; }
+.frame :global(.maplibregl-ctrl-group) { border-radius: var(--radius-nested); background: var(--surface); box-shadow: var(--shadow-float); overflow: hidden; }
 .frame :global(.maplibregl-ctrl-group button) { width: 44px; height: 44px; }
 .frame :global(.maplibregl-ctrl-group button + button) { border-top-color: var(--rule); }
 .frame :global(.maplibregl-ctrl-icon) { filter: var(--map-icon-filter); }
@@ -14,5 +14,5 @@
 .line { width: 16px; height: 3px; border-radius: 2px; background: var(--accent); }
 .toggle { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--ink); font-size: .875rem; }
 .toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.toggle:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.toggle:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-nested); }
 @media (max-width: 600px) { .frame { min-height: 340px; } }

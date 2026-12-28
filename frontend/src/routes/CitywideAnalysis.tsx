@@ -111,7 +111,7 @@ export function CitywideAnalysis() {
                     <LineChart data={completeDowntownYears} margin={{ top: 10, right: 4, bottom: 0, left: -22 }}>
                       <XAxis dataKey="year" stroke="var(--ink-2)" tickLine={false} axisLine={false} tick={{ fontSize: 12 }}/>
                       <YAxis stroke="var(--ink-2)" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={(value: number) => value >= 1000 ? `${value / 1000}k` : String(value)}/>
-                      <Tooltip contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--rule-strong)', borderRadius: 'var(--radius-control)', boxShadow: 'var(--shadow-float)' }}/>
+                      <Tooltip contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--rule-strong)', borderRadius: 'var(--radius-nested)', boxShadow: 'var(--shadow-float)' }}/>
                       <Line dataKey="downtownCollisions" name="Downtown" stroke="var(--accent)" strokeWidth={2} dot={false} isAnimationActive={false}/>
                       <Line dataKey="outerCollisions" name="Rest of Seattle" stroke="var(--ink-3)" strokeWidth={2} dot={false} isAnimationActive={false}/>
                     </LineChart>

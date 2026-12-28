@@ -1,5 +1,4 @@
-import '@fontsource-variable/jost/wght.css'
-import '@fontsource-variable/libre-franklin/wght.css'
+import '@fontsource-variable/geist/wght.css'
 import './styles/tokens.css'
 import './styles/global.css'
 import { StrictMode } from 'react'
