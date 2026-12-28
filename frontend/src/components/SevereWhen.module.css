@@ -21,3 +21,7 @@
   .cell { height: 34px; }
 }
 @media (forced-colors: active) { .cell { forced-color-adjust: none; } }
+@media (max-width: 360px) {
+  .grid { border-spacing: 1px; }
+  .grid thead th { font-size: .625rem; }
+}

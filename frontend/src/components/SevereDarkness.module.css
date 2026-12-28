@@ -22,5 +22,8 @@
   .chart { --plot: 160px; }
   .plot, .axis { gap: 2px; }
 }
-@media (max-width: 340px) { .axis { gap: 0; } }
+@media (max-width: 340px) {
+  .axis { gap: 0; }
+  .axis span { font-size: .625rem; }
+}
 @media (forced-colors: active) { .plot + .axis span:not([data-emphasis]) { border-top-color: Canvas; } }

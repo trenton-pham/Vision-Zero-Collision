@@ -6,3 +6,5 @@
 .speed tbody td { color: var(--ink); }
 .speed tbody tr:last-child > * { border-bottom: 0; }
 .speed thead small { display: block; color: var(--ink-2); font-size: .6875rem; font-weight: 400; }
+.speed th + *, .speed td + td { padding-left: 8px; }
+@media (max-width: 360px) { .speed th, .speed td { font-size: .75rem; } }

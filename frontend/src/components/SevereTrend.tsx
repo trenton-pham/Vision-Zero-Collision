@@ -7,6 +7,8 @@ import { SevereCard } from './SevereCard'
 import styles from './SevereTrend.module.css'
 
 const MIN_LABEL_SPACING = 40
+// Closer than this, the last complete year's label runs into the partial year's.
+const MIN_YEAR_SPACING = 20
 const PAD = { top: 28, side: 28 }
 const PLOT = { narrow: 84, wide: 200 }
 const WIDE = 400
@@ -22,6 +24,7 @@ function MiniLine({ title, color, rows, showAxis, dataAsOf }: { title: string; c
   const right = hasPartial ? 64 : PAD.side
   const span = width - PAD.side - right
   const step = Math.max(1, Math.ceil(MIN_LABEL_SPACING / (rows.length > 1 ? span / (rows.length - 1) : span)))
+  const crowded = hasPartial && rows.length > 1 && span / (rows.length - 1) < MIN_YEAR_SPACING
   const max = Math.max(1, ...rows.map((row) => row.value)) * 1.1
   const x = (index: number) => PAD.side + (rows.length > 1 ? (index / (rows.length - 1)) * span : span / 2)
   const y = (value: number) => PAD.top + plot - (value / max) * plot
@@ -45,7 +48,7 @@ function MiniLine({ title, color, rows, showAxis, dataAsOf }: { title: string; c
             {row.partial
               ? <text x={x(index) + 10} y={y(row.value) - 12} fill="var(--ink)" fontSize={11} fontWeight={500}>{integer.format(row.value)}<tspan x={x(index) + 10} dy={13} fill="var(--ink-2)" fontWeight={400}>{partialCoverage(row.year, dataAsOf)}</tspan></text>
               : labeled(index) && <text x={x(index)} y={y(row.value) - 10} textAnchor="middle" fill="var(--ink)" fontSize={11} fontWeight={500}>{integer.format(row.value)}</text>}
-            {showAxis && (row.partial || labeled(index)) && <text x={row.partial && step > 1 ? x(index) - 4 : x(index)} y={PAD.top + plot + 20} textAnchor={row.partial && step > 1 ? 'start' : 'middle'} fill="var(--ink-2)" fontSize={12}>{row.year}</text>}
+            {showAxis && (row.partial || (labeled(index) && !(crowded && index === lastComplete))) && <text x={row.partial && step > 1 ? x(index) - 4 : x(index)} y={PAD.top + plot + 20} textAnchor={row.partial && step > 1 ? 'start' : 'middle'} fill="var(--ink-2)" fontSize={12}>{row.year}</text>}
           </g>)}
         </svg>
       </div>

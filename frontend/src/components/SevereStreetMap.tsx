@@ -60,8 +60,8 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
       </div>
       {!failed && <div className={styles.footer}>
         <div className={styles.legend}>
-          <span><i className={styles.dot}/>Severe collision</span>
-          {network && <span><i className={styles.line}/>High Injury Network 2026</span>}
+          <span><i className={styles.dot} style={{ background: tokens.ink, borderColor: tokens.surface }}/>Severe collision</span>
+          {network && <span><i className={styles.line} style={{ background: tokens.network }}/>High Injury Network 2026</span>}
         </div>
         {network && <label className={styles.toggle} htmlFor={checkboxId}>
           <input id={checkboxId} type="checkbox" checked={showNetwork} onChange={(event) => setShowNetwork(event.target.checked)}/>

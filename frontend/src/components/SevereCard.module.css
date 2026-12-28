@@ -27,6 +27,6 @@
   .tables th, .tables td { padding: 10px 4px; font-size: .75rem; }
 }
 @media (forced-colors: active) {
-  .body { --ink: CanvasText; --rule-strong: GrayText; --network: GrayText; --surface: Canvas; }
+  .body { --ink: CanvasText; --ink-2: CanvasText; --ink-3: CanvasText; --rule-strong: GrayText; --network: GrayText; --surface: Canvas; }
   .body i { forced-color-adjust: none; }
 }

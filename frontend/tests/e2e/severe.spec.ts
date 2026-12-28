@@ -267,6 +267,24 @@ test('only a partial end year has a dashed slider handle', async ({ page }) => {
   expect(await border()).toBe('dashed')
 })
 
+test('chart labels stay apart on the smallest phones', async ({ page }) => {
+  for (const width of [320, 341, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/severe?start=2015&end=2026')
+    await expect(streetTable(page)).toBeVisible()
+    const overlaps = await page.locator('main').evaluate((main) => {
+      const text = (node: Element) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect() }
+      return ['table thead th[scope="col"]', 'svg text', '[aria-label^="Severe collisions by month and light"] > div:last-of-type > span'].flatMap((selector) => {
+        const boxes = [...main.querySelectorAll(selector)].filter((node) => node.textContent?.trim() && !node.querySelector('button, .sr-only') && node.getClientRects().length).map((node) => ({ text: node.textContent, box: text(node) }))
+        return boxes.flatMap((a, index) => boxes.slice(index + 1)
+          .filter((b) => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom)
+          .map((b) => `${a.text} / ${b.text}`))
+      })
+    })
+    expect(overlaps, `${width}px`).toEqual([])
+  }
+})
+
 test('trend labels never overlap', async ({ page }) => {
   for (const range of ['start=2015&end=2026', 'start=2021&end=2026', 'start=2015&end=2025']) {
     await page.goto(`/severe?${range}`)
@@ -569,4 +587,15 @@ test('bars stay visible in forced colors', async ({ page }) => {
   const fills = await page.locator('main section i[style]').evaluateAll((items) => items.map((item) => getComputedStyle(item)).filter((style) => style.backgroundImage === 'none').map((style) => style.backgroundColor))
   expect(fills.length).toBeGreaterThan(40)
   expect(fills.filter((fill) => fill === canvas)).toEqual([])
+})
+
+test('the trend chart follows the forced palette, not the app theme', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('scd-theme', 'dark'))
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'light' })
+  await page.goto('/severe?start=2015&end=2025')
+  const charts = page.getByRole('img', { name: /^Two line charts per year/ })
+  await expect(charts.locator('svg text').first()).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const colors = await charts.evaluate((chart) => [...chart.querySelectorAll('svg text, svg path')].map((item) => { const style = getComputedStyle(item); return item.tagName === 'path' ? style.stroke : style.fill }))
+  expect([...new Set(colors)]).toEqual(['rgb(0, 0, 0)'])
 })
