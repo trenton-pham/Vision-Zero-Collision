@@ -5,11 +5,12 @@
 .button { composes: button from '../styles/controls.module.css'; }
 .recent { composes: button; grid-area: recent; }
 .reset { composes: button; grid-area: reset; }
+.control > * { min-width: 0; }
 .control .slider { grid-area: slider; }
 .thumb::before { content: attr(aria-valuetext); position: absolute; z-index: 1; bottom: 16px; left: 50%; padding: 4px 8px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 500 .75rem/1.35 var(--font-ui); white-space: nowrap; transform: translateX(-50%); pointer-events: none; opacity: 0; }
-.slider:active .thumb:focus::before, .thumb:focus-visible::before { opacity: 1; }
+.thumb:focus::before { opacity: 1; }
 @media (max-width: 760px) {
-  .control { grid-template: 'slider slider' 'from through' 'recent reset' / 1fr 1fr; }
+  .control { grid-template: 'slider slider' 'from through' 'recent reset' / minmax(0, 1fr) minmax(0, 1fr); }
   .control .slider { width: calc(100% - 56px); margin-inline: 28px; }
 }
 @media (max-width: 600px) { .control { padding-inline: 16px; } }

@@ -177,6 +177,9 @@ export function NeighborhoodExplorer() {
       : panelReady && activeQuery.data ? 'unavailable'
       : 'loading')
   const comparison = activeQuery.data?.comparison
+  // Known before the statistics load, so the trend heading keeps its height.
+  const comparable = comparison ? comparison.status === 'available'
+    : meta.availableYears.filter((year) => year >= state.startYear && year <= state.endYear && !meta.partialYears.includes(year)).length >= 6
   const coverageWarnings = partialYearWarnings(meta, state.startYear, state.endYear)
   const { from, through } = state.trendRange
   const narrowed = from !== state.trendBounds.from || through !== state.trendBounds.through
@@ -202,9 +205,7 @@ export function NeighborhoodExplorer() {
     <div className={styles.page}>
       <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       <section className={styles.command} aria-label="Neighborhood controls">
-        <div className={styles.title}>
-          <h1>Neighborhood Explorer</h1>
-        </div>
+        <h1>Neighborhood Explorer</h1>
         <NeighborhoodPicker neighborhoods={geo.data} selectedIds={neighborhoods} onSelect={(id) => {
           const feature = geo.data?.features.find((item) => item.properties.id === id)
           selectManually(id, feature?.properties.name)
@@ -270,16 +271,16 @@ export function NeighborhoodExplorer() {
             </div>
           </div>
           {(comparison || activeQuery.isLoading) && <div className={styles.comparison} aria-busy={activeQuery.isLoading}>
-            {comparison?.status === 'insufficient_years' ? <>
+            {!comparable ? <>
               <p>Trend comparison · {state.startYear}–{state.endYear}</p>
               <p className={styles.unavailable}>Needs six complete years</p>
             </> : <>
-              <p>{comparison ? `${yearSpan(comparison.firstPeriod.years)} vs ${yearSpan(comparison.lastPeriod.years)}, yearly averages` : 'Loading trend comparison'}</p>
+              <p>{comparison?.status === 'available' ? `${yearSpan(comparison.firstPeriod.years)} vs ${yearSpan(comparison.lastPeriod.years)}, yearly averages` : 'Loading trend comparison'}</p>
               <div><strong data-statistic>{signedPercent(comparison?.collisionChangePercent ?? null)}</strong> <span>collisions</span></div>
               <div><strong data-statistic>{signedPercent(comparison?.severityChangePercent ?? null)}</strong> <span>burden</span></div>
             </>}
           </div>}
-          {comparison?.status !== 'insufficient_years' && <p className={styles.caution}>Fewer minor crashes are recorded citywide than in 2015, so a fall in collisions does not show by itself that streets became safer.</p>}
+          {comparable && (comparison || activeQuery.isLoading) && <p className={styles.caution}>Fewer minor crashes are recorded citywide than in 2015, so a fall in collisions does not show by itself that streets became safer.</p>}
         </div>
         {(grain !== 'weekly' || weekly.data?.monthPrecision) && <TrendRangeControl
           bounds={state.trendBounds} range={state.trendRange} onChange={state.setTrendRange}

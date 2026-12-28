@@ -159,15 +159,69 @@ test('dragging a chart month shows the month above the handle', async ({ page })
   await thumb.scrollIntoViewIfNeeded()
   const label = () => thumb.evaluate((element) => {
     const { content, opacity } = getComputedStyle(element, '::before')
-    return { content, opacity }
+    return { opacity, matches: content === `"${element.getAttribute('aria-valuetext')}"` }
   })
   expect((await label()).opacity).toBe('0')
   const box = (await thumb.boundingBox())!
   await page.mouse.move(box.x, box.y + box.height / 2)
   await page.mouse.down()
   await page.mouse.move(box.x - 60, box.y + box.height / 2, { steps: 5 })
-  expect(await label()).toEqual({ content: `"${await thumb.getAttribute('aria-valuetext')}"`, opacity: '1' })
+  expect(await label()).toEqual({ opacity: '1', matches: true })
   await page.screenshot({ path: test.info().outputPath('bubble.png') })
   await page.mouse.up()
   await expect(page).toHaveURL(/trendThrough=/)
+  const dragged = await thumb.getAttribute('aria-valuetext')
+  await page.keyboard.press('ArrowLeft')
+  await expect(thumb).not.toHaveAttribute('aria-valuetext', dragged!)
+  expect(await label()).toEqual({ opacity: '1', matches: true })
+})
+
+test('the trend heading keeps its height while statistics load', async ({ page }) => {
+  await page.goto('/neighborhoods?start=2021&end=2025')
+  const controls = page.getByRole('group', { name: 'Chart date range' })
+  await expect(page.getByText('Needs six complete years')).toBeVisible()
+  const top = async () => controls.evaluate((element) => element.getBoundingClientRect().top - element.parentElement!.getBoundingClientRect().top)
+  const before = await top()
+  let release: () => void = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/neighborhoods/ballard.json', async (route) => { await held; await route.continue() })
+  const picker = page.getByRole('combobox', { name: 'Neighborhood', exact: true })
+  await picker.fill('Ballard')
+  await picker.press('Enter')
+  await expect(page.getByRole('complementary', { name: 'Selected neighborhood context' })).toHaveAttribute('aria-busy', 'true')
+  expect(await top()).toBeCloseTo(before, 0)
+  release()
+  await expect(page.getByRole('complementary', { name: 'Selected neighborhood context' })).toHaveAttribute('aria-busy', 'false')
+  expect(await top()).toBeCloseTo(before, 0)
+})
+
+test('the title and search keep their room at tablet widths', async ({ page }) => {
+  await page.goto('/neighborhoods?neighborhood=ballard')
+  await expect(page.getByRole('button', { name: 'Remove Ballard' })).toBeVisible()
+  for (const width of [601, 700, 760, 768, 900, 960, 961]) {
+    await page.setViewportSize({ width, height: 900 })
+    const room = await page.evaluate(() => {
+      const input = document.querySelector('main input[role=combobox]')!
+      const title = document.createRange()
+      title.selectNodeContents(document.querySelector('main h1')!)
+      const text = title.getBoundingClientRect(), search = input.parentElement!.getBoundingClientRect()
+      return { search: input.clientWidth, overlap: text.right > search.left && text.bottom > search.top }
+    })
+    expect(room.overlap, `title at ${width}`).toBe(false)
+    expect(room.search, `search at ${width}`).toBeGreaterThan(200)
+  }
+})
+
+test('month controls show their full text at phone widths', async ({ page }) => {
+  await page.goto('/neighborhoods')
+  const controls = page.getByRole('group', { name: 'Chart date range' })
+  await expect(controls).toBeVisible()
+  for (const width of [320, 390, 600]) {
+    await page.setViewportSize({ width, height: 844 })
+    const cut = await controls.evaluate((group) => {
+      const right = group.getBoundingClientRect().right
+      return [...group.querySelectorAll('select, button')].filter((control) => control.scrollWidth > control.clientWidth + 1 || control.getBoundingClientRect().right > right).length
+    })
+    expect(cut, `controls cut off at ${width}`).toBe(0)
+  }
 })
