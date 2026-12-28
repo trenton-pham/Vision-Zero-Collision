@@ -14,6 +14,7 @@ export type MapTokens = {
   accent: string
   network: string
   ramp: string[]
+  countRamp: string[]
 }
 
 export function readMapTokens(): MapTokens {
@@ -31,6 +32,7 @@ export function readMapTokens(): MapTokens {
     accent: token('--accent'),
     network: token('--network'),
     ramp: Array.from({ length: RAMP_STEPS }, (_, step) => token(`--ramp-${step + 1}`)),
+    countRamp: Array.from({ length: RAMP_STEPS }, (_, step) => token(`--count-${step + 1}`)),
   }
 }
 
@@ -72,8 +74,8 @@ export function basemapStyle(tokens: MapTokens): StyleSpecification {
   }
 }
 
-export function rampFill(tokens: MapTokens): ExpressionSpecification {
-  return ['step', ['coalesce', ['feature-state', 'step'], 0], tokens.ramp[0], ...tokens.ramp.slice(1).flatMap((color, index) => [index + 1, color])] as ExpressionSpecification
+export function rampFill(colors: string[]): ExpressionSpecification {
+  return ['step', ['coalesce', ['feature-state', 'step'], 0], colors[0], ...colors.slice(1).flatMap((color, index) => [index + 1, color])] as ExpressionSpecification
 }
 
 export function geometryBounds(geometries: Geometry[]): LngLatBoundsLike | null {

@@ -67,7 +67,7 @@ test('combined selection has accessible controls and fits desktop and mobile', a
     if (await details.getAttribute('open') === null) await details.locator(':scope > summary').click()
     const widths = await details.evaluate((element) => ({
       details: element.getBoundingClientRect().width,
-      inspector: element.closest('aside')?.getBoundingClientRect().width ?? 0,
+      inspector: element.parentElement!.clientWidth - 2 * parseFloat(getComputedStyle(element.parentElement!).paddingLeft),
     }))
     expect(widths.inspector - widths.details).toBeLessThanOrEqual(2)
   }
@@ -112,6 +112,62 @@ test('changing trend interval or metric preserves a manually panned map', async 
   const metric = page.getByRole('combobox', { name: 'Map metric', exact: true })
   await metric.selectOption('fatalities')
   await expect.poll(() => mapDiffers(page, panned)).toBe(true)
-  await metric.selectOption('collisionCount')
+  await metric.selectOption('totalSeverity')
   await expect.poll(() => mapMatches(page, panned)).toBe(true)
+})
+
+test('selecting many neighborhoods keeps the map in place and the page within its width', async ({ page }) => {
+  await page.goto('/neighborhoods')
+  const map = page.locator('.maplibregl-map')
+  await expect(map).toBeVisible()
+  const before = (await map.boundingBox())!.y
+  const picker = page.getByRole('combobox', { name: 'Neighborhood', exact: true })
+  const names = ['Ballard', 'Broadview', 'Fremont', 'Georgetown', 'Greenwood', 'Interbay', 'Roosevelt', 'Wallingford']
+  for (const name of names) {
+    await picker.fill(name)
+    await picker.press('Enter')
+    await expect(page.getByRole('button', { name: `Remove ${name}` })).toBeAttached()
+  }
+  await picker.press('Escape')
+  await expect(page.getByRole('heading', { name: '8 neighborhoods combined' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Clear neighborhood selection' })).toBeInViewport()
+  expect((await map.boundingBox())!.y).toBeCloseTo(before, 0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
+})
+
+test('only the severity burden map uses the severity colors', async ({ page }) => {
+  await page.goto('/neighborhoods')
+  const scale = page.getByRole('img', { name: /^Neighborhood map scale/ })
+  const gray = () => scale.locator('li').evaluateAll((steps) => steps.map((step) => {
+    const [red, green, blue] = getComputedStyle(step).backgroundColor.match(/\d+/g)!
+    return red === green && green === blue
+  }))
+  await expect(page.getByRole('combobox', { name: 'Map metric' })).toHaveValue('totalSeverity')
+  await expect(scale).toContainText('Severity burden')
+  expect(await gray()).toEqual(Array(6).fill(false))
+  for (const [metric, label] of [['collisionCount', 'Collisions'], ['pedestrianCollisions', 'Pedestrian-involved'], ['fatalities', 'Fatalities']] as const) {
+    await page.getByRole('combobox', { name: 'Map metric' }).selectOption(metric)
+    await expect(scale).toContainText(label)
+    expect(await gray()).toEqual(Array(6).fill(true))
+    await expect(page.getByRole('region', { name: /^Severity ramp/ })).toHaveCount(0)
+  }
+})
+
+test('dragging a chart month shows the month above the handle', async ({ page }) => {
+  await page.goto('/neighborhoods')
+  const thumb = page.getByRole('slider', { name: 'Chart end month' })
+  await thumb.scrollIntoViewIfNeeded()
+  const label = () => thumb.evaluate((element) => {
+    const { content, opacity } = getComputedStyle(element, '::before')
+    return { content, opacity }
+  })
+  expect((await label()).opacity).toBe('0')
+  const box = (await thumb.boundingBox())!
+  await page.mouse.move(box.x, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x - 60, box.y + box.height / 2, { steps: 5 })
+  expect(await label()).toEqual({ content: `"${await thumb.getAttribute('aria-valuetext')}"`, opacity: '1' })
+  await page.screenshot({ path: test.info().outputPath('bubble.png') })
+  await page.mouse.up()
+  await expect(page).toHaveURL(/trendThrough=/)
 })

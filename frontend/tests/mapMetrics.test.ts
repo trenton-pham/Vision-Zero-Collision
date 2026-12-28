@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RAMP_STEPS, sqrtRampStep, sqrtRampStepFloor } from '../src/lib/mapMetrics'
+import { MAP_METRICS, parseMapMetric, RAMP_STEPS, rampScale, sqrtRampStep, sqrtRampStepFloor } from '../src/lib/mapMetrics'
 
 describe('ramp step', () => {
   it('puts zero and empty maps on the first step and the maximum on the last', () => {
@@ -23,4 +23,9 @@ describe('ramp step', () => {
       }
     }
   })
+})
+
+it('opens on severity burden and keeps the severity colors for it alone', () => {
+  expect(parseMapMetric(null)).toBe('totalSeverity')
+  expect(MAP_METRICS.map(([key]) => key).filter((key) => rampScale(key) === 'severity')).toEqual(['totalSeverity'])
 })

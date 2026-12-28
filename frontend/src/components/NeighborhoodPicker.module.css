@@ -1,5 +1,6 @@
-.root { position: relative; z-index: 500; }
-.root > label { display: block; margin-bottom: 7px; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); }
+.root { display: contents; }
+.search { position: relative; z-index: 500; }
+.search > label { display: block; margin-bottom: 7px; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); }
 .inputWrap { height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-control); background: var(--surface); display: flex; align-items: center; }
 .inputWrap:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
 .inputWrap:not(:focus-within):hover { border-color: var(--ink); }
@@ -31,7 +32,11 @@
   }
 }
 
-.search { position: relative; }
-.selections { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; list-style: none; padding: 0; margin: 8px 0 0; }
+/* One fixed row, so selecting neighborhoods never moves the map. */
+.selections { order: 1; grid-column: 1 / -1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 8px; }
+.selections p { margin: 0; color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
+.selections ul { min-width: 0; margin: -6px; padding: 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; list-style: none; }
+.selections li { flex: none; }
+.chip { composes: button from '../styles/controls.module.css'; white-space: nowrap; }
 .chipIcon { width: 14px; height: 14px; }
-.chip { composes: button from '../styles/controls.module.css'; }
+@media (max-width: 600px) { .search > label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } }

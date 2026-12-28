@@ -1,72 +1,65 @@
 .page { composes: page from '../styles/controls.module.css'; --workspace-min-height: 640px; }
-.command { display: grid; grid-template-columns: minmax(250px, 1fr) minmax(240px, 360px) 190px; gap: 20px; align-items: end; margin-bottom: 24px; }
+.command { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px) 190px; gap: 12px 16px; align-items: end; margin-bottom: 12px; }
 .command h1 { margin: 0; font: 600 2.25rem/1.1 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
-.trendHead h2 { margin: 0; font: 600 1.5rem/1.1 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
-.command p, .trendTitle p { margin: 8px 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.5; }
 .metricSelect { color: var(--ink-2); font: 500 .8125rem/1.4 var(--font-ui); }
 .select { composes: select from '../styles/controls.module.css'; width: 100%; margin-top: 8px; }
-.workspacePending { min-height: var(--workspace-min-height); }
+.workspacePending, .workspace { min-height: var(--workspace-min-height); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; }
+.mapPanel { composes: card from '../styles/controls.module.css'; min-width: 0; display: grid; overflow: hidden; container-type: inline-size; }
 .mapFallback { min-height: 560px; }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 350px; align-items: stretch; }
-.mapPanel { min-width: 0; display: grid; border: 1px solid var(--rule); border-radius: var(--radius-card) 0 0 var(--radius-card); overflow: hidden; background: var(--surface); grid-template-rows: 44px minmax(0, 1fr); }
-.panelLabel { border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; color: var(--ink-2); font-size: .75rem; }
-.panelLabel strong { color: var(--ink); font-weight: 500; }
-.inspector { border: 1px solid var(--rule); border-left: 0; border-radius: 0 var(--radius-card) var(--radius-card) 0; overflow: hidden; background: var(--surface); box-shadow: var(--shadow-rest); min-height: var(--workspace-min-height); }
-.inspectorHead { padding: 20px; }
-.inspectorHead h2 { margin: 0; font: 600 1.75rem/1.1 var(--font-display); text-wrap: balance; overflow-wrap: anywhere; }
-.inspectorHead p { margin: 8px 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
-.warning { min-height: 64px; padding: 12px 16px; border-block: 1px solid var(--rule); background: var(--sunk); color: var(--ink-2); font-size: .8125rem; line-height: 1.5; }
-.primaryBurden { min-height: 114px; padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 8px 16px; border-block: 1px solid var(--rule); background: var(--sunk); }
-.primaryBurden > span { grid-column: 1 / -1; color: var(--ink-2); font: 500 .75rem/1.35 var(--font-ui); }
-.primaryBurden strong { color: var(--ink); font: 600 2.5rem/1 var(--font-ui); font-variant-numeric: tabular-nums; }
-.primaryBurden small { align-self: end; color: var(--ink-2); font-size: .8125rem; line-height: 1.5; text-align: right; }
+.inspector { composes: card from '../styles/controls.module.css'; min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.inspectorHead h2 { margin: 0; font: 600 1.5rem/1.15 var(--font-display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.inspectorHead p { margin: 6px 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
+.primaryBurden { display: grid; gap: 6px; color: var(--ink-2); font: 500 .75rem/1.35 var(--font-ui); }
+.primaryBurden strong { color: var(--ink); font: 600 3rem/1.05 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.primaryBurden small { font: 400 .875rem/1.4 var(--font-ui); }
+.warning { margin: 0; padding: 10px 14px; border-radius: var(--radius-nested); background: var(--sunk); color: var(--ink-2); font-size: .8125rem; line-height: 1.5; }
 .inspectorDetails { scroll-margin-top: 150px; }
-.inspectorDetails dl { margin: 8px 16px; }
-@media (max-width: 760px) { .inspectorDetails dl { margin-inline: 8px; } .inspectorDetails dl > div { padding-inline: 12px; } }
-.inspectorDetails summary { min-height: 44px; padding: 12px 16px; cursor: pointer; font-size: .875rem; color: var(--ink-2); }
-.methodNote { padding: 16px; color: var(--ink-2); font-size: .8125rem; line-height: 1.6; }
-.methodNote p { margin: 0 0 12px; }
-details.methodNote { padding: 0 16px; }
-details.methodNote > summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
-.trendSection { composes: card from '../styles/controls.module.css'; margin-top: 24px; overflow: hidden; }
-.trendHead { padding: 20px; display: flex; justify-content: space-between; align-items: start; gap: 24px; border-bottom: 1px solid var(--rule); }
-.trendTitle { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.inspector summary { min-height: 44px; padding: 12px 0; color: var(--ink-2); font-size: .875rem; cursor: pointer; }
+.measures { margin-block: auto -8px; }
+.measures p, .methodNote { color: var(--ink-2); font-size: .8125rem; line-height: 1.6; }
+.measures p { margin: 0 0 12px; }
+.methodNote { margin: 0; padding: 16px 24px; }
+.trendSection { composes: card from '../styles/controls.module.css'; margin-top: 16px; overflow: hidden; }
+.trendHead { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; border-bottom: 1px solid var(--rule); }
+.trendHead h2 { margin: 0; font: 600 1.25rem/1.2 var(--font-display); letter-spacing: -.02em; }
+.trendHead p { margin: 6px 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
 .trendBody { min-height: 320px; }
-.grainControl { composes: segmented from '../styles/controls.module.css'; flex: 0 0 auto; }
+.grainControl { composes: segmented from '../styles/controls.module.css'; margin-top: 14px; }
 .grain { composes: segment from '../styles/controls.module.css'; }
-.comparison { max-width: 390px; display: grid; grid-template-columns: repeat(2, auto); gap: 8px 16px; text-align: right; font-size: .875rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
-.comparison span { grid-column: 1 / -1; color: var(--ink-2); font-size: .75rem; }
-.comparison strong { color: var(--ink); font-weight: 600; }
-@media (max-width: 1200px) { .command { grid-template-columns: 1fr 1fr; } .metricSelect { grid-column: 2; } }
+.comparison { display: grid; grid-template-columns: auto auto; align-content: start; gap: 0 36px; text-align: right; color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
+.trendHead .comparison p { grid-column: 1 / -1; margin: 0 0 16px; font-size: .8125rem; }
+.trendHead .comparison .unavailable { margin: 0; color: var(--ink); font: 600 1.25rem/1.2 var(--font-display); }
+.comparison strong { display: block; color: var(--ink); font: 600 2rem/1.15 var(--font-display); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.trendHead .caution { grid-column: 1 / -1; max-width: 80ch; margin: 0; font-size: .8125rem; line-height: 1.5; }
+@media (min-width: 961px) { .inspectorDetails > summary { display: none; } }
+@media (max-width: 1200px) { .page { --workspace-min-height: 664px; } .workspace { grid-template-columns: minmax(0, 1fr) 320px; } }
 @media (max-width: 960px) {
-  .workspace { display: flex; flex-direction: column; gap: 20px; }
-  .workspacePending { min-height: 819px; }
-  .inspector { order: -1; min-height: 0; border-left: 1px solid var(--rule); border-radius: var(--radius-card); display: grid; grid-template-columns: 1fr 1fr; }
-  .mapPanel { border-radius: var(--radius-card); }
-  .inspectorHead { padding: 16px; }
-  .inspectorHead h2 { font-size: 1.5rem; }
-  .inspectorHead p { font-size: .8125rem; }
-  .valuePanel { display: flex; align-items: stretch; }
-  .primaryBurden { width: 100%; min-height: 146px; grid-template-columns: 1fr; padding: 16px; border-block: 0; border-left: 1px solid var(--rule); }
-  .primaryBurden small { text-align: left; }
-  .inspectorDetails { grid-column: 1 / -1; border-top: 1px solid var(--rule); }
-  .inspector > :global([role="alert"]) { grid-column: 1 / -1; }
-  .trendHead { flex-wrap: wrap; }
-  .trendTitle { width: 100%; }
-  .comparison { text-align: left; }
+  .page { --workspace-min-height: 881px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .inspector { order: -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .inspector > :not(.inspectorHead, .primaryBurden) { grid-column: 1 / -1; }
+  .measures { margin-block: -12px -8px; }
 }
-@media (max-width: 760px) { .workspacePending { min-height: 649px; } .mapFallback { min-height: 390px; } }
+@media (max-width: 760px) {
+  .page { --workspace-min-height: 741px; }
+  .mapFallback { min-height: 420px; }
+  .command { grid-template-columns: minmax(0, 1fr) 190px; }
+  .command h1 { grid-column: 1 / -1; }
+  .trendHead { grid-template-columns: minmax(0, 1fr); }
+  .comparison { justify-content: start; text-align: left; }
+  .trendHead .comparison p { margin-bottom: 8px; }
+}
 @media (max-width: 600px) {
-  .workspacePending { min-height: 670px; }
-  .inspector { grid-template-columns: minmax(0, 1fr); }
-  .primaryBurden { min-height: 0; grid-template-columns: 1fr auto; padding: 12px 16px; border-left: 0; border-top: 1px solid var(--rule); }
-  .command { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 20px; }
+  .page { --workspace-min-height: 764px; }
+  .command { grid-template-columns: minmax(0, 1fr); }
   .command h1 { font-size: 1.75rem; }
-  .metricSelect { grid-column: auto; }
-  .mapPanel { grid-template-rows: auto minmax(0, 1fr); }
+  .inspector { padding: 16px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .primaryBurden { grid-template-columns: 1fr auto; align-items: end; }
+  .primaryBurden > span { grid-column: 1 / -1; }
+  .primaryBurden strong { font-size: 2.5rem; }
   .trendHead { padding: 16px; }
-  .grainControl { width: 100%; }
+  .grainControl { display: flex; }
   .grain { flex: 1; }
-  .comparison { grid-template-columns: 1fr; }
-  .comparison span { grid-column: auto; }
+  .methodNote { padding-inline: 16px; }
 }

@@ -10,7 +10,13 @@ export const MAP_METRICS = [
 export type MapMetric = typeof MAP_METRICS[number][0]
 
 export function parseMapMetric(value: string | null): MapMetric {
-  return MAP_METRICS.find(([key]) => key === value)?.[0] ?? 'collisionCount'
+  return MAP_METRICS.find(([key]) => key === value)?.[0] ?? 'totalSeverity'
+}
+
+export type RampScale = 'severity' | 'count'
+
+export function rampScale(metric: MapMetric): RampScale {
+  return metric === 'totalSeverity' ? 'severity' : 'count'
 }
 
 export const RAMP_STEPS = 6

@@ -4,6 +4,7 @@ import { basemapLayers, geometryBounds, rampFill, type MapTokens } from '../src/
 const tokens = (prefix: string): MapTokens => ({
   paper: `${prefix}-paper`, sunk: `${prefix}-sunk`, surface: `${prefix}-surface`, rule: `${prefix}-rule`, ruleStrong: `${prefix}-rule-strong`, ink: `${prefix}-ink`,
   ink2: `${prefix}-ink-2`, ink3: `${prefix}-ink-3`, accent: `${prefix}-accent`, network: `${prefix}-network`, ramp: [1, 2, 3, 4, 5, 6].map((step) => `${prefix}-ramp-${step}`),
+  countRamp: [1, 2, 3, 4, 5, 6].map((step) => `${prefix}-count-${step}`),
 })
 
 describe('map style', () => {
@@ -15,7 +16,7 @@ describe('map style', () => {
   })
 
   it('maps each ramp step held in feature state to its ramp color', () => {
-    expect(rampFill(tokens('t'))).toEqual(['step', ['coalesce', ['feature-state', 'step'], 0], 't-ramp-1', 1, 't-ramp-2', 2, 't-ramp-3', 3, 't-ramp-4', 4, 't-ramp-5', 5, 't-ramp-6'])
+    expect(rampFill(tokens('t').ramp)).toEqual(['step', ['coalesce', ['feature-state', 'step'], 0], 't-ramp-1', 1, 't-ramp-2', 2, 't-ramp-3', 3, 't-ramp-4', 4, 't-ramp-5', 5, 't-ramp-6'])
   })
 
   it('bounds polygons and multipolygons together', () => {
