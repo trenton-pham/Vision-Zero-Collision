@@ -1,0 +1,29 @@
+/* Vite copies this file into every route that composes from it. The layer keeps route overrides on top in any load order. */
+@layer controls {
+.page { width: 100%; max-width: 1328px; min-height: 100%; margin-inline: auto; padding: 8px 24px 64px; }
+.card { border: 1px solid var(--rule); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-rest); }
+
+.button, .select { min-height: 44px; padding: 0 16px; border: 1px solid var(--rule-strong); border-radius: var(--radius-control); background-color: var(--surface); color: var(--ink); font: 500 .875rem/1.25 var(--font-ui); cursor: pointer; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.button:disabled { border-color: var(--rule); background-color: transparent; color: var(--ink-3); cursor: default; }
+/* #808080 has at least 3:1 contrast on both surfaces, and a data URI cannot read a token. */
+.select { padding-right: 38px; appearance: none; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23808080' stroke-width='1.6'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 15px center; }
+
+.segmented { max-width: 100%; padding: 3px; display: inline-flex; gap: 2px; border: 1px solid var(--rule-strong); border-radius: calc(var(--radius-control) + 4px); background: var(--surface); }
+.segment { min-height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--ink-2); font: 500 .875rem/1.25 var(--font-ui); white-space: nowrap; cursor: pointer; }
+
+@media (hover: hover) and (pointer: fine) {
+  .button:where(:not(:disabled):hover), .select:where(:hover), :where(label:hover) > .pill { border-color: var(--ink); background-color: var(--sunk); }
+  .segment:hover, label:hover > .segment { background: var(--accent-soft); color: var(--ink); }
+}
+.pill { composes: button; }
+label > input:checked + .pill { border-color: var(--ink); background-color: var(--ink); color: var(--paper); }
+.segment:is([aria-pressed='true'], [aria-selected='true']), label > input:checked + .segment { background: var(--ink); color: var(--paper); }
+input:focus-visible + .pill { outline: 2px solid var(--focus); outline-offset: 3px; }
+.segment:focus-visible, input:focus-visible + .segment { outline: 2px solid currentColor; outline-offset: -5px; }
+@media (forced-colors: active) {
+  .segment:is([aria-pressed='true'], [aria-selected='true']), label > input:checked + :is(.segment, .pill) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media (max-width: 900px) { .page { padding-top: 20px; } }
+@media (max-width: 600px) { .page { padding: 16px 16px 48px; } }
+}

@@ -6,7 +6,7 @@ export function LoadingState({ label = 'Loading collisions' }: { label?: string 
 }
 
 export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => void }) {
-  return <div className={`${styles.state} ${styles.error}`} role="alert"><AlertIcon/><strong>Could not load the data</strong><span>{error.message}</span>{onRetry && <button type="button" onClick={onRetry}>Try again</button>}</div>
+  return <div className={styles.state} role="alert"><AlertIcon/><strong>Could not load the data</strong><span>{error.message}</span>{onRetry && <button type="button" className={styles.retry} onClick={onRetry}>Try again</button>}</div>
 }
 
 export function EmptyState({ title, body }: { title: string; body: string }) {
