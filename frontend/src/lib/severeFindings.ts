@@ -1,5 +1,5 @@
 import type { ModeCounts, SevereAnalysis } from './contracts'
-import { integer, yearSpan } from './format'
+import { integer, receivedThrough, yearSpan } from './format'
 
 export type SevereMode = keyof ModeCounts
 export const SEVERE_MODES: readonly SevereMode[] = ['walking', 'biking', 'motor']
@@ -134,7 +134,7 @@ export function whenFinding(grid: TimeGrid, unknownHour: number, mode: SevereMod
 
 export function partialCoverage(year: number, dataAsOf: string) {
   if (year !== Number(dataAsOf.slice(0, 4))) return 'Partial'
-  return `Jan–${new Date(`${dataAsOf}T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}`
+  return `to ${receivedThrough(dataAsOf)}`
 }
 
 type AnnualRow = SevereAnalysis['annual'][number]
