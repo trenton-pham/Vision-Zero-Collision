@@ -63,16 +63,16 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
           </NavLink>
           <nav className={styles.nav}>
             <NavLink end aria-label="Overview" title="Overview" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`} to="/">
-              <span className={styles.navIcon}><OverviewIcon/></span><span>Overview</span>
+              <OverviewIcon/><span>Overview</span>
             </NavLink>
             <NavLink aria-label="Neighborhood Explorer" title="Neighborhood Explorer" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`} to="/neighborhoods">
-              <span className={styles.navIcon}><MapIcon/></span><span>Neighborhoods</span>
+              <MapIcon/><span>Neighborhoods</span>
             </NavLink>
             <NavLink aria-label="Citywide Analysis" title="Citywide Analysis" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`} to="/citywide">
-              <span className={styles.navIcon}><AnalysisIcon/></span><span>Citywide</span>
+              <AnalysisIcon/><span>Citywide</span>
             </NavLink>
             <NavLink title="Serious and fatal collisions" className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`} to="/severe">
-              <span className={styles.navIcon}><SevereIcon/></span><span>Serious &amp; fatal</span>
+              <SevereIcon/><span>Serious &amp; fatal</span>
             </NavLink>
           </nav>
           {dataAsOf && <section className={styles.widget} aria-label="Collision density">
@@ -85,9 +85,9 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
             {partialYears.length > 0 && <span className={styles.widgetNote}>{partialYears.join(', ')} is partial and left out of comparisons</span>}
           </section>
           <section className={styles.widget} aria-label="Severity ramp, lower to higher burden">
-            <span className="readout-label">Severity ramp</span>
+            <span className="readout-label">Severity burden</span>
             <ol className={styles.ramp} aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((step) => <li key={step} style={{ background: `var(--ramp-${step})` }}/>)}</ol>
-            <div className={styles.rampEnds} aria-hidden="true"><span>Lower burden</span><span>Higher</span></div>
+            <div className={styles.rampEnds} aria-hidden="true"><span>Lower</span><span>Higher</span></div>
           </section>
         </aside>
         <header className={styles.header}>
@@ -100,7 +100,7 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
           </nav>
           <label className={styles.themeControl}>
             <span>Appearance</span>
-            <select value={theme} onChange={(event) => {
+            <select className={styles.select} value={theme} onChange={(event) => {
               const value = event.target.value
               if (value === 'system' || value === 'light' || value === 'dark') setTheme(value)
             }}>
