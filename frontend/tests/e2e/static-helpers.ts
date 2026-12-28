@@ -37,11 +37,13 @@ export async function readMap(page: Page) {
     context.drawImage(image, 0, 0)
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
     let rampPixels = 0
+    let brightPixels = 0
     for (let index = 0; index < pixels.length; index += 4) {
       const [red = 0, green = 0, blue = 0] = [pixels[index], pixels[index + 1], pixels[index + 2]]
       if (red - blue > 30 && red >= green) rampPixels += 1
+      if (red > 120) brightPixels += 1
     }
-    return { image: data, rampPixels }
+    return { image: data, rampPixels, brightPixels }
   }, png)
 }
 

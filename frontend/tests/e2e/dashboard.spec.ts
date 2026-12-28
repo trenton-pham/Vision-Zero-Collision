@@ -67,15 +67,15 @@ test('heatmap scale waits for density data instead of showing an invalid range',
     await pending.promise
     await route.continue()
   })
-  await page.goto('/citywide?start=2025&end=2025')
+  await page.goto('/citywide?start=2025&end=2025&layer=heatmap')
   try {
     await expect(page.getByText('Loading citywide data', { exact: true })).toBeVisible()
-    await expect(page.getByText(/^≤.* collisions$/)).toHaveCount(0)
-    await expect(page.getByText(/^1–0 collisions$/)).toHaveCount(0)
+    await expect(page.getByText(/^\d+ collisions?$/)).toHaveCount(0)
   } finally {
     pending.release()
   }
-  await expect(page.getByText(/^≤[1-9]\d* collisions$/)).toBeVisible()
+  await expect(page.getByText('1 collision', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^[1-9]\d+ collisions$/)).toBeVisible()
 })
 
 test('citywide analysis exposes independent severity controls', async ({ page }) => {
@@ -104,28 +104,29 @@ test('citywide Canvas stays painted through layers, zoom, and data changes', asy
   const pageErrors: Error[] = []
   page.on('pageerror', (error) => pageErrors.push(error))
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/citywide?start=2025&end=2025')
+  await page.goto('/citywide?start=2025&end=2025&layer=heatmap')
   const map = await settledMap(page)
   const readCanvas = async () => {
-    const { image, rampPixels } = await readMap(page)
-    return { image, painted: rampPixels > 0, densityPainted: rampPixels > 500 }
+    const { image, brightPixels } = await readMap(page)
+    // In dark mode the basemap, labels, and controls alone give about 1,600 bright pixels.
+    return { image, painted: brightPixels > 2200 }
   }
-  await expect.poll(async () => (await readCanvas()).densityPainted).toBe(true)
+  await expect.poll(async () => (await readCanvas()).painted).toBe(true)
   const heatmap = await readCanvas()
   await page.getByRole('tab', { name: 'KDE density' }).click()
   await expect(page).toHaveURL(/layer=kde/)
   await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
-  await expect(page.getByText('Relative density (KDE)')).toBeVisible()
+  await expect(page.getByText('Higher density')).toBeVisible()
   await expect.poll(async () => {
     const density = await readCanvas()
-    return density.image !== heatmap.image
+    return density.painted && density.image !== heatmap.image
   }).toBe(true)
   const density = await readCanvas()
   await page.getByRole('tab', { name: 'Heatmap', exact: true }).click()
   await expect(page.getByRole('tab', { name: 'Heatmap', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect.poll(async () => {
     const restored = await readCanvas()
-    return restored.densityPainted && restored.image !== density.image
+    return restored.painted && restored.image !== density.image
   }).toBe(true)
   const beforeZoom = await readCanvas()
 

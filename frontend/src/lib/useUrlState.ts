@@ -46,7 +46,7 @@ export function useDashboardParams() {
   const severeMode = parseSevereMode(rawMode)
   const rawGrain = searchParams.get('grain')
   const trendGrain: TrendGrain = rawGrain === 'monthly' || rawGrain === 'weekly' ? rawGrain : 'annual'
-  const cityLayer: 'kde' | 'heatmap' = searchParams.get('layer') === 'kde' ? 'kde' : 'heatmap'
+  const cityLayer: 'kde' | 'heatmap' = searchParams.get('layer') === 'heatmap' ? 'heatmap' : 'kde'
   const rawSeverity = searchParams.get('severity')
   const severities = useMemo(
     () => [...new Set((rawSeverity ?? '').split(',').filter(isCitywideSeverity))],
