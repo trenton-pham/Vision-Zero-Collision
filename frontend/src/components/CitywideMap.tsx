@@ -54,8 +54,9 @@ export function CitywideMap({
     map.addLayer({ id: 'kde-drop', type: 'fill', source: 'kde', filter: ['==', ['get', 'top'], true], paint: { 'fill-opacity': 0.85 } }, 'place-label')
     map.addLayer({ id: 'kde', type: 'line', source: 'kde', layout: { 'line-join': 'round' }, paint: { 'line-width': ['*', ['get', 'width'], 1.6], 'line-opacity': ['get', 'opacity'] } }, 'place-label')
     map.addLayer({ id: 'downtown', type: 'line', source: 'downtown', paint: { 'line-width': 1.5, 'line-dasharray': [3, 2] } })
+    map.addLayer({ id: 'shift-path-casing', type: 'line', source: 'shift', filter: ['==', ['get', 'role'], 'path'], paint: { 'line-width': 5 } })
     map.addLayer({ id: 'shift-path', type: 'line', source: 'shift', filter: ['==', ['get', 'role'], 'path'], paint: { 'line-width': 2, 'line-dasharray': [2, 2] } })
-    map.addLayer({ id: 'shift-points', type: 'circle', source: 'shift', filter: ['!=', ['get', 'role'], 'path'], paint: { 'circle-radius': ['match', ['get', 'role'], 'after', 6, 5] } })
+    map.addLayer({ id: 'shift-points', type: 'circle', source: 'shift', filter: ['!=', ['get', 'role'], 'path'], paint: { 'circle-radius': ['match', ['get', 'role'], 'after', 6, 5], 'circle-stroke-width': 2 } })
   }, [map])
 
   useEffect(() => {
@@ -64,8 +65,10 @@ export function CitywideMap({
     map.setPaintProperty('kde', 'line-color', tokens.ink)
     map.setPaintProperty('kde-drop', 'fill-color', tokens.ink)
     map.setPaintProperty('downtown', 'line-color', tokens.ink2)
+    map.setPaintProperty('shift-path-casing', 'line-color', tokens.surface)
     map.setPaintProperty('shift-path', 'line-color', tokens.accent)
     map.setPaintProperty('shift-points', 'circle-color', ['match', ['get', 'role'], 'after', tokens.accent, tokens.ink3])
+    map.setPaintProperty('shift-points', 'circle-stroke-color', tokens.surface)
   }, [map, tokens, lowColor, highColor])
 
   useEffect(() => {
