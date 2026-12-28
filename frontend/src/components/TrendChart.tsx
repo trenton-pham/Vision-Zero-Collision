@@ -71,6 +71,8 @@ export function TrendChart(props: Props) {
   const highlightStart = provisional.at(0)?.weekStart ?? partialMonths.at(0)?.period
   const highlightEnd = provisional.at(-1)?.weekStart ?? partialMonths.at(-1)?.period
   const annual = props.grain === 'annual' ? props.annual : []
+  const lastYear = annual.at(-1)
+  const endsAtDataDate = Boolean(lastYear?.isPartial && !lastYear.coverage && lastYear.year === Number(meta.dataAsOf.slice(0, 4)))
   const receivedThroughDate = receivedThrough(meta.dataAsOf)
   const monthlyTicks = monthly.filter((item, index) => index === 0 || item.month === 1).map((item) => item.period)
   const finalMonth = monthly.at(-1)?.period
@@ -92,7 +94,7 @@ export function TrendChart(props: Props) {
           <span><i className={styles.severitySwatch}/>Severity burden</span>
         </div>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 42, right: 16, bottom: 0, left: 4 }}>
+          <ComposedChart data={data} margin={{ top: 42, right: endsAtDataDate ? 72 : 24, bottom: 0, left: 4 }}>
             <CartesianGrid stroke="var(--rule)" vertical={false}/>
             <XAxis
               dataKey={xKey}
@@ -129,7 +131,7 @@ export function TrendChart(props: Props) {
             <Line type="linear" dataKey={(row: ChartRow) => grain === 'annual' && 'isPartial' in row && row.isPartial ? null : row.totalSeverity} name="Severity burden" stroke="var(--ramp-5)" strokeWidth={2} dot={false} isAnimationActive={false}/>
             {grain === 'annual' && <Line type="linear" dataKey={(row: AnnualTrendPoint) => row.isPartial ? row.collisionCount : null} name="Collisions" stroke="none" dot={{ r: 4, strokeWidth: 2, stroke: 'var(--ink-3)', fill: 'var(--surface)' }} isAnimationActive={false}/>}
             {grain === 'annual' && <Line type="linear" dataKey={(row: AnnualTrendPoint) => row.isPartial ? row.totalSeverity : null} name="Severity burden" stroke="none" dot={{ r: 4, strokeWidth: 2, stroke: 'var(--ramp-5)', fill: 'var(--surface)' }} isAnimationActive={false}/>}
-            {grain === 'annual' && annual.filter((row) => row.isPartial).map((row) => <ReferenceDot key={`partial-label-${row.year}`} x={row.year} y={row.collisionCount} r={0} ifOverflow="visible" label={{ value: row.coverage ? annualCoverage(row).replace('Partial year · ', '') : row.year === Number(meta.dataAsOf.slice(0, 4)) ? `Jan–${new Date(`${meta.dataAsOf}T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}` : 'Partial', position: annual.length > 1 && row.year === annual[0]?.year ? 'right' : 'left', offset: 10, fill: 'var(--ink-2)', fontSize: 11 }}/>)}
+            {grain === 'annual' && annual.filter((row) => row.isPartial).map((row) => <ReferenceDot key={`partial-label-${row.year}`} x={row.year} y={row.collisionCount} r={0} ifOverflow="visible" label={{ value: row.coverage ? annualCoverage(row).replace('Partial year · ', '') : row.year === Number(meta.dataAsOf.slice(0, 4)) ? `To ${receivedThroughDate}` : 'Partial', position: (endsAtDataDate && row === lastYear) || (annual.length > 1 && row.year === annual[0]?.year) ? 'right' : 'left', offset: 10, fill: 'var(--ink-2)', fontSize: 11 }}/>)}
           </ComposedChart>
         </ResponsiveContainer>
       </div>

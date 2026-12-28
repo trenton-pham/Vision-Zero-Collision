@@ -19,7 +19,7 @@ export function receivedThrough(dataAsOf: string): string {
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
-  }).format(new Date(`${dataAsOf}T00:00:00Z`)).toUpperCase()
+  }).format(new Date(`${dataAsOf}T00:00:00Z`))
 }
 
 export function yearSpan(years: number[] | undefined) {
