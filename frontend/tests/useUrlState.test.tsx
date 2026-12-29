@@ -23,15 +23,15 @@ describe('URL-backed dashboard state', () => {
     const user = userEvent.setup()
     render(<MemoryRouter initialEntries={['/neighborhoods']}><Harness/></MemoryRouter>)
     await user.click(screen.getByRole('button', { name: 'Select' }))
-    expect(screen.getByText('2015/2026/ballard/collisionCount/annual')).toBeInTheDocument()
+    expect(screen.getByText('2015/2026/ballard/totalSeverity/annual')).toBeInTheDocument()
   })
 
   it('stores monthly grain in the URL and defaults invalid grain to annual', async () => {
     const user = userEvent.setup()
     render(<MemoryRouter initialEntries={['/neighborhoods?grain=quarterly']}><Harness/></MemoryRouter>)
-    expect(screen.getByText('2015/2026//collisionCount/annual')).toBeInTheDocument()
+    expect(screen.getByText('2015/2026//totalSeverity/annual')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Monthly' }))
-    expect(screen.getByText('2015/2026//collisionCount/monthly')).toBeInTheDocument()
+    expect(screen.getByText('2015/2026//totalSeverity/monthly')).toBeInTheDocument()
   })
 
   it('derives year bounds and defaults from dataset metadata', () => {
@@ -51,7 +51,7 @@ describe('URL-backed dashboard state', () => {
         <MemoryRouter initialEntries={['/neighborhoods?end=2030']}><Harness/></MemoryRouter>
       </DatasetMetaProvider>,
     )
-    expect(screen.getByText('2015/2027//collisionCount/annual')).toBeInTheDocument()
+    expect(screen.getByText('2015/2027//totalSeverity/annual')).toBeInTheDocument()
   })
 
   it('keeps unknown severity and removes invalid values from the URL', async () => {
@@ -79,7 +79,7 @@ describe('URL-backed dashboard state', () => {
 
   it.each(['', 'bogus', 'injuries', 'name'])('normalizes unsupported map metric %s and preserves other parameters', async (metric) => {
     render(<DatasetMetaProvider meta={datasetMeta}><MemoryRouter initialEntries={[`/neighborhoods?start=2021&end=2025&metric=${metric}&severity=bogus,unknown&grain=monthly&neighborhood=ballard`]}><Harness/></MemoryRouter></DatasetMetaProvider>)
-    expect(screen.getByText('2021/2025/ballard/collisionCount/monthly')).toBeInTheDocument()
+    expect(screen.getByText('2021/2025/ballard/totalSeverity/monthly')).toBeInTheDocument()
     await waitFor(() => {
       const query = new URLSearchParams(screen.getByTestId('url').textContent ?? '')
       expect(query.has('metric')).toBe(false)
@@ -95,7 +95,7 @@ describe('URL-backed dashboard state', () => {
 describe('multiple URL neighborhoods', () => {
   it('deduplicates and sorts repeated parameters while retaining filters', async () => {
     render(<MemoryRouter initialEntries={['/neighborhoods?neighborhood=fremont&neighborhood=ballard&neighborhood=fremont&start=2021&grain=monthly']}><Harness/></MemoryRouter>)
-    expect(screen.getByText('2021/2026/ballard,fremont/collisionCount/monthly')).toBeInTheDocument()
+    expect(screen.getByText('2021/2026/ballard,fremont/totalSeverity/monthly')).toBeInTheDocument()
     await waitFor(() => {
       const query = new URLSearchParams(screen.getByTestId('url').textContent ?? '')
       expect(query.getAll('neighborhood')).toEqual(['ballard', 'fremont'])

@@ -60,15 +60,11 @@ export function TrendRangeControl({ bounds, range, onChange }: Props) {
 
   return (
     <div className={styles.control} role="group" aria-label="Chart date range">
-      <div className={styles.header}>
-        <div>Chart date range <strong>{monthLabel(monthAt(draftStart))} – {monthLabel(monthAt(draftEnd))}</strong></div>
-        <div className={styles.actions}>
-          <button type="button" className={styles.button} onClick={() => onChange({ from: recent, through: bounds.through })} disabled={range.from === recent && end === maximum}>Last 12 months</button>
-          <button type="button" className={styles.button} onClick={() => onChange(bounds)} disabled={isFull}>Reset</button>
-        </div>
-      </div>
+      <select className={styles.from} aria-label="From month" value={range.from} onChange={(event) => onChange({ from: event.target.value, through: range.through })}>
+        {months.filter((month) => month <= range.through).map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
+      </select>
       {minimum < maximum && <Slider.Root
-        className={slider.slider}
+        className={`${slider.slider} ${styles.slider}`}
         min={minimum}
         max={maximum}
         step={1}
@@ -80,23 +76,16 @@ export function TrendRangeControl({ bounds, range, onChange }: Props) {
         }}
       >
         <Slider.Track className={slider.track}><Slider.Range className={slider.range}/></Slider.Track>
-        <Slider.Thumb className={slider.thumb} aria-label="Chart start month" aria-valuetext={monthLabel(monthAt(draftStart))}
+        <Slider.Thumb className={`${slider.thumb} ${styles.thumb}`} aria-label="Chart start month" aria-valuetext={monthLabel(monthAt(draftStart))}
           aria-valuemax={draftEnd} onKeyDown={(event) => moveThumb(event, 'start')}/>
-        <Slider.Thumb className={slider.thumb} aria-label="Chart end month" aria-valuetext={monthLabel(monthAt(draftEnd))}
+        <Slider.Thumb className={`${slider.thumb} ${styles.thumb}`} aria-label="Chart end month" aria-valuetext={monthLabel(monthAt(draftEnd))}
           aria-valuemin={draftStart} onKeyDown={(event) => moveThumb(event, 'end')}/>
       </Slider.Root>}
-      <div className={styles.fields}>
-        <label>From month
-          <select className={styles.select} value={range.from} onChange={(event) => onChange({ from: event.target.value, through: range.through })}>
-            {months.filter((month) => month <= range.through).map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
-          </select>
-        </label>
-        <label>Through month
-          <select className={styles.select} value={range.through} onChange={(event) => onChange({ from: range.from, through: event.target.value })}>
-            {months.filter((month) => month >= range.from).map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
-          </select>
-        </label>
-      </div>
+      <select className={styles.through} aria-label="Through month" value={range.through} onChange={(event) => onChange({ from: range.from, through: event.target.value })}>
+        {months.filter((month) => month >= range.from).map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
+      </select>
+      <button type="button" className={styles.recent} onClick={() => onChange({ from: recent, through: bounds.through })} disabled={range.from === recent && end === maximum}>Last 12 months</button>
+      <button type="button" className={styles.reset} onClick={() => onChange(bounds)} disabled={isFull}>Reset</button>
     </div>
   )
 }

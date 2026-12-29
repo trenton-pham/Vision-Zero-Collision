@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
 import { MAP_METRICS, parseMapMetric } from '../lib/mapMetrics'
 import { api, weeklySeriesFile } from '../lib/api'
 import { combineNeighborhoods, partialYearWarnings } from '../lib/combineNeighborhoods'
 import type { TrendGrain } from '../lib/contracts'
-import { metricValue, signedPercent } from '../lib/format'
+import { metricValue, signedPercent, yearSpan } from '../lib/format'
 import { useDashboardParams } from '../lib/useUrlState'
 import { annualTrendFromMonths } from '../lib/trendRange'
 import { useDatasetMeta, useRelease } from '../lib/dataset'
@@ -19,6 +19,12 @@ import { TrendRangeControl } from '../components/TrendRangeControl'
 import styles from './NeighborhoodExplorer.module.css'
 
 const NeighborhoodMap = lazy(() => import('../components/NeighborhoodMap').then((module) => ({ default: module.NeighborhoodMap })))
+
+const stackedLayout = window.matchMedia('(max-width: 960px)')
+function watchStackedLayout(onChange: () => void) {
+  stackedLayout.addEventListener('change', onChange)
+  return () => stackedLayout.removeEventListener('change', onChange)
+}
 
 function mapResolutionLocation({ pathname, search, hash }: Pick<Location, 'pathname' | 'search' | 'hash'>) {
   const params = new URLSearchParams(search)
@@ -36,7 +42,8 @@ export function NeighborhoodExplorer() {
   const [announcement, setAnnouncement] = useState('')
   const [resolving, setResolving] = useState(false)
   const [selectionPulse, setSelectionPulse] = useState(0)
-  const [detailsOpen, setDetailsOpen] = useState(() => !window.matchMedia('(max-width: 960px)').matches)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const stacked = useSyncExternalStore(watchStackedLayout, () => stackedLayout.matches)
   const normalizationNotice = useRef('')
   const resolveGeneration = useRef(0)
   const resolveController = useRef<AbortController | null>(null)
@@ -169,6 +176,11 @@ export function NeighborhoodExplorer() {
       : activeQuery.error && panelReady ? 'failed'
       : panelReady && activeQuery.data ? 'unavailable'
       : 'loading')
+  const comparison = activeQuery.data?.comparison
+  // Known before the statistics load, so the trend heading keeps its height.
+  const comparable = comparison ? comparison.status === 'available'
+    : meta.availableYears.filter((year) => year >= state.startYear && year <= state.endYear && !meta.partialYears.includes(year)).length >= 6
+  const coverageWarnings = partialYearWarnings(meta, state.startYear, state.endYear)
   const { from, through } = state.trendRange
   const narrowed = from !== state.trendBounds.from || through !== state.trendBounds.through
   const chartMonths = activeQuery.data?.monthly.filter(({ period }) => period >= from && period <= through)
@@ -193,9 +205,7 @@ export function NeighborhoodExplorer() {
     <div className={styles.page}>
       <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       <section className={styles.command} aria-label="Neighborhood controls">
-        <div className={styles.title}>
-          <h1>Neighborhood Explorer</h1>
-        </div>
+        <h1>Neighborhood Explorer</h1>
         <NeighborhoodPicker neighborhoods={geo.data} selectedIds={neighborhoods} onSelect={(id) => {
           const feature = geo.data?.features.find((item) => item.properties.id === id)
           selectManually(id, feature?.properties.name)
@@ -213,8 +223,7 @@ export function NeighborhoodExplorer() {
       {geo.data && summary.data && (
         <div className={styles.workspace}>
           <section className={styles.mapPanel} aria-label="Neighborhood map">
-            <div className={styles.panelLabel}><span>{summary.isPlaceholderData ? 'Updating map for selected years…' : '94 Seattle neighborhoods'}</span><strong>{MAP_METRICS.find(([value]) => value === state.mapMetric)?.[1]}</strong></div>
-            <Suspense fallback={<div className={styles.mapFallback}><LoadingState label="Loading map"/></div>}><NeighborhoodMap collection={geo.data} metrics={summary.data} metricKey={state.mapMetric} selectedIds={neighborhoods} pulseKey={selectionPulse} geometryRevision={geo.dataUpdatedAt} onResolve={resolve} busy={resolving || summary.isFetching}/></Suspense>
+            <Suspense fallback={<div className={styles.mapFallback}><LoadingState label="Loading map"/></div>}><NeighborhoodMap collection={geo.data} metrics={summary.data} metricKey={state.mapMetric} selectedIds={neighborhoods} pulseKey={selectionPulse} geometryRevision={geo.dataUpdatedAt} onResolve={resolve} busy={resolving || summary.isFetching} status={resolving ? 'Finding neighborhood…' : summary.isPlaceholderData ? 'Updating map…' : null}/></Suspense>
           </section>
           <aside
             className={styles.inspector}
@@ -228,53 +237,50 @@ export function NeighborhoodExplorer() {
             {activeQuery.error && <ErrorState error={activeQuery.error} onRetry={() => {
               void activeQuery.refetch()
             }}/>}
-            <div>
-              <div className={styles.valuePanel}>
-                <div className={styles.primaryBurden}>
-                  <span>Severity burden</span>
-                  <strong data-statistic>{metricValue(activeQuery.data?.metrics.totalSeverity ?? null)}</strong>
-                  <small data-statistic>{activeQuery.data ? `Mean ${metricValue(activeQuery.data.metrics.meanSeverity, 'decimal')} per collision` : <span role={activeQuery.isLoading ? 'status' : undefined}>{activeQuery.error ? 'Statistics unavailable' : `Loading ${inspectorName} statistics…`}</span>}</small>
-                </div>
-              </div>
-              <details id="neighborhood-details" className={styles.inspectorDetails} open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
-                <summary>Collision and injury details</summary>
-                {activeQuery.data?.warnings.map((warning) => <div className={styles.warning} key={warning}>{warning}</div>)}
-                {!activeQuery.data && meta.partialYears.some((year) => year >= state.startYear && year <= state.endYear) && <div className={styles.warning}>Partial years are left out of trend comparisons.</div>}
-                <MetricGrid metrics={activeQuery.data?.metrics} variant="inspector"/>
-                <details className={styles.methodNote}>
-                  <summary>About these measures</summary>
-                  <p>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. It adds up recorded harm and does not measure future risk.</p>
-                  <p>The weights are specific to this project, so these scores cannot be compared with another agency’s. Mean severity also rises when fewer minor crashes are recorded. Those records have fallen since 2015, so a higher mean does not necessarily mean collisions became more severe.</p>
-                  <p>{neighborhoods.length > 0
-                    ? 'Severity filters from the Citywide page do not apply here. Totals include only collisions assigned to the selected neighborhoods.'
-                    : 'Seattle totals include collisions that were not assigned to a neighborhood.'}</p>
-                </details>
-              </details>
+            <div className={styles.primaryBurden}>
+              <span>Severity burden</span>
+              <strong data-statistic>{metricValue(activeQuery.data?.metrics.totalSeverity ?? null)}</strong>
+              <small data-statistic>{activeQuery.data ? `Mean ${metricValue(activeQuery.data.metrics.meanSeverity, 'decimal')} per collision` : <span role={activeQuery.isLoading ? 'status' : undefined}>{activeQuery.error ? 'Statistics unavailable' : `Loading ${inspectorName} statistics…`}</span>}</small>
             </div>
+            {(activeQuery.data?.warnings ?? coverageWarnings).map((warning) => <p className={styles.warning} key={warning}>{warning}</p>)}
+            <details id="neighborhood-details" className={styles.inspectorDetails} open={!stacked || detailsOpen} onToggle={(event) => { if (stacked) setDetailsOpen(event.currentTarget.open) }}>
+              <summary>Collision and injury details</summary>
+              <MetricGrid metrics={activeQuery.data?.metrics} variant="inspector"/>
+            </details>
+            <details className={styles.measures}>
+              <summary>About these measures</summary>
+              <p>Severity burden = injuries + 3 × serious injuries + 5 × fatalities. It adds up recorded harm and does not measure future risk.</p>
+              <p>The weights are specific to this project, so these scores cannot be compared with another agency’s. Mean severity also rises when fewer minor crashes are recorded. Those records have fallen since 2015, so a higher mean does not necessarily mean collisions became more severe.</p>
+              <p>{neighborhoods.length > 0
+                ? 'Severity filters from the Citywide page do not apply here. Totals include only collisions assigned to the selected neighborhoods.'
+                : 'Seattle totals include collisions that were not assigned to a neighborhood.'}</p>
+            </details>
           </aside>
         </div>
       )}
 
       <section className={styles.trendSection} aria-label={`${trendScope} collision trend`}>
         <div className={styles.trendHead}>
-          <div className={styles.trendTitle}>
-            <div><h2>Collision trends</h2><p>{trendScope}</p></div>
+          <div>
+            <h2>Collision trends</h2>
+            <p>{trendScope}</p>
             <div className={styles.grainControl} role="group" aria-label="Trend time interval">
               <button type="button" className={styles.grain} aria-pressed={grain === 'annual'} onClick={() => setTrendGrain('annual')}>Annual</button>
               <button type="button" className={styles.grain} aria-pressed={grain === 'monthly'} onClick={() => setTrendGrain('monthly')}>Monthly</button>
               <button type="button" className={styles.grain} aria-pressed={grain === 'weekly'} onClick={() => setTrendGrain('weekly')}>Weekly</button>
             </div>
           </div>
-          {activeQuery.data && <div className={styles.comparison}>
-            {activeQuery.data.comparison.status === 'available' ? <>
-              <span>{activeQuery.data.comparison.firstPeriod.years.join(', ')} vs {activeQuery.data.comparison.lastPeriod.years.join(', ')} · annual averages</span>
-              <strong data-statistic>{signedPercent(activeQuery.data.comparison.collisionChangePercent)} collisions</strong>
-              <strong data-statistic>{signedPercent(activeQuery.data.comparison.severityChangePercent)} burden</strong>
-            </> : <><span>Trend comparison · {state.startYear}–{state.endYear}</span><strong>Needs six complete years</strong></>}
+          {(comparison || activeQuery.isLoading) && <div className={styles.comparison} aria-busy={activeQuery.isLoading}>
+            {!comparable ? <>
+              <p>Trend comparison · {state.startYear}–{state.endYear}</p>
+              <p className={styles.unavailable}>Needs six complete years</p>
+            </> : <>
+              <p>{comparison?.status === 'available' ? `${yearSpan(comparison.firstPeriod.years)} vs ${yearSpan(comparison.lastPeriod.years)}, yearly averages` : 'Loading trend comparison'}</p>
+              <div><strong data-statistic>{signedPercent(comparison?.collisionChangePercent ?? null)}</strong> <span>collisions</span></div>
+              <div><strong data-statistic>{signedPercent(comparison?.severityChangePercent ?? null)}</strong> <span>burden</span></div>
+            </>}
           </div>}
-          {activeQuery.isLoading && <div className={styles.comparison} aria-busy="true">
-            <span>Loading trend comparison</span><strong>— collisions</strong><strong>— burden</strong>
-          </div>}
+          {comparable && (comparison || activeQuery.isLoading) && <p className={styles.caution}>Fewer minor crashes are recorded citywide than in 2015, so a fall in collisions does not show by itself that streets became safer.</p>}
         </div>
         {(grain !== 'weekly' || weekly.data?.monthPrecision) && <TrendRangeControl
           bounds={state.trendBounds} range={state.trendRange} onChange={state.setTrendRange}
@@ -301,7 +307,7 @@ export function NeighborhoodExplorer() {
 
       <JunctionBreakdown
         breakdown={junctionState}
-        warnings={partialYearWarnings(meta, state.startYear, state.endYear)} scope={inspectorName}
+        warnings={coverageWarnings} scope={inspectorName}
         years={state.startYear === state.endYear ? String(state.startYear) : `${state.startYear}–${state.endYear}`}
       />
     </div>

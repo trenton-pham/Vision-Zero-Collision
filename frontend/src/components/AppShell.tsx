@@ -5,6 +5,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api, ReleaseUnavailableError } from '../lib/api'
 import { ReleaseProvider, useDatasetMeta } from '../lib/dataset'
 import { useDashboardParams } from '../lib/useUrlState'
+import { rampScale } from '../lib/mapMetrics'
 import { receivedThrough } from '../lib/format'
 import { useTheme } from '../lib/theme'
 import { ErrorState, LoadingState } from './States'
@@ -54,6 +55,9 @@ function YearRangeControl() {
 
 function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: string; partialYears?: number[]; children: ReactNode }) {
   const { theme, setTheme } = useTheme()
+  const { pathname } = useLocation()
+  const { mapMetric } = useDashboardParams()
+  const countMap = pathname === '/neighborhoods' && rampScale(mapMetric) === 'count'
   return (
       <div className={styles.shell}>
         <aside className={styles.rail} aria-label="Primary navigation">
@@ -84,11 +88,11 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
             <strong className={styles.widgetValue}>{dataAsOf ?? 'Loading'}</strong>
             {partialYears.length > 0 && <span className={styles.widgetNote}>{partialYears.join(', ')} is partial and left out of comparisons</span>}
           </section>
-          <section className={styles.widget} aria-label="Severity ramp, lower to higher burden">
+          {!countMap && <section className={styles.widget} aria-label="Severity ramp, lower to higher burden">
             <span className="readout-label">Severity burden</span>
             <ol className={styles.ramp} aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((step) => <li key={step} style={{ background: `var(--ramp-${step})` }}/>)}</ol>
             <div className={styles.rampEnds} aria-hidden="true"><span>Lower</span><span>Higher</span></div>
-          </section>
+          </section>}
         </aside>
         <header className={styles.header}>
           <div className={styles.mobileBrand}><SeattleMark/><span className={styles.mobileBrandText}>Seattle Collision</span></div>

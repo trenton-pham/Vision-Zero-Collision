@@ -1,10 +1,11 @@
-.root { position: relative; z-index: 500; }
-.root > label { display: block; margin-bottom: 7px; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); }
+.root { display: contents; }
+.search { position: relative; z-index: 500; }
+.search > label { display: block; margin-bottom: 7px; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); }
 .inputWrap { height: 44px; border: 1px solid var(--rule-strong); border-radius: var(--radius-control); background: var(--surface); display: flex; align-items: center; }
 .inputWrap:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
 .inputWrap:not(:focus-within):hover { border-color: var(--ink); }
 .inputWrap > svg { width: 18px; margin-left: 16px; color: var(--ink-3); flex: 0 0 auto; }
-.inputWrap input { min-width: 0; flex: 1; height: 44px; padding: 0 14px; border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 1rem/1.4 var(--font-ui); }
+.inputWrap input { min-width: 0; flex: 1; height: 44px; padding: 0 14px; border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 1rem/1.4 var(--font-ui); text-overflow: ellipsis; }
 .inputWrap input::placeholder { color: var(--ink-3); }
 .clear { height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-left: 1px solid var(--rule); border-radius: 0 var(--radius-control) var(--radius-control) 0; background: transparent; color: var(--ink-2); font: 500 .875rem/1.4 var(--font-ui); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
@@ -31,7 +32,17 @@
   }
 }
 
-.search { position: relative; }
-.selections { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; list-style: none; padding: 0; margin: 8px 0 0; }
+/* One fixed row, so selecting neighborhoods never moves the map. */
+.selections { order: 1; grid-column: 1 / -1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 8px; }
+.selections p { margin: 0; color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
+.selections ul { min-width: 0; margin: -6px; padding: 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; list-style: none; }
+.selections li { flex: none; }
+/* Fades the cut edge until the row reaches its end. The timeline is inactive when nothing overflows. */
+@property --chip-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes chipFade { from, 95% { --chip-fade: 40px; } to { --chip-fade: 0px; } }
+@supports (animation-timeline: scroll(self inline)) {
+  .selections ul { animation: chipFade linear; animation-timeline: scroll(self inline); mask-image: linear-gradient(to right, #000 calc(100% - var(--chip-fade)), transparent); }
+}
+.chip { composes: button from '../styles/controls.module.css'; white-space: nowrap; }
 .chipIcon { width: 14px; height: 14px; }
-.chip { composes: button from '../styles/controls.module.css'; }
+@media (max-width: 600px) { .search > label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } }

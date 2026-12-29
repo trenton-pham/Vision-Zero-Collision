@@ -52,8 +52,8 @@ export function NeighborhoodPicker({
     <div className={styles.root} ref={rootRef} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setPopup('closed')
     }}>
-      <label htmlFor={`${listId}-input`}>Neighborhood</label>
       <div className={styles.search}>
+        <label htmlFor={`${listId}-input`}>Neighborhood</label>
         <div className={styles.inputWrap}>
           <SearchIcon/>
           <input
@@ -105,9 +105,13 @@ export function NeighborhoodPicker({
           </div>
         )}
       </div>
-      {selected.length > 0 && <ul className={styles.selections} aria-label="Selected neighborhoods">
-        {selected.map((option) => <li key={option.id}><button type="button" className={styles.chip} onClick={() => onSelect(option.id)} aria-label={`Remove ${option.name}`}>{option.name}<CloseIcon className={styles.chipIcon}/></button></li>)}
-      </ul>}
+      <div className={styles.selections}>
+        {selectedIds.length === 0
+          ? <p>Click neighborhoods on the map to add or remove them, or search by name.</p>
+          : <ul aria-label="Selected neighborhoods">
+            {selected.map((option) => <li key={option.id}><button type="button" className={styles.chip} onClick={() => onSelect(option.id)} aria-label={`Remove ${option.name}`}>{option.name}<CloseIcon className={styles.chipIcon}/></button></li>)}
+          </ul>}
+      </div>
     </div>
   )
 }

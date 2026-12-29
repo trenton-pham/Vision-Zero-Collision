@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { NeighborhoodFeatureCollection, NeighborhoodMetricSet } from '../lib/contracts'
-import { RAMP_STEPS, sqrtRampStep, sqrtRampStepFloor, type MapMetric } from '../lib/mapMetrics'
+import { MAP_METRICS, RAMP_STEPS, rampScale, sqrtRampStep, sqrtRampStepFloor, type MapMetric } from '../lib/mapMetrics'
 import { geometryBounds, rampFill } from '../lib/mapStyle'
 import { useMapLibre } from './useMapLibre'
 import styles from './NeighborhoodMap.module.css'
@@ -23,6 +23,7 @@ export function NeighborhoodMap({
   geometryRevision,
   onResolve,
   busy,
+  status,
 }: {
   collection: NeighborhoodFeatureCollection
   metrics: NeighborhoodMetricSet[]
@@ -32,18 +33,20 @@ export function NeighborhoodMap({
   geometryRevision: number
   onResolve: (lat: number, lng: number) => void
   busy: boolean
+  status: string | null
 }) {
   const cityBounds = useMemo(() => geometryBounds(collection.features.map((feature) => feature.geometry)) ?? undefined, [collection])
   const { containerRef, map, failed, idle, tokens } = useMapLibre('Interactive Seattle neighborhood collision map', cityBounds)
   const byId = useMemo(() => new Map(metrics.map((metric) => [metric.id, metric])), [metrics])
   const maximum = Math.max(0, ...metrics.map((metric) => metricNumber(metric, metricKey)))
+  const colors = rampScale(metricKey) === 'severity' ? tokens.ramp : tokens.countRamp
   const resolveRef = useRef(onResolve)
   resolveRef.current = onResolve
 
   useEffect(() => {
     if (!map) return
     map.addSource(SOURCE, { type: 'geojson', data: collection, promoteId: 'id' })
-    map.addLayer({ id: 'neighborhood-fill', type: 'fill', source: SOURCE, paint: { 'fill-opacity': 0.78 } }, 'place-label')
+    map.addLayer({ id: 'neighborhood-fill', type: 'fill', source: SOURCE, paint: { 'fill-opacity': 0.92 } }, 'place-label')
     map.addLayer({ id: 'neighborhood-edge', type: 'line', source: SOURCE, paint: { 'line-width': 0.8 } }, 'place-label')
     const selected: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'selected'], false], 1, 0]
     map.addLayer({ id: 'neighborhood-selected-casing', type: 'line', source: SOURCE, layout: { 'line-join': 'round' }, paint: { 'line-width': 8, 'line-opacity': selected } })
@@ -55,11 +58,14 @@ export function NeighborhoodMap({
 
   useEffect(() => {
     if (!map) return
-    map.setPaintProperty('neighborhood-fill', 'fill-color', rampFill(tokens))
     map.setPaintProperty('neighborhood-edge', 'line-color', tokens.paper)
     map.setPaintProperty('neighborhood-selected-casing', 'line-color', tokens.paper)
     map.setPaintProperty('neighborhood-selected', 'line-color', tokens.accent)
   }, [map, tokens])
+
+  useEffect(() => {
+    map?.setPaintProperty('neighborhood-fill', 'fill-color', rampFill(colors))
+  }, [map, colors])
 
   useEffect(() => {
     if (!map) return
@@ -91,12 +97,13 @@ export function NeighborhoodMap({
         ? <p className={styles.unavailable} role="note">This browser cannot show the map. Use the search to pick neighborhoods.</p>
         : <div ref={containerRef} className={styles.map}/>}
       {!failed && <button className={styles.reset} type="button" onClick={() => fit(cityBounds, 11, false)}>Reset map</button>}
-      <div className={styles.legend} role="img" aria-label={`Neighborhood map scale from 0 to ${maximum.toLocaleString()}, in ${RAMP_STEPS} steps from pale yellow to dark red`}>
+      <div className={styles.legend} role="img" aria-label={`Neighborhood map scale from 0 to ${maximum.toLocaleString()}, in ${RAMP_STEPS} steps`}>
+        <strong>{MAP_METRICS.find(([value]) => value === metricKey)?.[1]}</strong>
+        <ol aria-hidden="true">{colors.map((color, step) => <li key={step} style={{ background: color }} title={`${sqrtRampStepFloor(step, maximum).toLocaleString()}+`}/>)}</ol>
         <span>0</span>
-        <ol aria-hidden="true">{tokens.ramp.map((color, step) => <li key={step} style={{ background: color }} title={`${sqrtRampStepFloor(step, maximum).toLocaleString()}+`}/>)}</ol>
         <span>{maximum.toLocaleString()} (highest)</span>
       </div>
-      {!failed && <div className={styles.hint}>{busy ? 'Finding neighborhood…' : 'Click neighborhoods to add or remove them, or search by name'}</div>}
+      {!failed && status && <div className={styles.status}>{status}</div>}
     </div>
   )
 }
