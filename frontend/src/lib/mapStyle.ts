@@ -12,6 +12,7 @@ export type MapTokens = {
   ink2: string
   ink3: string
   accent: string
+  network: string
   ramp: string[]
 }
 
@@ -28,6 +29,7 @@ export function readMapTokens(): MapTokens {
     ink2: token('--ink-2'),
     ink3: token('--ink-3'),
     accent: token('--accent'),
+    network: token('--network'),
     ramp: Array.from({ length: RAMP_STEPS }, (_, step) => token(`--ramp-${step + 1}`)),
   }
 }

@@ -30,13 +30,13 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
     if (!map) return
     map.addSource('network', { type: 'geojson', data: empty })
     map.addSource('collisions', { type: 'geojson', data: empty })
-    map.addLayer({ id: 'network', type: 'line', source: 'network', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-width': 2 } }, 'place-label')
+    map.addLayer({ id: 'network', type: 'line', source: 'network', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-width': 5 } }, 'place-label')
     map.addLayer({ id: 'collisions', type: 'circle', source: 'collisions', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 1.75, 13, 4, 16, 6], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, .5, 13, 1] } }, 'place-label')
   }, [map])
 
   useEffect(() => {
     if (!map) return
-    map.setPaintProperty('network', 'line-color', tokens.accent)
+    map.setPaintProperty('network', 'line-color', tokens.network)
     map.setPaintProperty('collisions', 'circle-color', tokens.ink)
     map.setPaintProperty('collisions', 'circle-stroke-color', tokens.surface)
   }, [map, tokens])

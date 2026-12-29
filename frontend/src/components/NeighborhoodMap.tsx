@@ -46,8 +46,8 @@ export function NeighborhoodMap({
     map.addLayer({ id: 'neighborhood-fill', type: 'fill', source: SOURCE, paint: { 'fill-opacity': 0.78 } }, 'place-label')
     map.addLayer({ id: 'neighborhood-edge', type: 'line', source: SOURCE, paint: { 'line-width': 0.8 } }, 'place-label')
     const selected: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'selected'], false], 1, 0]
-    map.addLayer({ id: 'neighborhood-selected-casing', type: 'line', source: SOURCE, layout: { 'line-join': 'round' }, paint: { 'line-width': 6, 'line-opacity': selected } })
-    map.addLayer({ id: 'neighborhood-selected', type: 'line', source: SOURCE, layout: { 'line-join': 'round' }, paint: { 'line-width': 3, 'line-opacity': selected } })
+    map.addLayer({ id: 'neighborhood-selected-casing', type: 'line', source: SOURCE, layout: { 'line-join': 'round' }, paint: { 'line-width': 8, 'line-opacity': selected } })
+    map.addLayer({ id: 'neighborhood-selected', type: 'line', source: SOURCE, layout: { 'line-join': 'round' }, paint: { 'line-width': 3.5, 'line-opacity': selected } })
     const click = ({ lngLat }: { lngLat: { lat: number; lng: number } }) => resolveRef.current(lngLat.lat, lngLat.lng)
     map.on('click', click)
     return () => { map.off('click', click) }

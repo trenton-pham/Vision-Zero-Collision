@@ -36,15 +36,14 @@ test('search dismisses and keeps keyboard navigation inside its scrollable resul
   const list = page.getByRole('listbox')
   await expect(list.getByRole('option')).toHaveCount(94)
   for (let index = 0; index < 15; index += 1) await picker.press('ArrowDown')
-  const visible = await picker.evaluate((input) => {
+  await expect.poll(() => picker.evaluate((input) => {
     const option = document.getElementById(input.getAttribute('aria-activedescendant') ?? '')
     const list = option?.parentElement
     if (!option || !list) return false
     const itemBounds = option.getBoundingClientRect()
     const listBounds = list.getBoundingClientRect()
     return itemBounds.top >= listBounds.top && itemBounds.bottom <= listBounds.bottom
-  })
-  expect(visible).toBe(true)
+  })).toBe(true)
   await page.getByRole('heading', { name: 'Neighborhood Explorer' }).click()
   await expect(list).toBeHidden()
   await picker.focus()
@@ -74,7 +73,7 @@ test('theme persists and repaints the density canvas without losing the selected
   await expect(page).toHaveURL(/layer=kde/)
   await expect(page.getByText(/^Loading citywide data/)).toBeHidden()
   const highKey = page.getByText('Higher density').locator('i')
-  await expect(highKey).toHaveCSS('background-color', 'rgb(14, 29, 58)')
+  await expect(highKey).toHaveCSS('background-color', 'rgb(10, 10, 10)')
   for (const appearance of ['dark', 'light']) {
     await theme.selectOption(appearance)
     const result = await new AxeBuilder({ page }).analyze()

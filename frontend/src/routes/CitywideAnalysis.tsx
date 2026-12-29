@@ -106,14 +106,14 @@ export function CitywideAnalysis() {
               <section className={styles.analysisCard}>
                 <h2 className={styles.cardLabel}>Downtown vs rest of Seattle</h2>
                 <div className={styles.seriesLegend} aria-hidden="true"><span><i className={styles.downtownSwatch}/>Downtown</span><span><i className={styles.outerSwatch}/>Rest of Seattle</span></div>
-                {downtown.data && (completeDowntownYears.length ? <div className={styles.chart} role="img" aria-label="Complete-year collision comparison. Violet line shows downtown collisions. Gray line shows the rest of Seattle.">
+                {downtown.data && (completeDowntownYears.length ? <div className={styles.chart} role="img" aria-label="Complete-year collision comparison. Thick line shows downtown collisions. Thin line shows the rest of Seattle.">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={completeDowntownYears} margin={{ top: 10, right: 4, bottom: 0, left: -22 }}>
                       <XAxis dataKey="year" stroke="var(--ink-2)" tickLine={false} axisLine={false} tick={{ fontSize: 12 }}/>
                       <YAxis stroke="var(--ink-2)" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={(value: number) => value >= 1000 ? `${value / 1000}k` : String(value)}/>
-                      <Tooltip contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--rule-strong)', borderRadius: 'var(--radius-control)', boxShadow: 'var(--shadow-float)' }}/>
-                      <Line dataKey="downtownCollisions" name="Downtown" stroke="var(--accent)" strokeWidth={2} dot={false} isAnimationActive={false}/>
-                      <Line dataKey="outerCollisions" name="Rest of Seattle" stroke="var(--ink-3)" strokeWidth={2} dot={false} isAnimationActive={false}/>
+                      <Tooltip contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--rule-strong)', borderRadius: 'var(--radius-nested)', boxShadow: 'var(--shadow-float)' }}/>
+                      <Line dataKey="downtownCollisions" name="Downtown" stroke="var(--accent)" strokeWidth={3} dot={false} isAnimationActive={false}/>
+                      <Line dataKey="outerCollisions" name="Rest of Seattle" stroke="var(--ink-3)" strokeWidth={1.5} dot={false} isAnimationActive={false}/>
                     </LineChart>
                   </ResponsiveContainer>
                 </div> : <EmptyState title="No complete years in range" body="Choose a range with at least one complete year."/>)}

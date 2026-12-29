@@ -107,7 +107,7 @@ export function TrendChart(props: Props) {
             <YAxis stroke="var(--ink-2)" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} tickFormatter={(value: number) => value >= 1000 ? `${value / 1000}k` : String(value)}/>
             <Tooltip
               payloadUniqBy={(entry) => entry.name}
-              contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--rule-strong)', borderRadius: 'var(--radius-control)', boxShadow: 'var(--shadow-float)' }}
+              contentStyle={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--rule-strong)', borderRadius: 'var(--radius-nested)', boxShadow: 'var(--shadow-float)' }}
               labelStyle={{ color: 'var(--ink)' }}
               labelFormatter={(value) => {
                 const week = weeklyByStart.get(String(value))

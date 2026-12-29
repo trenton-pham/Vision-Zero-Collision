@@ -1,7 +1,7 @@
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 32px; align-items: stretch; }
 .mapColumn { min-width: 0; display: flex; flex-direction: column; }
-.fallback { flex: 1; min-height: 476px; border-radius: var(--radius-control); background: var(--paper); }
-.unavailable { flex: 1; min-height: 160px; margin: 0; padding: 24px; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--sunk); color: var(--ink-2); text-align: center; font-size: var(--step--1); }
+.fallback { flex: 1; min-height: 476px; border-radius: var(--radius-nested); background: var(--paper); }
+.unavailable { flex: 1; min-height: 160px; margin: 0; padding: 24px; display: grid; place-items: center; border-radius: var(--radius-nested); background: var(--sunk); color: var(--ink-2); text-align: center; font-size: var(--step--1); }
 .ranking { min-width: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 8px; color: var(--ink-2); font-size: .75rem; line-height: 1.4; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -34,6 +34,7 @@
   .table tbody td:nth-child(2) { padding: 10px 8px 10px 4px; }
 }
 .sort { width: 100%; min-height: 44px; margin: -10px 0; padding: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; border: 0; white-space: nowrap; background: none; color: var(--accent); font: inherit; cursor: pointer; }
-.sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-nested); }
+.table th:not([aria-sort]) .sort > span { text-decoration: underline; text-underline-offset: 4px; }
 .table th[aria-sort] .sort { color: var(--ink); font-weight: 600; }
 .sort small { color: var(--ink-2); font-size: .6875rem; font-weight: 400; }
