@@ -38,6 +38,29 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
+for (const theme of ['light', 'dark'] as const) {
+  test(`the overview hero has no color in ${theme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
+    await page.goto('/')
+    const photo = page.locator('[class*="atmosphere"] [data-active]')
+    await expect(photo).toHaveCSS('opacity', '1')
+    await expect(photo).toHaveCSS('background-image', /i5-dusk/)
+    const png = (await page.getByRole('region', { name: /drawn where they concentrate/ }).screenshot()).toString('base64')
+    const spread = await page.evaluate(async (data) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${data}`
+      await image.decode()
+      const context = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height }).getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const pixels = context.getImageData(0, 0, image.width, image.height).data
+      let widest = 0
+      for (let i = 0; i < pixels.length; i += 4) widest = Math.max(widest, Math.max(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) - Math.min(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!))
+      return widest
+    }, png)
+    expect(spread).toBeLessThanOrEqual(4)
+  })
+}
+
 test('reduced motion shows the final count at once and fades without movement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
