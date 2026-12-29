@@ -1,410 +1,346 @@
 ---
 name: Seattle Collision Dashboard
-description: Ink on cool paper. A quiet instrument studio for Seattle's collision record, where the collision field draws itself as ink and the reader steps from the overview into the same map and charts.
+description: Monochrome public dashboard for Seattle's collision record. Neutral grays and Geist carry the interface, and the yellow-to-brick ramp is the only color.
 colors:
-  ramp-1-straw: "#e9c85e"
-  ramp-2-amber: "#e5a10e"
-  ramp-3-marigold: "#dd7800"
-  ramp-4-vermilion: "#cd4e00"
-  ramp-5-rust: "#af2f02"
-  ramp-6-brick: "#88201b"
-  violet: "#5d4dbe"
-  violet-wash: "#e8e9ff"
-  cool-paper: "#f5f6f9"
-  paper-sunk: "#ebeef3"
+  paper: "#f5f5f5"
+  rail: "#fafafa"
   surface: "#ffffff"
-  indigo-ink: "#0e1d3a"
-  ink-2: "#434d61"
-  ink-3: "#60697a"
-  rule: "#dde0e5"
-  rule-strong: "#808693"
+  sunk: "#efefef"
+  ink: "#0a0a0a"
+  ink-2: "#525252"
+  ink-3: "#6b6b6b"
+  rule: "#e5e5e5"
+  rule-strong: "#8a8a8a"
+  accent-soft: "#ebebeb"
+  network: "#808080"
+  ramp-1: "#e9c85e"
+  ramp-2: "#e5a10e"
+  ramp-3: "#dd7800"
+  ramp-4: "#cd4e00"
+  ramp-5: "#af2f02"
+  ramp-6: "#88201b"
+  count-1: "#dadada"
+  count-2: "#bdbdbd"
+  count-3: "#9b9b9b"
+  count-4: "#767676"
+  count-5: "#4f4f4f"
+  count-6: "#262626"
+  night-paper: "#0a0a0a"
+  night-rail: "#111111"
+  night-surface: "#171717"
+  night-sunk: "#1f1f1f"
+  night-ink: "#fafafa"
+  night-ink-2: "#c4c4c4"
+  night-ink-3: "#a3a3a3"
+  night-rule: "#2a2a2a"
+  night-rule-strong: "#737373"
+  night-accent-soft: "#2a2a2a"
+  night-network: "#7a7a7a"
   night-ramp-1: "#625114"
   night-ramp-2: "#885c00"
   night-ramp-3: "#b36300"
   night-ramp-4: "#db6b25"
   night-ramp-5: "#f77c56"
   night-ramp-6: "#fe9c8c"
-  night-violet: "#aaa7f4"
-  night-violet-wash: "#2b294b"
-  indigo-night: "#0a1222"
-  night-sunk: "#10192a"
-  night-surface: "#141e30"
-  night-ink: "#e7ebf2"
-  night-ink-2: "#b7beca"
-  night-ink-3: "#979fad"
-  night-rule: "#2a3342"
-  night-rule-strong: "#60697b"
+  night-count-1: "#2e2e2e"
+  night-count-2: "#474747"
+  night-count-3: "#666666"
+  night-count-4: "#8c8c8c"
+  night-count-5: "#b8b8b8"
+  night-count-6: "#ededed"
 typography:
   display:
-    fontFamily: "Jost Variable, Avenir Next, system-ui, sans-serif"
-    fontSize: "clamp(2.75rem, 3.9vw, 4.25rem)"
-    fontWeight: 300
-    lineHeight: 1.05
-    letterSpacing: "-0.01em"
-  headline:
-    fontFamily: "Jost Variable, Avenir Next, system-ui, sans-serif"
-    fontSize: "2.5rem"
-    fontWeight: 300
-    lineHeight: 1.1
-    letterSpacing: "-0.005em"
-  title:
-    fontFamily: "Jost Variable, Avenir Next, system-ui, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 300
-    lineHeight: 1.2
-  numeral-hero:
-    fontFamily: "Libre Franklin Variable, system-ui, sans-serif"
-    fontSize: "2.5rem"
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "clamp(2.625rem, 3.9vw, 4.25rem)"
     fontWeight: 600
-    lineHeight: 1
+    lineHeight: 1.05
+    letterSpacing: "-0.045em"
+  headline:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  numeral-hero:
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 600
+    lineHeight: 1.05
+    letterSpacing: "-0.04em"
     fontFeature: "tnum"
   numeral:
-    fontFamily: "Libre Franklin Variable, system-ui, sans-serif"
-    fontSize: "1.625rem"
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1
     fontFeature: "tnum"
-  readout-value:
-    fontFamily: "Libre Franklin Variable, system-ui, sans-serif"
-    fontSize: "1.625rem"
-    fontWeight: 400
-    lineHeight: 1.1
-    fontFeature: "tnum"
   body:
-    fontFamily: "Libre Franklin Variable, system-ui, sans-serif"
-    fontSize: "0.9375rem"
+    fontFamily: "Geist Variable, system-ui, sans-serif"
+    fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: "tnum"
   label:
-    fontFamily: "Libre Franklin Variable, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 500
-    lineHeight: 1.3
-  readout-label:
-    fontFamily: "Libre Franklin Variable, system-ui, sans-serif"
-    fontSize: "0.6875rem"
-    fontWeight: 500
-    lineHeight: 1.3
-    letterSpacing: "0.12em"
-  caption:
-    fontFamily: "Libre Franklin Variable, system-ui, sans-serif"
+    fontFamily: "Geist Variable, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 500
-    lineHeight: 1.4
+    lineHeight: 1.35
 rounded:
-  control: "6px"
-  card: "12px"
-  circle: "50%"
+  control: "22px"
+  card: "24px"
+  nested: "10px"
+  bar: "2px"
 spacing:
-  xs: "6px"
+  xs: "4px"
   sm: "8px"
   md: "12px"
   lg: "16px"
-  xl: "20px"
-  page: "24px"
+  xl: "24px"
   hero: "32px"
 components:
+  button:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "44px"
+    padding: "0 16px"
   button-primary:
-    backgroundColor: "{colors.indigo-ink}"
-    textColor: "{colors.cool-paper}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
     rounded: "{rounded.control}"
-    height: "48px"
-    padding: "0 20px"
-  button-secondary:
-    textColor: "{colors.indigo-ink}"
+    height: "44px"
+    padding: "0 16px"
+  select:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    height: "48px"
-    padding: "0 20px"
+    height: "44px"
+  segment:
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.control}"
+    height: "44px"
+    padding: "0 18px"
+  segment-selected:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
   nav-item:
     textColor: "{colors.ink-2}"
-    typography: "{typography.label}"
     rounded: "{rounded.control}"
-    height: "48px"
-    padding: "0 8px"
-  nav-item-hover:
-    backgroundColor: "{colors.paper-sunk}"
-    textColor: "{colors.indigo-ink}"
-  nav-icon:
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.circle}"
-    size: "36px"
-  nav-icon-active:
-    backgroundColor: "{colors.indigo-ink}"
-    textColor: "{colors.cool-paper}"
+    height: "44px"
+    padding: "0 14px"
+  nav-item-current:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
   card:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.indigo-ink}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.card}"
     padding: "24px"
   card-featured:
-    backgroundColor: "{colors.indigo-ink}"
-    textColor: "{colors.cool-paper}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
     rounded: "{rounded.card}"
     padding: "24px"
-  flow-thumbnail:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.indigo-ink}"
-    rounded: "{rounded.control}"
-    height: "176px"
-    padding: "8px"
-  select:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.indigo-ink}"
-    rounded: "{rounded.control}"
-    height: "46px"
-    padding: "0 10px"
-  search-field:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.indigo-ink}"
-    rounded: "{rounded.control}"
-    height: "46px"
-  segmented-control:
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "0 12px"
-  segmented-control-active:
-    backgroundColor: "{colors.violet-wash}"
-    textColor: "{colors.indigo-ink}"
-  severity-toggle:
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "0 12px"
-  severity-toggle-checked:
-    backgroundColor: "{colors.violet-wash}"
-    textColor: "{colors.indigo-ink}"
-  selection-chip:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.indigo-ink}"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "6px 10px"
+  metric-tile:
+    backgroundColor: "{colors.sunk}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.nested}"
+    padding: "14px 16px"
   note:
-    backgroundColor: "{colors.paper-sunk}"
+    backgroundColor: "{colors.sunk}"
     textColor: "{colors.ink-2}"
-    rounded: "{rounded.control}"
-    padding: "12px 16px"
-  map-control:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.indigo-ink}"
-    rounded: "{rounded.control}"
-    size: "44px"
+    rounded: "{rounded.nested}"
+    padding: "10px 14px"
 ---
 
 # Design System: Seattle Collision Dashboard
 
 ## Overview
 
-**Creative North Star: "Ink on Cool Paper"**
+The interface is neutral gray, and Geist sets its text. The yellow-to-brick ramp is the only color, and it always means severity burden. Color on the screen is therefore data.
 
-The dashboard reads like a quiet instrument studio for Seattle's collision record: Suimen's frame carrying SeatTime's voice. Cool paper and indigo-navy ink set the ground; a thin rail of instruments frames every view; the collision field draws itself as ink contours computed from the release's KDE grid. The reader starts at the Overview, a two-tone headline beside the ink field and a column of readouts, and steps into the same map and charts in Neighborhood Explorer and Citywide Analysis.
+`frontend/src/styles/tokens.css` holds the values that the browser uses. This file explains them. If the two disagree, the CSS is right and this file needs a fix.
 
-**Surfaces and modes.** The Overview at `/` is a reading surface: generous measure, one headline, one drawing, four readouts, three observation cards. Neighborhood Explorer and Citywide Analysis are working surfaces: dense, with stable control positions, joined map-and-readout cards and hairline structure.
+**Pages.** The Overview at `/` is for reading. It has one headline, one drawing, four figures, and three observation cards. Neighborhoods, Citywide, and Serious & fatal are for work. They hold white cards on a gray page, and their controls stay in place.
 
-**Material.** Paper, ink and hairlines. Cards are white sheets on cool paper with a whisper of neutral shadow; everything else separates by 1 px rules. The indigo-night dark theme keeps the same structure with lighter ink on deep navy. Nothing is glass.
-
-**Imagery.** The data is the imagery: the ink-flow, the choropleth and the trend chart. The photographs are atmosphere, not content (below). Icons are thin 1.5 px line drawings in circles; the brand is an ink-drop mark (a filled drop over two contour strokes inside a ring).
-
-**Motion grammar.** One ease-out register (`cubic-bezier(.23, 1, .32, 1)`), no bounce or overshoot. Tokens: `--dur-press` 150 ms, `--dur-route` 220 ms, `--dur-enter` 700 ms, `--dur-fade` 150 ms, `--dur-crossfade` 1200 ms; shared `rise` and `fade` keyframes in `global.css`, applied with `[data-enter]` and `--delay`.
-- **Overview entrance, once per page load.** The atmosphere fades in over 1200 ms. Headline lines, lede, actions and readouts rise 10 px (readouts 8 px) over 700 ms at 80, 150, 240, 310 and 380 + 50·i ms. The headline count ticks up from zero over 900 ms (quartic ease-out) while the `<h1>`'s `aria-label` carries the final figure. The ink starts drawing at 120 ms: 900 ms per level, staggered 35 ms, low rings first. Year changes remount the page without any of this; only the ink redraws, because its shape changes with the years.
-- **Observation cards.** The cards reveal once, when 15% of the row is visible. Each rises 12 px and fades in over 600 ms, 70 ms after the one before. After the first entrance they appear without the reveal.
-- **Route entry.** In-app navigation to any route rises 6 px over 220 ms. A hard load gets no route entry.
-- **Controls.** Buttons press to 98% on `:active` (100 ms). Hover color and border shifts run 150 ms. Disclosure chevrons rotate 90° in 150 ms. Picker results enter from 4 px above over 160 ms. The map flies to a selection.
-- **Atmosphere photos.** Each photo holds for 5 s, then the next eases in over 1200 ms on top of it; the outgoing photo stays at full opacity until it is covered, so paper never shows through mid-change. The app fetches and decodes the next photo halfway through the hold, and the switch waits for it. Auto-advance stops while the tab is hidden and when the viewer pauses it; the pause/play button and six dots sit at the bottom right of the ink figure.
-- **Reduced motion.** The atmosphere photos start paused (play still works, with 150 ms fades). Every entrance becomes a 150 ms opacity fade with no movement; the count shows its final value; the ink appears finished; press transforms, map flights and the loader spin stop.
-- **Serious & fatal bars.** When the mode changes, the street type bars scale and their value labels slide over 220 ms, so a reader sees which bars moved. The High Injury Network fades over 150 ms. Year changes, lines, the time grid, the street ranking and every table change at once. Reduced motion makes both effects instant.
-- **Planned, not shipped.** Year playback (a scrubber that steps the whole surface year by year), chart morphs between grains and ranges, and the ⌘K Ask drawer. Apart from the street type bars, charts animate nothing today (`isAnimationActive` is off).
-- **Always.** Animate transform, opacity and stroke offset only (color on hover). Nothing loops except the atmosphere photos, which have a pause control. No parallax or scroll-jacking; the only scroll-triggered motion is the Overview's one-shot card reveal.
-
-**Atmosphere.** The Overview hero sits on an `aria-hidden` backdrop behind the content: six blurred Seattle traffic photographs in rotation, and an 8-level copy of the ink field in violet at 22% opacity, blurred 8 px. In light the photos are inverted, tinted indigo and multiplied at 45%, so the light trails read as faint ink. In dark they are tinted and screened at 50%, so the city glows. A mask keeps the copy column and readouts on bare paper, with worst-case text contrast at 4.60:1 across all six. Below 760 px it fades top to bottom behind the ink figure. Each asset is a 960 × 540 grayscale WebP in `frontend/src/assets/atmosphere/` (about 130 KB for all six), tone-matched to the first so no photo dominates; only the first loads with the page. Photos, all Unsplash License: I-5 at blue hour, Chad Peltola (unsplash.com/photos/_AwXMMw-qOI); I-5 express lanes, Josh Hild (jnKmU80sa0I); I-5 below the skyline, Casey Horner (UNUZ5JdrDBw); downtown at night, Jesse Collins (CKD2uFQOPWc); Fourth Avenue from above, Josh Hild (jXCU5vkbTCI); rainy crosswalk, Josh Hild (sDQHl4AeDzM). Explorer and Citywide have no atmosphere, so nothing sits behind their maps, charts and controls.
-
-**Signature: the ink-flow.** The selected years redraw the collision field everywhere it appears (Overview hero, rail thumbnail, citywide density layer), because every instance is computed from the same release KDE for those years.
-
-**Key Characteristics:**
-- Cool paper ground with indigo-navy ink; an indigo-night dark theme that follows the system setting.
-- One six-step yellow-to-brick ramp, the only warm color, and it only ever means burden.
-- Violet for selection, focus, links and the second headline line.
-- Collision density drawn as indigo contour lines, never as a heat blob.
-- Jost Light headings; Libre Franklin for everything a reader operates or compares, with tabular numerals.
-- Tracked caps for readout labels only.
-- Hairlines, soft cards, an outline secondary button, a solid ink primary button and one dark featured card per row.
+**Imagery.** The density drawing, the maps, and the charts are the imagery. The photographs behind the Overview are background only. Icons are thin line drawings.
 
 ## Colors
 
-Two inks on cool paper, one violet, and one warm ramp that carries meaning. Both themes passed the dataviz palette validator: each ramp falls monotonically in lightness with adjacent steps at least 0.06 apart in OKLCH, and the violet never matches a ramp step.
+### Neutrals
 
-### Primary
-- **Severity Ramp, paper** (Straw → Amber → Marigold → Vermilion → Rust → Brick): choropleth fills, the rail's ramp widget, the citywide heatmap circles (Amber below the high threshold, Rust above), and the burden line in the trend chart (Rust). Steps are assigned by `sqrtRampStep`, square-root spaced against the current maximum. Unchanged from the previous system on paper.
-- **Severity Ramp, night** (the `night-ramp-*` steps): the same yellow-to-red order retuned for indigo night. Lightness rises with burden so the highest burden is the most salient on dark; the lowest step clears the night ground at 2.4:1.
+| Token | Used for |
+| --- | --- |
+| `--paper` | The page, the header, and land on the maps |
+| `--rail` | The navigation rail, and the header below 900 px |
+| `--surface` | Cards, controls, and map buttons |
+| `--sunk` | Metric tiles, notes inside a card, button hover, and parks on the maps |
+| `--ink`, `--accent`, `--focus` | Headings, figures, selected controls, focus rings, density lines, and severe collisions |
+| `--ink-2` | Secondary text, labels, and chart axes |
+| `--ink-3` | The second line of the headline, placeholders, map place names, and collision counts in charts |
+| `--rule` | Card borders, dividers, gridlines, and water on the maps |
+| `--rule-strong` | Borders that identify a control, the second series in a chart, hatching, and major roads |
+| `--accent-soft` | Hover, the highlighted search result, text selection, notes that sit on the page, and the featured card in the dark theme |
+| `--network` | The High Injury Network line |
 
-### Secondary
-- **Violet** (paper) / **Night Violet**: selection outlines on the map, focus rings, links, the text caret, the year slider's range and thumbs, the second line of the Overview headline, the downtown series and the "after" centroid. 5.9:1 on paper, 8.5:1 on night.
-- **Violet Wash** / **Night Violet Wash**: active segmented controls and tabs, checked severity toggles, highlighted picker rows, text selection, and the night theme's featured card.
+- In the light theme, `--ink-2` has at least 6.5:1 contrast on every neutral background. `--ink-3` has 4.89:1 on the page and 4.63:1 on `--sunk`. It drops to 4.47:1 on `--accent-soft`, so do not put small `--ink-3` text there.
+- `--rule-strong` has at least 3:1 contrast on the page, on cards, and on `--sunk` in both themes. `--rule` does not, so never use it as the only edge of a control.
 
-### Neutral
-- **Cool Paper** / **Indigo Night**: the page ground, the rail, the header and the basemap's land.
-- **Paper Sunk** / **Night Sunk**: notes and warnings, the inspector's primary-burden band, nav hover, and parks on the basemap.
-- **Surface** / **Night Surface**: cards, panels, the inspector, inputs, the flow thumbnail and map controls. Map legends and hints sit on the same tone at 94% opacity.
-- **Indigo Ink** / **Night Ink**: headings, figures, the ink contours, the primary button and the featured card (15.5:1 on paper).
-- **Ink 2**: secondary text, ledes and axis labels (7.9:1).
-- **Ink 3**: readout labels, tertiary text, the collisions series in the trend chart, basemap place labels (5.1:1).
-- **Rule**: hairlines, gridlines, card borders, water and minor roads on the basemap.
-- **Rule Strong**: control borders, nav icon rings, the slider track, the partial-period hatch and major roads.
+### Data ramps
 
-### Named Rules
-**The Ramp Means Burden Rule.** The yellow-to-brick ramp is the only warm color in the system and encodes severity or burden and nothing else: never brand, decoration, hover, alert or a categorical series. Collision counts are Ink 3; density is Indigo Ink.
+- **Severity ramp** (`--ramp-1` to `--ramp-6`) colors the neighborhood map when it shows severity burden. `--ramp-5` alone draws burden in the trend chart and mean severity in the junction table. In the dark theme, higher burden is lighter, so it stands out from the background.
+- **Count ramp** (`--count-1` to `--count-6`) colors the neighborhood map when it shows collisions, pedestrian-involved collisions, or fatalities.
+- `sqrtRampStep` assigns the steps, with square-root spacing up to the current maximum. `sqrtRampStepFloor` gives the legend its lower bounds. Both use the same integer arithmetic.
+- In each severity ramp, lightness changes in one direction, and neighboring steps differ by at least 0.06 in OKLCH lightness. The ramps cross several hues on purpose, so they fail the single-hue check in the palette validator.
+- The palest light step has 1.49:1 contrast on the page. The page-colored edges between neighborhoods and the text beside the map make up for it.
 
-**The Two Inks Rule.** Every color in the interface and on the map is read from the CSS tokens, including MapLibre paint and SVG strokes, so a theme change repaints the same layers in place. No hard-coded hues in components.
+### Rules
 
-**The Never Color Alone Rule.** Partial years show as hollow, labeled points and hatched bands with a text note; active controls add an underline or a check icon to the violet wash; selection draws a violet outline over a paper casing. The palest paper ramp step sits near 1.5:1 against paper, a documented deviation offset by paper-colored polygon edges.
+**Color means burden.** Never use the severity ramp for brand, decoration, hover, errors, or categories. Counts and density are gray. The severity legend in the rail appears only where the page uses the ramp or, on the Overview, introduces it.
+
+**Read colors from tokens.** Interface CSS, SVG, and map paint use the tokens, so a theme change repaints the same elements. The theme follows the system setting until the reader picks one. Map code must read the tokens after the theme attribute changes. The arrow in the select is the one exception, because a data URI cannot read a token.
+
+**Never use color alone.** Partial years are hollow, dashed, or hatched, and a note names them. Selected controls are filled. The selected neighborhood has an ink outline over a page-colored casing.
+
+**Support forced colors.** Chart marks and selected controls stay visible in high-contrast mode.
 
 ## Typography
 
-**Display Font:** Jost (variable weight, self-hosted through `@fontsource-variable`, Avenir Next fallback)
-**UI and Numerals Font:** Libre Franklin (variable weight, self-hosted, system-ui fallback)
+Geist is the only interface font. Place names on the maps use Noto Sans, which the map tile service provides. Geist is self-hosted through `@fontsource-variable/geist`, and the body sets `tabular-nums`. The `font` shorthand resets it, so set `font-variant-numeric` again after `font` on every figure. Hierarchy comes from size, weight, and the grays.
 
-**Character.** A light geometric-humanist sans for headings gives the studio its calm, open voice; Franklin carries controls, tables and every number with tabular figures. First-view fonts total 56 KB (both weight-axis Latin files).
+| Role | Style | Used for |
+| --- | --- | --- |
+| Display | 600, `clamp(2.625rem, 3.9vw, 4.25rem)`, -0.045em | The Overview headline. The first line is `--ink`, and the second is `--ink-3`. |
+| Headline | 600, 2.25rem, -0.03em; 1.75rem on phones | Page titles |
+| Section title | 600, 1.5rem, -0.02em | The inspector name, "What the records show", and findings in full-width cards |
+| Card title | 600, 1.25rem, -0.02em | Other card headings |
+| Large figure | 600, 3rem, -0.04em; 2.5rem on phones | Severity burden in the inspector, and the distance in the shift card |
+| Card figure | 600, 2rem | Observation cards and trend percentages |
+| Figure | 600, 1.375rem to 1.75rem | Overview readouts and metric tiles |
+| Body | 400, 0.875rem to 1rem | Explanations. Notes are 0.8125rem. |
+| Label | 500, 0.75rem to 0.8125rem, `--ink-2` | The name above a figure. Most legends use the same sizes at weight 400. |
 
-### Hierarchy
-- **Display** (Jost 300, clamp(2.75rem, 3.9vw, 4.25rem), 1.05, balanced): the Overview's two-tone headline only. First line in ink, second line in violet.
-- **Headline** (Jost 300, 2.5rem, 1.1): route titles. 1.75rem on phones. The inspector's neighborhood name uses the same voice at 2.125rem (1.5rem below 960 px).
-- **Title** (Jost 300, 1.75rem, 1.2): section headings ("What the records show", the trend card).
-- **Numeral Hero** (Franklin 600, 2.5rem, tabular): the inspector's severity burden. Observation and shift figures use the same voice at 2rem and 2.25rem.
-- **Numeral** (Franklin 600, 1.625rem, tabular): metric grid values; 1.375rem in the compact grid.
-- **Readout Value** (Franklin 400, 1.625rem, 1.1, tabular): the Overview's readout column; lighter than metric numerals because it sits beside the display headline.
-- **Body** (Franklin 400, 0.9375rem, tabular throughout): explanatory text. Ledes run at 1rem/1.6 capped at 46ch; descriptive lines at 0.875rem/1.5.
-- **Label** (Franklin 500, 0.875rem): nav items, buttons (0.9375rem), tabs, control labels (0.8125rem), disclosure summaries.
-- **Readout Label** (Franklin 500, 0.6875rem, 0.12em tracking, uppercase, Ink 3): the label above a figure (readouts, metric cells, observation cards, rail widgets). Tracking drops to 0.06em on phones in the metric grid.
-- **Caption** (Franklin 400–500, 0.75rem, 1.4): legends, map hints, widget notes, attribution.
-
-### Named Rules
-**The Readout Caps Rule.** Tracked caps belong to readout labels only: the short name that sits directly above a figure. Never on headings, buttons, nav, kickers or body text.
-
-**The Numbers Are Franklin Rule.** Every figure a reader might compare is set in tabular Libre Franklin, including figures inside the Jost headline. The body sets `tabular-nums` globally.
-
-**The Light Heading Rule.** Headings are Jost at weight 300. Hierarchy comes from size and the ink/violet split, never from bolding the display face.
+Write labels in sentence case. Do not use all capitals or wide tracking.
 
 ## Layout
 
-**Shell.** A 232 px rail spans the full height on the left; an 84 px header carries the theme select and year slider on the right. The rail holds the brand, the circled icon nav (Overview, Neighborhoods, Citywide), and three widgets separated by hairlines: Collision density (ink thumbnail), Data as of (with partial-year note), and Severity ramp. Below 1200 px the rail collapses to an 84 px icon column and the widgets hide. Below 900 px the rail gives way to a header with the brand mark and text links.
+**Shell.** The rail is 232 px wide and holds the brand, the navigation, and up to three widgets: collision density, the data date, and severity burden. The header is 72 px high and holds the appearance menu and the year slider. At 1200 px and below, the rail becomes an 84 px icon column without widgets. At 900 px and below, the navigation moves into the header.
 
-**Overview.** A three-column hero (7fr copy, 5fr ink-flow, 200 px readout column divided by a hairline) fills the first viewport, with a 32 px gap and 24/32 px page padding. Observation cards follow in a row of three. Below 1200 px the readouts move under the hero in a four-up row; below 760 px everything stacks, the ink field drops to 420 px tall and readouts run two-up.
+**Overview.** The hero has three columns: the text, the drawing, and a 200 px column of figures. At 1200 px and below, the figures move under the hero. At 760 px and below, everything stacks.
 
-**Working views.** Explorer joins its map panel and a 350 px inspector into one card (the map takes the left radius, the inspector the right); the trend card follows 24 px below. Citywide joins its map and a 220 px readout column the same way, then a card row of 1fr and 2fr with the featured card first. Below 960 px joined cards split and stack, and Explorer's inspector moves above the map.
+**Work pages.** Content is centered, up to 1328 px wide with its padding. Cards sit 16 px apart.
 
-**Rhythm.** Spacing runs 6, 8, 12, 16, 20, 24 and 32 px: 6–8 px inside control groups, 12–20 px inside cards, 16 px between cards in a row, 24 px between sections. Pages pad 24 px (16 px on phones).
+- **Neighborhoods** puts the map beside a 360 px inspector, or 320 px at 1200 px and below. The trend and the junction table follow. At 960 px and below, the inspector is above the map.
+- **Citywide** puts the map beside its analysis in two equal columns. At 1100 px and below, the map comes first.
+- **Serious & fatal** is a two-column grid, with one column at 1100 px and below.
 
-**Responsive.** Breakpoints at 1200, 1100, 960, 900, 760, 700, 600 and 540 px. Every touch target is at least 44 px, including map zoom buttons and slider thumbs.
+**Targets.** Controls are at least 44 px high. The Overview's photo buttons and the map attribution button are 24 px.
 
-**The Keyboard Twin Rule.** Every map interaction has a keyboard path: the neighborhood search twins map selection, the chart's data table mirrors the chart, the KDE legend and the ink-flow carry text descriptions.
+### Rules
 
-**The Stable Controls Rule.** Year, selection, metric and grain controls hold their positions across states; data loads replace content, never move controls.
+**Keep controls still.** Loading data and selecting items must not move controls or the map. Reserve space for changing text, keep selected neighborhoods in one scrolling row, and use `useHeldHeight` for a card that is waiting for data. A finding of a different length can still change a card's height when the data arrives.
 
-## Elevation & Depth
+**Give every map a keyboard path.** Neighborhood search does the same job as clicking the map. Charts have a table with the same values. The density drawing has a text description.
 
-Depth is a white sheet on cool paper. On paper, resting cards carry a faint two-layer neutral shadow; floating layers (picker popup, chart tooltip, map controls, legends and hints) take a deeper one. On indigo night, resting shadows disappear and surfaces separate by tone; only floating layers keep a black shadow.
+**Show focus.** Focus is a 2 px ink ring with a 3 px offset. Segmented controls draw it inside the segment.
 
-### Shadow Vocabulary
-- **Rest** (`0 1px 2px rgb(0 0 0 / .04), 0 2px 8px rgb(0 0 0 / .04)`; none on night): observation cards, citywide analysis cards, the inspector, the trend card.
-- **Float** (`0 4px 12px rgb(0 0 0 / .07), 0 12px 32px rgb(0 0 0 / .08)`; `0 8px 24px rgb(0 0 0 / .5)` on night): the picker results popup, chart tooltips and everything over the map.
+## Elevation and shapes
 
-### Named Rules
-**The Lift Is Earned Rule.** Only surfaces that float over others take Float. Hairlines do the separating everywhere else; never stack shadows for emphasis.
-
-## Shapes
-
-Gently rounded on a two-step scale: 6 px for controls, buttons, chips, notes, list rows, map controls and the flow thumbnail; 12 px for cards, panels, the map frame and the picker popup. Circles mark points and instruments: nav icon rings (36 px), slider thumbs (16 px with a 2 px violet ring), centroid markers, the brand mark's ring. Rules are 1 px hairlines; map polygon edges are 0.8 px in the paper tone. Ink contours use round joins and non-scaling strokes.
+- Cards have a 1 px `--rule` border and `--shadow-rest`. In the dark theme they have only the border.
+- Only items that float over others use `--shadow-float`: search results, chart tooltips, and items on a map.
+- Cards are 24 px round, controls are 22 px so that a 44 px control is a full pill, items inside a card are 10 px, and bars are 2 px.
 
 ## Components
 
-### Ink-flow (signature)
-*Collision density drawn as ink.*
-- **Engine:** the release KDE grid is upsampled 4×, smoothed with a separable Gaussian pass, and traced with `d3-contour` into 20 levels. The lowest ring starts at 7% of the peak so halos never spill onto water. A full trace computes in about 7 ms median.
-- **Stroke:** width and opacity rise with level (`0.35 + 1.4·f^1.6`, opacity `0.18 + 0.72·f`), all in Indigo Ink through `currentColor`; the top level is filled at 90% as the ink drop.
-- **Instances:** the Overview hero (20 levels, weight 1.1, draws in), the rail's Collision density thumbnail (14 levels, weight 0.45, static, links to the citywide density layer), and the Citywide KDE map layer (MapLibre lines, top level filled at 85%).
-- **Accessibility:** the hero SVG is a labeled image describing the years and what darkness means; the thumbnail is a labeled link.
+### Shared styles
 
-### Navigation rail
-- **Items:** 48 px rows, a 36 px circled line icon beside a 0.875rem label in Ink 2. Hover: Paper Sunk background, ink label.
-- **Active:** the circle fills with ink and the icon turns paper; the label turns ink. Fill, not color alone.
-- **Widgets:** a readout label, a value (Franklin 600, 1rem) and a caption note, separated by hairlines. The ramp widget shows six 12 px chips with a faint inset outline between "Lower burden" and "Higher".
-- **Mobile:** brand mark in violet plus text links; the active link takes violet text and a 2 px violet underline.
+`frontend/src/styles/controls.module.css` holds the page width, cards, buttons, selects, filter pills, and segmented controls. Modules use them through `composes`. The styles are in the `controls` cascade layer, so rules in a page's own module win in any load order.
 
-### Buttons
-- **Shape:** control radius (6 px), 48 px tall, 0 20px, Franklin 500 at 0.9375rem.
-- **Primary:** solid Indigo Ink with paper text and a trailing arrow; hover mixes 14% violet into the ink.
-- **Secondary:** transparent with a Rule Strong outline and ink text; hover darkens the outline to ink.
-- **Press:** 98% scale on `:active`, removed under reduced motion. Focus: 2 px violet ring, 3 px offset.
+- **Button:** surface fill and a `--rule-strong` border. Hover darkens the border and fills the button with `--sunk`.
+- **Primary button:** ink fill. Only the Overview has one.
+- **Segmented control and filter pill:** the selected option has an ink fill. Citywide's selected severity filters also have a check icon.
+- **Navigation:** the current page is a surface pill with a border and heavier text.
+- **Year slider:** the thumb for a partial end year is dashed.
+
+### Density drawing
+
+- `lib/inkFlow.ts` traces contour lines from the release's KDE grid for the selected years. The Overview, the rail, the Citywide map, and the shift card draw the same field, so they agree.
+- Lines get wider and stronger as density rises, all in `--ink`. The highest level is filled, except in the shift card. The lowest line starts at 7% of the peak, so it does not spill onto water.
 
 ### Cards
-- **Observation card:** Surface, 1 px Rule border, card radius, 24 px padding, Rest shadow. A readout label, a 2rem figure, a 0.875rem body line in Ink 2, and an arrow; the whole card is a link. Hover darkens the border to Rule Strong.
-- **Featured card:** one per row, first. On paper it inverts to an Indigo Ink sheet with paper text; on night it becomes Night Violet Wash with a violet border.
-- **Analysis card (Citywide):** same sheet at 20 px padding with a sentence-case label, a 2.25rem figure and a small series legend.
 
-### Readouts and Metric Grid
-- **Overview readouts:** a hairline-divided column of four figures (severity burden, injuries, serious injuries, fatalities) under readout labels, with a partial-year caption.
-- **Metric grid:** a two-column (four in compact) hairline grid; cells 84 px tall (72 px compact), readout label above a Numeral.
+- **Observation card:** a label, a 2rem figure, one sentence, and an arrow. The whole card is a link. The first card is featured, with an ink fill in the light theme and `--accent-soft` in the dark theme.
+- **Metric tiles:** `--sunk` tiles in the inspector. On Citywide, the main four are divided by hairlines instead.
+- **Table disclosure:** a footer strip across the card on Serious & fatal. An open table scrolls inside its card.
+- **States:** loading and error messages are cards with neutral text. Errors have an icon and a **Try again** button, never red.
 
-### Inputs, Selects and Chips
-- **Search field and selects:** Surface, Rule Strong border, control radius, 46 px tall. The search field's border and a 1 px outline turn violet on focus.
-- **Selection chips:** Surface, Rule Strong border, 44 px, with a close icon; they wrap below the search.
-- **Severity toggles:** outlined 44 px chips; checked adds a violet border, Violet Wash and a check icon.
-- **Segmented controls and tabs:** one bordered group split by hairlines, 44–48 px; active takes Violet Wash, ink text and a 6 px-offset underline.
-- **Year slider:** a 2 px Rule Strong track with a violet range and two 44 px hit-area thumbs; a partial end year draws its thumb ring dashed.
+### Maps
+
+- MapLibre draws OpenFreeMap tiles with token colors. The layers are land, parks, water, minor roads, major roads at 55% opacity, and place names.
+- **Neighborhoods:** the ramp fill is at 92% opacity. The selection is a 3.5 px ink line over an 8 px casing.
+- **Citywide:** density lines by default, or gray circles for counts. The downtown boundary is a dashed ink line over a casing. The average locations are in a small map in the shift card. In the downtown chart, downtown is a 3 px ink line, and the rest of Seattle is a 2 px `--rule-strong` line.
+- **Serious & fatal:** ink dots over a 5 px `--network` line. Major roads use `--rule` here, so the network stands out.
+- If WebGL is missing, a note replaces the map and the rest of the page still works.
+
+### Trend chart
+
+- Collisions are an `--ink-3` area at 12% opacity. Burden is a 2 px `--ramp-5` line.
+- A partial year is a hollow point that the line does not reach, with a label such as "To Aug 31". Partial months and provisional weeks are hatched. A single partial period is a dashed line.
+- A note names the partial period. The table below always matches the chart.
 
 ### Junction breakdown
-- **Shape:** a full-width Neighborhood Explorer section, "Where collisions happen", below the collision trends, so its height changes never move content above it. Its subline repeats the inspector scope and years ("Ballard · 2015–2024 · all severity levels"). It holds a real `<table>`: junction type, an Ink 3 count bar with count and share, and mean severity. The share header names its denominator ("Collisions (share of 1,246)"). Rows keep a fixed registry order so they stay still as the selection and years change; Unknown is last.
-- **Color:** count bars are Ink 3 because they are counts. Mean severity is a Rust (`--ramp-5`) bar with a tabular numeral, the same burden color as the trend chart, scaled to the largest named category. Other and Unknown rows take an Ink 2 label, a hatched Rule Strong count bar and a numeral without a severity bar.
+- **Shape:** a full-width card on Neighborhoods, "Where collisions happen", below the trends, so its height never moves content above it. Its subline repeats the inspector scope and years ("Ballard · 2015–2024 · all severity levels"). It holds a real `<table>` with the junction type, a count bar with count and share, and mean severity. The share header names its denominator ("Collisions (share of 1,246)"). Rows keep a fixed registry order so they stay still as the selection and years change; Unknown is last.
+- **Color:** count bars are `--ink-3` because they are counts. Mean severity is a `--ramp-5` bar scaled to the largest named category, the same color as burden in the trend chart. Other and Unknown rows have an `--ink-2` label, a hatched `--rule-strong` count bar, and a number without a severity bar.
 - **Phones:** below 480 px the count bars drop and the share stacks under the count; the severity bars stay.
 - **Low n:** mean severity shows "—" below 30 collisions, so a category with fewer than 30 collisions never gets a bar. This is common for one small neighborhood. No animation on selection or year change.
 
 ### Serious & fatal page
-- **Shape:** a two-column grid of analysis sheets (24 px padding, 16 px gap) at `/severe`, one column below 1100 px. Who is hurt and which streets span both columns. The severe and minor-crash trend comes last.
+- **Shape:** who is hurt and which streets span both columns of the grid at `/severe`. The severe and minor-crash trend comes last. Yearly bars by mode are stacked and share one year axis.
 - **Headings state the finding.** A rule writes each heading from the release. A time or street type claim needs 30 collisions. Two streets "stand apart" only when the leader has 20. The first heading gives the fatal share only with 30 or more fatal collisions. A trend percentage compares three-year averages and needs six complete years; with fewer, the heading gives counts. Below a floor, the heading says there is too little data.
 - **Deaths:** the opening line gives the fatal count, and the first card compares fatal, severe and all collisions by mode. The map never marks a fatal collision.
-- **Color:** ink shades only. Ink is severe collisions; Rule Strong is the comparison (all collisions, street miles). Fatal is an ink hatch in the first card. The burden ramp never appears. Partial years and unknown values are hollow and dashed.
+- **Color:** grays only. `--ink` is severe collisions, and `--rule-strong` is the comparison (all collisions or street miles). In the street ranking, ink is walking or biking, and `--rule-strong` is motor vehicle only. Fatal is an ink hatch in the first card. In the darkness chart, after dark is ink, dawn or dusk is `--rule-strong`, and daylight is palest, with an edge. The severity ramp never appears. Partial years and unknown values are hollow and dashed, and partial years are labeled with the last day of data ("to Aug 31").
 - **Wording:** "recorded" and "concentrate", never risk, danger or cause. The High Injury Network is labelled as context.
-- **Mode filter:** it sits between the first card and the four cards it changes, with the selected mode's count under it.
+- **Mode filter:** it sits between the first card and the four cards it changes, with the selected mode's count beside it, or under it at 1100 px and below.
 - **Tables:** per-mile headers name the years they total. The street ranking sorts by severe count or per mile through 44 px header buttons with `aria-sort`. Sorting reorders the same 15 streets. A dash means too few collisions or miles for a per-mile figure.
-- **Text:** notes stop at 62ch. Grid labels are 12 px at every width; month and bar value labels are 11 px.
+- **Text:** notes stop at 62ch. Chart labels are 10 to 12 px.
 
-### Map Frame
-- **Engine:** MapLibre GL with OpenFreeMap vector tiles. The basemap is five token-painted layers: paper land, sunk parks, rule water, rule minor roads from zoom 12, rule-strong major roads at 55%, and Ink 3 place labels with a paper halo.
-- **Choropleth (Explorer):** ramp fill at 78% under the labels, 0.8 px paper edges; selection is a 3 px violet line over a 6 px paper casing.
-- **Citywide layers:** ink KDE contours or ramp-colored heat circles, a dashed Ink 2 downtown boundary, and a dashed violet shift path between Ink 3 and violet centroids.
-- **Overlays:** 44 px zoom buttons, Reset map, legend and hint on Surface (94% for legend and hint) with control radius and Float.
-- **Fallback:** without WebGL, a sunk note points to neighborhood search.
+## Motion
 
-### Trend Chart
-- **Series:** collisions as an Ink 3 area at 12% fill; burden as a 2 px Rust line; Rule gridlines; Ink 2 axes.
-- **Partial year:** the annual line stops at the last complete year and continues dashed to a hollow 4 px point labeled with its coverage (for example "Jan–Aug"). Partial months and provisional weeks take a 45° Rule Strong hatch band; a single partial period takes a dashed reference line. A caption below names the coverage.
-- **Tooltip:** Surface, Rule Strong border, control radius, Float.
-- **Accessible table:** a disclosure below the chart that always matches its values and filters.
+Entrances and controls use one ease-out curve, `cubic-bezier(.23, 1, .32, 1)`, without bounce. The photo crossfade uses `ease-in-out`. The durations that several rules share are tokens in `tokens.css`: `--dur-press`, `--dur-route`, `--dur-enter`, `--dur-fade`, and `--dur-crossfade`.
 
-### Notes, States and Disclosures
-- **Notes:** Paper Sunk, Ink 2 text, control radius (full-bleed inside the inspector). No alert hues; the text names the exclusion.
-- **Loading and error states:** a Surface card with a 28 px ring loader (violet head on Rule Strong) or an alert icon and an outlined retry button.
-- **Disclosures:** a 12 px Ink 3 chevron that rotates 90° when open.
+- **Overview entrance, once per page load.** The atmosphere fades in over 1200 ms. Headline lines, lede, actions and readouts rise 10 px (readouts 8 px) over 700 ms at 80, 150, 240, 310 and 380 + 50·i ms. The headline count ticks up from zero over 900 ms (quartic ease-out) while the `<h1>`'s `aria-label` carries the final figure. The ink starts drawing at 120 ms: 900 ms per level, staggered 35 ms, low rings first. Year changes remount the page without any of this; only the ink redraws, because its shape changes with the years.
+- **Observation cards.** The cards reveal once, when 15% of the row is visible. Each rises 12 px and fades in over 600 ms, 70 ms after the one before. After the first entrance they appear without the reveal.
+- **Route entry.** In-app navigation to any route rises 6 px over 220 ms. A hard load gets no route entry.
+- **Controls.** Buttons press to 98% on `:active` (100 ms). Links do not. Hover changes take 150 ms on the Overview's buttons and cards, and are instant elsewhere. Disclosure chevrons rotate 90° in 150 ms. Picker results enter from 4 px above over 160 ms. The map flies to a selection.
+- **Atmosphere photos.** Each photo holds for 5 s, then the next eases in over 1200 ms on top of it; the outgoing photo stays at full opacity until it is covered, so paper never shows through mid-change. The app fetches and decodes the next photo halfway through the hold, and the switch waits for it. Auto-advance stops while the tab is hidden and when the viewer pauses it; the pause/play button and six dots sit at the bottom right of the ink figure.
+- **Reduced motion.** The atmosphere photos start paused (play still works, with 150 ms fades). Every entrance becomes an opacity fade of 150 ms or less with no movement; the count shows its final value; the ink appears finished; press transforms, map flights and the loader spin stop.
+- **Serious & fatal bars.** When the mode changes, the street type bars scale and their value labels slide over 220 ms, so a reader sees which bars moved. The High Injury Network fades over 150 ms. Year changes, lines, the time grid, the street ranking and every table change at once. Reduced motion makes both effects instant.
+- **Charts.** Apart from the street type bars, chart marks do not animate (`isAnimationActive` is off). Only the tooltip slides between points.
+- **Planned, not shipped.** Year playback (a control that steps the whole page year by year) and chart transitions between grains and ranges.
+- **Always.** Animate transform, opacity and stroke offset only (color on hover). The row of selected neighborhoods is the exception: its cut edge fades until the reader scrolls to the end. Nothing loops except the loading spinner and the atmosphere photos, which have a pause control. No parallax or scroll-jacking; the only movement that scrolling starts is the Overview's one-shot card reveal.
 
-## Do's and Don'ts
+### Overview photographs
 
-### Do:
-- **Do** read every color from the CSS tokens, including MapLibre paint and SVG ink, after the theme attribute settles.
-- **Do** compute every ink-flow from the release KDE for the selected years, so the hero, the thumbnail and the citywide layer always agree.
-- **Do** assign choropleth steps with `sqrtRampStep` and derive legend floors from `sqrtRampStepFloor`, which shares its integer arithmetic.
-- **Do** mark partial years with a hollow labeled point, a hatch or dashed segment and a caption, everywhere they appear.
-- **Do** generate observation cards by rule from the pinned release and phrase them as observations, never causes.
-- **Do** keep one featured card per row, first, and keep the rest as white sheets.
-- **Do** keep the accessible table, the keyboard twin and reduced-motion behavior working for every new interaction.
+Six blurred Seattle traffic photographs rotate behind the hero, with an 8-level copy of the density field at 22% opacity. They are `aria-hidden` and have no tint. In the light theme they are inverted and multiplied at 40% opacity, so light trails read as faint ink. In the dark theme they are screened at 50%.
 
-### Don't:
-- **Don't** use the ramp for anything but severity and burden, and don't introduce any other warm color.
-- **Don't** draw density as a heat blob or gradient; density is indigo contour lines.
-- **Don't** set tracked caps anywhere but readout labels, and don't put kickers or eyebrows above headings.
-- **Don't** bold Jost headings or swap in a serif display face.
-- **Don't** add glows, glass or gradient fills to components, parallax or scroll-jacking. Photography stays in the Overview atmosphere, and the only scroll-triggered motion is its one-shot card reveal.
-- **Don't** let motion bounce or overshoot; every looping or auto-advancing motion (the atmosphere photos, future year playback) needs a pause control.
-- **Don't** show model predictions, risk rates or causal claims in observations, tooltips or future Ask answers.
-- **Don't** document or build year playback, chart morphs or the ⌘K drawer as shipped; they are planned.
+A mask keeps most of the text clear of the photographs. Across all six photographs, both themes, and nine widths from 320 to 1920 px, body text has at least 6.2:1 contrast, and the photo buttons have at least 3.1:1. Measure again after a change to the photographs, their opacity, or the mask.
+
+Each file is a 960 × 540 grayscale WebP in `frontend/src/assets/atmosphere/`. All six total about 130 KB, and only the first loads with the page. They are matched in tone to the first, so none dominates. Match a new one the same way. Photos, all Unsplash License: I-5 at blue hour, Chad Peltola (unsplash.com/photos/_AwXMMw-qOI); I-5 express lanes, Josh Hild (jnKmU80sa0I); I-5 below the skyline, Casey Horner (UNUZ5JdrDBw); downtown at night, Jesse Collins (CKD2uFQOPWc); Fourth Avenue from above, Josh Hild (jXCU5vkbTCI); rainy crosswalk, Josh Hild (sDQHl4AeDzM). The other pages have no photographs.
+
+## Do and don't
+
+- **Do** compute every density drawing from the release's KDE for the selected years.
+- **Do** mark partial years with a hollow or dashed mark and a note, everywhere they appear.
+- **Do** generate observations and findings by rule from the pinned release. Phrase them as observations, never as causes.
+- **Do** keep tables, keyboard paths, and reduced motion working for every new interaction.
+- **Don't** add another color, a gradient fill, glass, or a second font.
+- **Don't** draw density as a heat blob.
+- **Don't** put a small label or kicker above a heading.
+- **Don't** add motion that loops without a pause control, parallax, or scroll-jacking.
+- **Don't** show model predictions, risk rates, or causal claims.

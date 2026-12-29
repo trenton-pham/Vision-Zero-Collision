@@ -55,7 +55,7 @@ Versions below are manifest constraints or configured runtime versions, not a cl
 | Browser application | React and React DOM `^19.2.0`; TypeScript `^5.9.3`; HTML; JavaScript; CSS Modules | `main.tsx` mounts the component tree; `.tsx` components and module styles form the UI. |
 | Navigation and state | React Router DOM `^7.9.5`; TanStack React Query `^5.90.11`; React Context; URLSearchParams | Routes and URL filters live in React Router; Query caches remote results; Context distributes dataset metadata. |
 | Maps and charts | MapLibre GL `^6.18.0`; Recharts `^3.3.0`; OpenFreeMap vector tiles | MapLibre draws the neighborhood choropleth and density layers over a basemap styled from the design tokens; Recharts draws trends. The browser fetches vector tiles and glyphs from OpenFreeMap, which needs no key and adds attribution automatically. |
-| Controls and fonts | Radix React Slider `^1.3.6`; Fontsource variable Source Serif 4 and Libre Franklin `^5.3` | The shell's year slider uses Radix. Fonts are imported into the frontend bundle. |
+| Controls and font | Radix React Slider `^1.3.6`; Fontsource variable Geist | The year slider and the month slider use Radix. The font is imported into the frontend bundle. |
 | Declared compatibility package | `react-is ^19.2.0` | Declared in `package.json`; no direct import in project source was found. |
 | Python service | Python `>=3.11,<3.15`; FastAPI `>=0.116,<1`; Uvicorn standard `>=0.34,<1` | Docker and CI use Python 3.11. Uvicorn hosts the API and static application. |
 | Response contracts | Pydantic through FastAPI; Zod `^4.6.6` | `schemas.py` defines backend response models. `contracts.ts` defines Zod schemas and inferred TypeScript types. The client validates JSON before returning it to components. |
@@ -171,7 +171,7 @@ Each entry describes a file's responsibility and its connections. Paths are rela
 
 **`PRODUCT.md`** — Product contract defining users, the two workspaces, analytical invariants, coverage expectations, and accessibility requirements. It explains why neighborhood severity filtering remains independent from citywide filtering.
 
-**`DESIGN.md`** — Human-readable visual system, including palette, typography, geometry, component styling, and dashboard presentation rules. Connects design intent to frontend tokens and component styles.
+**`DESIGN.md`** — Human-readable visual system, including palette, typography, geometry, component styling, and dashboard presentation rules. `frontend/src/styles/tokens.css` holds the values that the browser uses.
 
 **`pyproject.toml`** — Python package metadata, supported Python versions, backend dependencies, test extras, Hatchling wheel target, and pytest discovery. Only `backend` is packaged into the wheel.
 
@@ -283,7 +283,7 @@ Each entry describes a file's responsibility and its connections. Paths are rela
 
 **`frontend/playwright.config.ts`** — End-to-end runner configuration, API/static server startup on port 4173, failure traces, and Chromium desktop/mobile profiles. Uses the repository virtual environment locally and system Python in CI.
 
-**`frontend/src/main.tsx`** — Browser bootstrap importing fonts, tokens, and global styles. The maps load MapLibre and its CSS lazily. Mounts StrictMode, QueryClientProvider, BrowserRouter, and `App`.
+**`frontend/src/main.tsx`** — Browser bootstrap importing the font, tokens, and global styles. The maps load MapLibre and its CSS lazily. Mounts StrictMode, QueryClientProvider, BrowserRouter, and `App`.
 
 **`frontend/src/App.tsx`** — Lazy workspace routes within `AppShell`; the root renders the Overview and unknown paths redirect to `/neighborhoods`. Uses Suspense with the shared loading state.
 
@@ -303,49 +303,59 @@ Each entry describes a file's responsibility and its connections. Paths are rela
 
 **`frontend/src/lib/severity.ts`** — Single frontend list of citywide severity keys and labels, including Unknown. Used by both checkbox rendering and URL validation.
 
+**`frontend/src/lib/useHeldHeight.ts`** — Keeps a card at its last height while new data loads, so nothing below it moves.
+
+**`frontend/src/lib/useMediaQuery.ts`** — Subscribes a component to a CSS media query.
+
 ### Frontend components
 
 **`frontend/src/components/AppShell.tsx`** — Shared desktop/mobile navigation, metadata status, Radix year-range slider, and route outlet. Polls metadata every five minutes and invalidates data queries when the dataset version changes; slider drafts commit to the URL once per completed interaction.
 
 **`frontend/src/components/AppShell.module.css`** — Shell rail, command header, year slider, partial-year styling, and responsive navigation layout. Defines visual structure for `AppShell`.
 
-**`frontend/src/components/NeighborhoodMap.tsx`** — MapLibre choropleth with severity-ramp steps held in feature state, outline-based selection, click-to-resolve, fit-to-selection, reduced-motion awareness, and a fallback note when WebGL is unavailable. Shares map setup with `CitywideMap` through `useMapLibre.ts`; the basemap style lives in `lib/mapStyle.ts`.
+**`frontend/src/components/NeighborhoodMap.tsx`** — MapLibre choropleth with ramp steps held in feature state, outline-based selection, click-to-resolve, fit-to-selection, reduced-motion awareness, and a fallback note when WebGL is unavailable. Severity burden uses the severity ramp, and the count metrics use the gray ramp. Shares map setup with the other maps through `useMapLibre.ts`; the basemap style lives in `lib/mapStyle.ts`.
 
-**`frontend/src/components/NeighborhoodMap.module.css`** — Neighborhood map sizing, tile treatment, legend, resolving hint, and selected-polygon pulse styling.
+**`frontend/src/components/NeighborhoodMap.module.css`** — Neighborhood map sizing, legend, resolving hint, and **Reset map** button.
+
+**`frontend/src/components/mapFrame.module.css`** — MapLibre control and attribution styling shared by the three maps.
 
 **`frontend/src/components/NeighborhoodPicker.tsx`** — Searchable ARIA combobox with sorted neighborhood options, keyboard navigation, active option, selection, and clear behavior. Provides an accessible alternative to clicking the map.
 
 **`frontend/src/components/NeighborhoodPicker.module.css`** — Search field, icon, clear action, popup listbox, selected/active option, and no-results presentation.
 
-**`frontend/src/components/MetricGrid.tsx`** — Formats a metric set into a definition-list grid with neutral, caution, fatality, and supporting tones. The inspector variant removes burden/mean duplicates and Night/Weekend shares.
+**`frontend/src/components/MetricGrid.tsx`** — Formats a metric set into a definition list of tiles. The inspector variant removes burden/mean duplicates and Night/Weekend shares.
 
-**`frontend/src/components/MetricGrid.module.css`** — Grid density, compact layouts, numeric typography, cell borders, and semantic metric colors.
+**`frontend/src/components/MetricGrid.module.css`** — Tile sizing, compact layout, and numeric typography.
 
 **`frontend/src/components/TrendChart.tsx`** — Recharts collision area and severity line for annual or monthly observations. Builds month ticks and tooltips, marks partial coverage from metadata, and shows a selection pulse.
 
-**`frontend/src/components/TrendChart.module.css`** — Trend plot sizing, series legend, partial-year marker, pulse animation, and mobile marker placement.
+**`frontend/src/components/TrendChart.module.css`** — Trend plot sizing, series legend, partial-year note, and data table.
 
-**`frontend/src/components/CitywideMap.tsx`** — MapLibre density surface drawing weighted histogram circles or KDE circles, centroid displacement, and the downtown bounding rectangle. Receives already calculated responses rather than computing KDE in the browser.
+**`frontend/src/components/CitywideMap.tsx`** — MapLibre density surface drawing KDE contour lines or gray histogram circles, and the downtown bounding rectangle. Receives already calculated responses rather than computing KDE in the browser.
 
-**`frontend/src/components/CitywideMap.module.css`** — Citywide map frame, full-size map area, and tile appearance.
+**`frontend/src/components/CitywideMap.module.css`** — Citywide map frame, full-size map area, and legend.
+
+**`frontend/src/components/ShiftInset.tsx`** — Small SVG map in the shift card. Draws both average locations and the downtown boundary over the density lines, and fits its frame to all of them.
 
 **`frontend/src/components/Icons.tsx`** — Local inline SVG icons for navigation, search, alerts, checks, chevrons, and branding. Avoids a separate runtime icon library.
 
 **`frontend/src/components/States.tsx`** — Shared loading, retryable error, and empty-result components with status/alert semantics. Used by both workspaces and lazy-route loading.
 
-**`frontend/src/components/States.module.css`** — Shared state spacing, spinner animation, retry styling, and error emphasis.
+**`frontend/src/components/States.module.css`** — Shared state spacing, spinner animation, and retry styling.
 
 ### Frontend workspaces and theme
 
 **`frontend/src/routes/NeighborhoodExplorer.tsx`** — Main planner workspace. Coordinates polygon and summary queries, neighborhood/citywide inspector context, the junction breakdown, annual/monthly trends, URL selection, accessible announcements, and protection against out-of-order resolver replies.
 
-**`frontend/src/routes/NeighborhoodExplorer.module.css`** — Explorer control row, map/inspector split, burden display, warnings, trend section, grain controls, selection pulse, and mobile stacking.
+**`frontend/src/routes/NeighborhoodExplorer.module.css`** — Control row, map and inspector cards, burden figure, trend card, and mobile stacking.
 
 **`frontend/src/routes/CitywideAnalysis.tsx`** — Severity-filtered analytical workspace. Queries summary, the active density layer, centroid shift, and downtown comparison; renders map layers, complete-year comparisons, and the latest complete-year downtown severity.
 
-**`frontend/src/routes/CitywideAnalysis.module.css`** — Severity controls, density tabs, map and analytical rail, comparison chart, warning treatment, and responsive citywide layout.
+**`frontend/src/routes/CitywideAnalysis.module.css`** — Severity filters, map card, analysis cards, comparison chart, and responsive layout.
 
-**`frontend/src/styles/tokens.css`** — Runtime CSS custom properties for the civic palette and display/body fonts. Shared by global styling and component CSS Modules.
+**`frontend/src/styles/tokens.css`** — Runtime CSS custom properties for neutral colors, the severity and count ramps, radii, shadows, the font, and motion durations in both themes. Map paint reads the same values through `lib/mapStyle.ts`.
+
+**`frontend/src/styles/controls.module.css`** — Shared page width, card, button, select, filter pill, and segmented control. Modules use them through `composes`. The styles are in a cascade layer, so a route's own rules win in any load order.
 
 **`frontend/src/styles/global.css`** — Base document and input styles, scrollbar styling, visible keyboard focus, skip link, screen-reader utility, and reduced-motion overrides.
 

@@ -9,6 +9,8 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
+    // Linux smooths text with colored edges, which the test for a colorless hero would count.
+    launchOptions: { args: ['--disable-lcd-text'] },
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
   },

@@ -10,3 +10,4 @@
 .reset { composes: button from '../styles/controls.module.css'; position: absolute; z-index: 2; top: 122px; left: 16px; box-shadow: var(--shadow-float); }
 @container (max-width: 640px) { .legend { position: static; width: auto; border-width: 1px 0 0; border-radius: 0; background: var(--surface); box-shadow: none; } }
 @media (max-width: 760px) { .frame { min-height: 420px; } }
+@media (forced-colors: active) { .legend li { forced-color-adjust: none; } }

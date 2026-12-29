@@ -96,6 +96,7 @@
   .chartData > div { padding-inline: 16px; }
 }
 @media (forced-colors: active) {
+  .chart { --ink: CanvasText; --ink-2: CanvasText; --rule-strong: CanvasText; --surface: Canvas; }
   .periods i, .seriesLegend i { forced-color-adjust: none; border-color: CanvasText; }
   .periods .after, .seriesLegend i, .seriesLegend .outerSwatch { background: CanvasText; }
 }

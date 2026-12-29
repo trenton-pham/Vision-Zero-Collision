@@ -118,3 +118,25 @@ test('choosing a selected neighborhood removes it without refetching its context
   await expect(announcement).toContainText('Seattle citywide statistics updated')
   expect(requests).toBe(loaded)
 })
+
+for (const [path, marks, count] of [
+  ['/', 'main [role="group"] button[aria-label^="Show photo"]', 6],
+  ['/neighborhoods', 'main td i, main [class*="legend"] i, main [class*="legend"] li', 14],
+] as const) {
+  test(`chart marks and photo dots stay visible in forced colors on ${path}`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await page.goto(path)
+    await expect(page.locator(marks).first()).toBeVisible()
+    await expect.poll(() => page.locator(marks).count()).toBeGreaterThanOrEqual(count)
+    const hidden = await page.locator(marks).evaluateAll((items) => {
+      const canvas = document.body.appendChild(document.createElement('div'))
+      canvas.style.background = 'Canvas'
+      const background = getComputedStyle(canvas).backgroundColor
+      return items.filter((item) => {
+        const style = getComputedStyle(item, item.tagName === 'BUTTON' ? '::before' : undefined)
+        return style.backgroundImage === 'none' && [background, 'rgba(0, 0, 0, 0)'].includes(style.backgroundColor)
+      }).length
+    })
+    expect(hidden).toBe(0)
+  })
+}

@@ -14,3 +14,7 @@
 .dataTable th:first-child { text-align: left; }
 .dataTable thead th { color: var(--ink); font-weight: 500; }
 @media (max-width: 600px) { .chart { height: 240px; } .legend { left: 16px; } .partialMarker { padding-inline: 16px; } .dataTable { padding-inline: 16px; } .dataTable th,.dataTable td { padding: 10px 4px; font-size: .75rem; } }
+@media (forced-colors: active) {
+  .chart { --ink-2: CanvasText; --ink-3: CanvasText; --surface: Canvas; }
+  .legend i { forced-color-adjust: none; }
+}

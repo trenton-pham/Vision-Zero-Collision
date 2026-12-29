@@ -23,13 +23,18 @@ function useCountUp(value: number, enabled: boolean) {
   useEffect(() => {
     const node = ref.current
     if (!enabled || !node || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // The final width stays reserved, so the headline never wraps differently while it counts.
+    node.style.width = `${node.getBoundingClientRect().width}px`
+    node.style.display = 'inline-block'
+    const finish = () => { node.textContent = integer.format(value); node.removeAttribute('style') }
     const start = performance.now()
     let frame = requestAnimationFrame(function tick(now) {
       const t = Math.min(Math.max(now - start, 0) / 900, 1)
       node.textContent = integer.format(Math.round(value * (1 - (1 - t) ** 4)))
       if (t < 1) frame = requestAnimationFrame(tick)
+      else finish()
     })
-    return () => { cancelAnimationFrame(frame); node.textContent = integer.format(value) }
+    return () => { cancelAnimationFrame(frame); finish() }
   }, [value, enabled])
   return ref
 }
