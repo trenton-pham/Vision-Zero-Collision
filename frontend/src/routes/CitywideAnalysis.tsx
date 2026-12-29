@@ -53,8 +53,8 @@ export function CitywideAnalysis() {
           <summary>Severity filters · {state.severities.length ? `${state.severities.length} selected` : 'all levels'}</summary>
           <fieldset className={styles.severity}>
             <legend className="sr-only">Severity</legend>
-            {CITYWIDE_SEVERITIES.map(([value, label]) => <label key={value}><input type="checkbox" checked={state.severities.includes(value)} onChange={() => toggleSeverity(value)}/><span data-press-feedback><CheckIcon/>{label}</span></label>)}
-            {state.severities.length > 0 && <button type="button" onClick={() => state.setSeverities([])}>Show all levels</button>}
+            {CITYWIDE_SEVERITIES.map(([value, label]) => <label key={value}><input type="checkbox" checked={state.severities.includes(value)} onChange={() => toggleSeverity(value)}/><span className={styles.pill} data-press-feedback><CheckIcon/>{label}</span></label>)}
+            {state.severities.length > 0 && <button type="button" className={styles.showAll} onClick={() => state.setSeverities([])}>Show all levels</button>}
           </fieldset>
         </details>
       </section>
@@ -78,8 +78,8 @@ export function CitywideAnalysis() {
                   state.setCityLayer(next)
                   document.getElementById(`${next}-tab`)?.focus()
                 }}>
-                  <button id="heatmap-tab" role="tab" aria-controls="density-panel" tabIndex={state.cityLayer === 'heatmap' ? 0 : -1} aria-selected={state.cityLayer === 'heatmap'} onClick={() => state.setCityLayer('heatmap')}>Heatmap</button>
-                  <button id="kde-tab" role="tab" aria-controls="density-panel" tabIndex={state.cityLayer === 'kde' ? 0 : -1} aria-selected={state.cityLayer === 'kde'} onClick={() => state.setCityLayer('kde')}>KDE density</button>
+                  <button className={styles.tab} id="heatmap-tab" role="tab" aria-controls="density-panel" tabIndex={state.cityLayer === 'heatmap' ? 0 : -1} aria-selected={state.cityLayer === 'heatmap'} onClick={() => state.setCityLayer('heatmap')}>Heatmap</button>
+                  <button className={styles.tab} id="kde-tab" role="tab" aria-controls="density-panel" tabIndex={state.cityLayer === 'kde' ? 0 : -1} aria-selected={state.cityLayer === 'kde'} onClick={() => state.setCityLayer('kde')}>KDE density</button>
                 </div>
               </div>
               <div id="density-panel" role="tabpanel" aria-labelledby={`${state.cityLayer}-tab`} tabIndex={0}>

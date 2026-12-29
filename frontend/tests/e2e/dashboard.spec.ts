@@ -256,6 +256,42 @@ test('manual selection wins over a pending map resolution', async ({ page }) => 
   await expect(page).toHaveURL(/neighborhood=ballard/)
 })
 
+test('a slider press that barely moves keeps the selected years', async ({ page }) => {
+  await page.goto('/neighborhoods?start=2015&end=2025')
+  for (const [name, year, move] of [['Start year', '2015', 1], ['End year', '2025', 1], ['Start year', '2015', -1]] as const) {
+    const thumb = page.getByRole('slider', { name })
+    const box = await thumb.boundingBox()
+    if (!box) throw new Error(`${name} has no position`)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 + move, box.y + box.height / 2)
+    await page.mouse.up()
+    await expect(thumb).toHaveAttribute('aria-valuenow', year)
+  }
+})
+
+test('page styles stay the same after visiting other pages', async ({ page }) => {
+  await page.goto('/')
+  const isMobile = test.info().project.name === 'mobile'
+  const go = (name: string) => page.getByRole('navigation', isMobile ? { name: 'Mobile navigation' } : {}).locator('visible=true').getByRole('link', { name }).click()
+  const card = page.locator('[class*="featured"]').first()
+  const modes = page.getByRole('group', { name: /^Show only one mode/ }).locator('div')
+  const styleOf = (target: typeof card) => target.evaluate((element) => { const style = getComputedStyle(element); return [style.backgroundColor, style.display, style.width] })
+  await expect(card).toBeVisible()
+  const direct = await styleOf(card)
+  await go('Serious & fatal')
+  await expect(modes).toBeVisible()
+  const directModes = await styleOf(modes)
+  await go('Overview')
+  await expect(card).toBeVisible()
+  expect(await styleOf(card)).toEqual(direct)
+  await go('Neighborhood')
+  await expect(page.getByRole('heading', { name: 'Collision trends' })).toBeVisible()
+  await go('Serious & fatal')
+  await expect(modes).toBeVisible()
+  expect(await styleOf(modes)).toEqual(directModes)
+})
+
 test('a slider drag adds one history entry', async ({ page }) => {
   await page.goto('/neighborhoods?start=2015&end=2026')
   const thumb = page.getByRole('slider', { name: 'Start year' })

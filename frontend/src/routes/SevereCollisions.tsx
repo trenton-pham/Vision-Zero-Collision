@@ -65,7 +65,7 @@ export function SevereCollisions() {
               {choices.map(({ value, label }) => (
                 <label key={label}>
                   <input type="radio" name="mode" checked={severeMode === value} onChange={() => setSevereMode(value)}/>
-                  <span data-press-feedback>{label}</span>
+                  <span className={styles.choice} data-press-feedback>{label}</span>
                 </label>
               ))}
             </div>

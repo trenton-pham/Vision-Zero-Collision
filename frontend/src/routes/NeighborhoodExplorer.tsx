@@ -201,7 +201,7 @@ export function NeighborhoodExplorer() {
           selectManually(id, feature?.properties.name)
         }}/>
         <label className={styles.metricSelect}>Map metric
-          <select value={state.mapMetric} onChange={(event) => state.setMapMetric(parseMapMetric(event.target.value))}>
+          <select className={styles.select} value={state.mapMetric} onChange={(event) => state.setMapMetric(parseMapMetric(event.target.value))}>
             {MAP_METRICS.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
         </label>
@@ -260,9 +260,9 @@ export function NeighborhoodExplorer() {
           <div className={styles.trendTitle}>
             <div><h2>Collision trends</h2><p>{trendScope}</p></div>
             <div className={styles.grainControl} role="group" aria-label="Trend time interval">
-              <button type="button" aria-pressed={grain === 'annual'} onClick={() => setTrendGrain('annual')}>Annual</button>
-              <button type="button" aria-pressed={grain === 'monthly'} onClick={() => setTrendGrain('monthly')}>Monthly</button>
-              <button type="button" aria-pressed={grain === 'weekly'} onClick={() => setTrendGrain('weekly')}>Weekly</button>
+              <button type="button" className={styles.grain} aria-pressed={grain === 'annual'} onClick={() => setTrendGrain('annual')}>Annual</button>
+              <button type="button" className={styles.grain} aria-pressed={grain === 'monthly'} onClick={() => setTrendGrain('monthly')}>Monthly</button>
+              <button type="button" className={styles.grain} aria-pressed={grain === 'weekly'} onClick={() => setTrendGrain('weekly')}>Weekly</button>
             </div>
           </div>
           {activeQuery.data && <div className={styles.comparison}>

@@ -63,8 +63,8 @@ export function TrendRangeControl({ bounds, range, onChange }: Props) {
       <div className={styles.header}>
         <div>Chart date range <strong>{monthLabel(monthAt(draftStart))} – {monthLabel(monthAt(draftEnd))}</strong></div>
         <div className={styles.actions}>
-          <button type="button" onClick={() => onChange({ from: recent, through: bounds.through })} disabled={range.from === recent && end === maximum}>Last 12 months</button>
-          <button type="button" onClick={() => onChange(bounds)} disabled={isFull}>Reset</button>
+          <button type="button" className={styles.button} onClick={() => onChange({ from: recent, through: bounds.through })} disabled={range.from === recent && end === maximum}>Last 12 months</button>
+          <button type="button" className={styles.button} onClick={() => onChange(bounds)} disabled={isFull}>Reset</button>
         </div>
       </div>
       {minimum < maximum && <Slider.Root
@@ -87,12 +87,12 @@ export function TrendRangeControl({ bounds, range, onChange }: Props) {
       </Slider.Root>}
       <div className={styles.fields}>
         <label>From month
-          <select value={range.from} onChange={(event) => onChange({ from: event.target.value, through: range.through })}>
+          <select className={styles.select} value={range.from} onChange={(event) => onChange({ from: event.target.value, through: range.through })}>
             {months.filter((month) => month <= range.through).map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
           </select>
         </label>
         <label>Through month
-          <select value={range.through} onChange={(event) => onChange({ from: range.from, through: event.target.value })}>
+          <select className={styles.select} value={range.through} onChange={(event) => onChange({ from: range.from, through: event.target.value })}>
             {months.filter((month) => month >= range.from).map((month) => <option key={month} value={month}>{monthLabel(month)}</option>)}
           </select>
         </label>

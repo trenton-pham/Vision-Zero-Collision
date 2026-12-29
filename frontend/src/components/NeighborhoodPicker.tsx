@@ -106,7 +106,7 @@ export function NeighborhoodPicker({
         )}
       </div>
       {selected.length > 0 && <ul className={styles.selections} aria-label="Selected neighborhoods">
-        {selected.map((option) => <li key={option.id}><button type="button" onClick={() => onSelect(option.id)} aria-label={`Remove ${option.name}`}>{option.name}<CloseIcon className={styles.chipIcon}/></button></li>)}
+        {selected.map((option) => <li key={option.id}><button type="button" className={styles.chip} onClick={() => onSelect(option.id)} aria-label={`Remove ${option.name}`}>{option.name}<CloseIcon className={styles.chipIcon}/></button></li>)}
       </ul>}
     </div>
   )
