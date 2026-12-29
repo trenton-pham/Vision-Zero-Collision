@@ -341,7 +341,7 @@ Each entry describes a file's responsibility and its connections. Paths are rela
 
 **`frontend/src/components/States.tsx`** — Shared loading, retryable error, and empty-result components with status/alert semantics. Used by both workspaces and lazy-route loading.
 
-**`frontend/src/components/States.module.css`** — Shared state spacing, spinner animation, retry styling, and error emphasis.
+**`frontend/src/components/States.module.css`** — Shared state spacing, spinner animation, and retry styling.
 
 ### Frontend workspaces and theme
 
