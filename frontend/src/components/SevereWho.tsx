@@ -13,7 +13,7 @@ const MIN_VALUE_WIDTH = 24
 
 type Annual = SevereAnalysis['annual']
 
-function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annual: Annual; max: number; dataAsOf: string }) {
+function SmallMultiple({ mode, annual, max, dataAsOf, showAxis }: { mode: SevereMode; annual: Annual; max: number; dataAsOf: string; showAxis: boolean }) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const count = annual.length
   const step = width > 0 ? Math.max(1, Math.ceil(MIN_LABEL_SPACING / (width / count))) : 1
@@ -25,7 +25,7 @@ function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annu
   const partial = annual.find((row) => row.isPartial)
   return (
     <div className={styles.multiple}>
-      <h3>{modeSubject[mode]}</h3>
+      <h3>{modeSubject[mode]}, severe collisions per year</h3>
       <div ref={ref} className={styles.plot}>
         {annual.map((row, index) => (
           <div key={row.year} className={styles.column}>
@@ -34,10 +34,10 @@ function SmallMultiple({ mode, annual, max, dataAsOf }: { mode: SevereMode; annu
           </div>
         ))}
       </div>
-      <div className={styles.axis}>
+      {showAxis && <div className={styles.axis}>
         {annual.map((row, index) => <span key={row.year} data-hidden={labeled(index) ? undefined : ''}>&rsquo;{String(row.year).slice(2)}</span>)}
-      </div>
-      {partial && <span className={styles.coverage}>{partialCoverage(partial.year, dataAsOf)}</span>}
+      </div>}
+      {showAxis && partial && <span className={styles.coverage} data-only={count === 1 ? '' : undefined}>{partialCoverage(partial.year, dataAsOf)}</span>}
     </div>
   )
 }
@@ -85,8 +85,8 @@ export function SevereWho({ data, years, updating }: { data: SevereAnalysis; yea
           series={[{ label: 'All collisions', tone: 'comparison' }, { label: 'Severe collisions', tone: 'severe' }, { label: 'Fatal collisions', tone: 'fatal' }]}
           description={`Share of all, severe and fatal collisions by mode. ${summary}.`}
         />
-        <div className={styles.multiples} data-dense={data.annual.length > 6 ? '' : undefined} role="img" aria-label={`Severe collisions per year, ${years}. ${SEVERE_MODES.map((mode) => `${modeSubject[mode]}: ${data.annual.map((row) => `${row.year} ${row.severe[mode]}${row.isPartial ? ' (partial)' : ''}`).join(', ')}`).join('. ')}.`}>
-          {SEVERE_MODES.map((mode) => <SmallMultiple key={mode} mode={mode} annual={data.annual} max={yMax} dataAsOf={dataAsOf}/>)}
+        <div className={styles.multiples} role="img" aria-label={`Severe collisions per year, ${years}. ${SEVERE_MODES.map((mode) => `${modeSubject[mode]}: ${data.annual.map((row) => `${row.year} ${row.severe[mode]}${row.isPartial ? ' (partial)' : ''}`).join(', ')}`).join('. ')}.`}>
+          {SEVERE_MODES.map((mode, index) => <SmallMultiple key={mode} mode={mode} annual={data.annual} max={yMax} dataAsOf={dataAsOf} showAxis={index === SEVERE_MODES.length - 1}/>)}
         </div>
       </div>
     </SevereCard>

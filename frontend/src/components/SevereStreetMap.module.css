@@ -4,8 +4,8 @@
 .footer { flex: none; min-height: 96px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; color: var(--ink-2); font-size: .75rem; line-height: 1.4; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.dot { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; background: var(--ink); border: 1px solid var(--surface); box-shadow: 0 0 0 1px var(--rule-strong); }
-.line { width: 16px; height: 5px; border-radius: 2px; background: var(--network); }
+.dot { width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; border: 1px solid; box-shadow: 0 0 0 1px var(--rule-strong); }
+.line { width: 16px; height: 5px; border-radius: 2px; }
 .toggle { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--ink); font-size: .875rem; }
 .toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .toggle:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-nested); }

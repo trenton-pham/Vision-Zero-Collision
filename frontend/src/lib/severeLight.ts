@@ -1,4 +1,5 @@
 import type { SevereAnalysis } from './contracts'
+import { receivedThrough } from './format'
 import { countFor, modeInvolving, plural, PATTERN_MIN, type SevereMode } from './severeFindings'
 
 // Below this many known-light collisions a month's share swings on one or two cases, so it gets no percentage and cannot be the highest or lowest month.
@@ -46,4 +47,4 @@ export function lightFinding(rows: LightMonth[], mode: SevereMode | null) {
 }
 
 export const partialMonthsLine = (year: number, dataAsOf: string) =>
-  `${year} covers January to ${MONTH_NAMES[Number(dataAsOf.slice(5, 7)) - 1]}, so its months cannot be compared. Add an earlier year to see darkness by month.`
+  `${year} has data to ${receivedThrough(dataAsOf)}, so its months cannot be compared. Add an earlier year to see darkness by month.`

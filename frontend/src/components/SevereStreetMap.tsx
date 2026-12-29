@@ -36,6 +36,8 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
 
   useEffect(() => {
     if (!map) return
+    // Paler roads keep the gray network line easy to follow.
+    map.setPaintProperty('road-major', 'line-color', tokens.rule)
     map.setPaintProperty('network', 'line-color', tokens.network)
     map.setPaintProperty('collisions', 'circle-color', tokens.ink)
     map.setPaintProperty('collisions', 'circle-stroke-color', tokens.surface)
@@ -58,8 +60,8 @@ export function SevereStreetMap({ points, mode }: { points: SevereAnalysis['poin
       </div>
       {!failed && <div className={styles.footer}>
         <div className={styles.legend}>
-          <span><i className={styles.dot}/>Severe collision</span>
-          {network && <span><i className={styles.line}/>High Injury Network 2026</span>}
+          <span><i className={styles.dot} style={{ background: tokens.ink, borderColor: tokens.surface }}/>Severe collision</span>
+          {network && <span><i className={styles.line} style={{ background: tokens.network }}/>High Injury Network 2026</span>}
         </div>
         {network && <label className={styles.toggle} htmlFor={checkboxId}>
           <input id={checkboxId} type="checkbox" checked={showNetwork} onChange={(event) => setShowNetwork(event.target.checked)}/>

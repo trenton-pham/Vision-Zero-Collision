@@ -141,7 +141,8 @@ describe('small helpers', () => {
 
   it('formats shares and the partial-year coverage', () => {
     expect([formatShare(0.0547), formatShare(0.363), formatShare(0.0001), formatShare(0)]).toEqual(['5.5%', '36.3%', '<0.1%', '0.0%'])
-    expect(partialCoverage(2026, '2026-08-31')).toBe('Jan–Aug')
+    expect(partialCoverage(2026, '2026-08-31')).toBe('to Aug 31')
+    expect(partialCoverage(2026, '2026-12-15')).toBe('to Dec 15')
     expect(partialCoverage(2025, '2026-08-31')).toBe('Partial')
   })
 })

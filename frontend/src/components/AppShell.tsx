@@ -57,7 +57,7 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
   const { theme, setTheme } = useTheme()
   const { pathname } = useLocation()
   const { mapMetric } = useDashboardParams()
-  const countMap = pathname === '/citywide' || (pathname === '/neighborhoods' && rampScale(mapMetric) === 'count')
+  const noSeverityColors = pathname === '/citywide' || pathname === '/severe' || (pathname === '/neighborhoods' && rampScale(mapMetric) === 'count')
   return (
       <div className={styles.shell}>
         <aside className={styles.rail} aria-label="Primary navigation">
@@ -88,7 +88,7 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
             <strong className={styles.widgetValue}>{dataAsOf ?? 'Loading'}</strong>
             {partialYears.length > 0 && <span className={styles.widgetNote}>{partialYears.join(', ')} is partial and left out of comparisons</span>}
           </section>
-          {!countMap && <section className={styles.widget} aria-label="Severity ramp, lower to higher burden">
+          {!noSeverityColors && <section className={styles.widget} aria-label="Severity ramp, lower to higher burden">
             <span className="readout-label">Severity burden</span>
             <ol className={styles.ramp} aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((step) => <li key={step} style={{ background: `var(--ramp-${step})` }}/>)}</ol>
             <div className={styles.rampEnds} aria-hidden="true"><span>Lower</span><span>Higher</span></div>

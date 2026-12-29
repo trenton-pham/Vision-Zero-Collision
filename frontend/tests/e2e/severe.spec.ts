@@ -132,15 +132,15 @@ test('the mode control works from the keyboard', async ({ page }) => {
 
 test('a partial year is labeled by coverage and drawn hollow', async ({ page }) => {
   await page.goto('/severe?start=2015&end=2026')
-  await expect(page.getByText('The dashed bar is 2026, a partial year (Jan–Aug).')).toBeVisible()
+  await expect(page.getByText('The dashed bar is 2026, a partial year (to Aug 31).')).toBeVisible()
   await expect(page.locator('svg circle[fill="var(--surface)"]')).toHaveCount(2)
-  await expect(page.locator('svg tspan', { hasText: 'Jan–Aug' })).toHaveCount(2)
+  await expect(page.locator('svg tspan', { hasText: 'to Aug 31' })).toHaveCount(2)
   await expect(page.locator('[data-partial]')).toHaveCount(3)
   for (const text of ['162', '9,904', '3,800', '2015', '2025']) {
     await expect(page.locator('svg text').filter({ hasText: new RegExp(`^${text}$`) })).toHaveCount(1)
   }
   await page.getByText('Show data table').first().click()
-  await expect(page.getByRole('row', { name: /2026.*Partial, Jan–Aug/ }).first()).toBeVisible()
+  await expect(page.getByRole('row', { name: /2026.*Partial, to Aug 31/ }).first()).toBeVisible()
   expect(await noOverflow(page)).toBe(true)
 })
 
@@ -267,6 +267,24 @@ test('only a partial end year has a dashed slider handle', async ({ page }) => {
   expect(await border()).toBe('dashed')
 })
 
+test('chart labels stay apart on the smallest phones', async ({ page }) => {
+  for (const width of [320, 341, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/severe?start=2015&end=2026')
+    await expect(streetTable(page)).toBeVisible()
+    const overlaps = await page.locator('main').evaluate((main) => {
+      const text = (node: Element) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect() }
+      return ['table thead th[scope="col"]', 'svg text', '[aria-label^="Severe collisions by month and light"] > div:last-of-type > span'].flatMap((selector) => {
+        const boxes = [...main.querySelectorAll(selector)].filter((node) => node.textContent?.trim() && !node.querySelector('button, .sr-only') && node.getClientRects().length).map((node) => ({ text: node.textContent, box: text(node) }))
+        return boxes.flatMap((a, index) => boxes.slice(index + 1)
+          .filter((b) => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom)
+          .map((b) => `${a.text} / ${b.text}`))
+      })
+    })
+    expect(overlaps, `${width}px`).toEqual([])
+  }
+})
+
 test('trend labels never overlap', async ({ page }) => {
   for (const range of ['start=2015&end=2026', 'start=2021&end=2026', 'start=2015&end=2025']) {
     await page.goto(`/severe?${range}`)
@@ -315,7 +333,7 @@ test('darkness card names the years it uses when a partial year is selected', as
 test('a partial year alone has no darkness comparison', async ({ page }) => {
   await page.goto('/severe?start=2026&end=2026')
   await expect(page.getByRole('heading', { level: 2, name: 'No complete year selected' })).toBeVisible()
-  await expect(page.getByText('2026 covers January to August, so its months cannot be compared. Add an earlier year to see darkness by month.')).toBeVisible()
+  await expect(page.getByText('2026 has data to Aug 31, so its months cannot be compared. Add an earlier year to see darkness by month.')).toBeVisible()
   await expect(streetTable(page)).toBeVisible()
 })
 
@@ -517,4 +535,67 @@ test('pages that show mean severity explain what raises it', async ({ page }) =>
   await page.goto('/citywide?start=2021&end=2025')
   await page.getByText('More collision measures').click()
   await expect(page.getByText(caveat)).toBeVisible()
+})
+
+test('the page has no severity colors', async ({ page }) => {
+  await page.goto('/severe')
+  await settledMap(page)
+  await expect(page.getByRole('region', { name: /^Severity ramp/ })).toHaveCount(0)
+  expect((await readMap(page)).rampPixels).toBe(0)
+})
+
+test('open data tables never make a small phone scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/severe')
+  await expect(streetTable(page)).toBeVisible()
+  for (const summary of await page.getByText('Show data table').all()) await summary.click()
+  await expect(page.getByRole('group', { name: 'Data table' })).toHaveCount(4)
+  expect(await noOverflow(page)).toBe(true)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map((item) => item.id)).toEqual([])
+})
+
+test('the first card keeps its height when the range drops from seven years to six', async ({ page }) => {
+  await page.goto('/severe?start=2019&end=2025')
+  await expect(streetTable(page)).toBeVisible()
+  const top = () => page.locator('main fieldset').evaluate((element) => Math.round(element.getBoundingClientRect().top + scrollY))
+  const before = await top()
+  await page.getByRole('slider', { name: 'Start year' }).press('ArrowRight')
+  await expect(streetTable(page)).toHaveAccessibleName(/2020–2025/)
+  expect(await top()).toBe(before)
+})
+
+test('partial-year labels stay inside the trend chart', async ({ page }) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/severe?start=2015&end=2026')
+    const labels = page.locator('svg tspan', { hasText: 'to Aug 31' })
+    await expect(labels).toHaveCount(2)
+    expect(await labels.evaluateAll((items) => items.every((item) => item.getBoundingClientRect().right <= item.closest('svg')!.getBoundingClientRect().right))).toBe(true)
+  }
+})
+
+test('bars stay visible in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/severe?start=2021&end=2025')
+  await expect(streetTable(page)).toBeVisible()
+  const canvas = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('div'))
+    probe.style.background = 'Canvas'
+    return getComputedStyle(probe).backgroundColor
+  })
+  const fills = await page.locator('main section i[style]').evaluateAll((items) => items.map((item) => getComputedStyle(item)).filter((style) => style.backgroundImage === 'none').map((style) => style.backgroundColor))
+  expect(fills.length).toBeGreaterThan(40)
+  expect(fills.filter((fill) => fill === canvas)).toEqual([])
+})
+
+test('the trend chart follows the forced palette, not the app theme', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('scd-theme', 'dark'))
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'light' })
+  await page.goto('/severe?start=2015&end=2025')
+  const charts = page.getByRole('img', { name: /^Two line charts per year/ })
+  await expect(charts.locator('svg text').first()).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  const colors = await charts.evaluate((chart) => [...chart.querySelectorAll('svg text, svg path')].map((item) => { const style = getComputedStyle(item); return item.tagName === 'path' ? style.stroke : style.fill }))
+  expect([...new Set(colors)]).toEqual(['rgb(0, 0, 0)'])
 })

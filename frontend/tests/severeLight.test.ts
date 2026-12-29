@@ -60,6 +60,6 @@ describe('lightFinding', () => {
 
 describe('partialMonthsLine', () => {
   it('explains the partial year in months', () => {
-    expect(partialMonthsLine(2026, '2026-08-31')).toBe('2026 covers January to August, so its months cannot be compared. Add an earlier year to see darkness by month.')
+    expect(partialMonthsLine(2026, '2026-08-31')).toBe('2026 has data to Aug 31, so its months cannot be compared. Add an earlier year to see darkness by month.')
   })
 })

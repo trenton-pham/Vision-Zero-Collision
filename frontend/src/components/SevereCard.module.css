@@ -1,17 +1,19 @@
 .card { composes: card from '../styles/controls.module.css'; min-width: 0; display: flex; flex-direction: column; padding: 24px; }
 .wide { grid-column: 1 / -1; }
-.heading { max-width: 36ch; margin: 0; color: var(--ink); font: 600 1.5rem/1.2 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+.heading { margin: 0; color: var(--ink); font: 600 1.25rem/1.25 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
 .heading:has(.held) { display: grid; }
 .heading:has(.held) > span { grid-area: 1 / 1; }
 .held { visibility: hidden; }
-.wide .heading { max-width: 60ch; }
-.subline { margin: 8px 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.5; }
+.wide .heading { font-size: 1.5rem; }
+.subline { margin: 6px 0 0; color: var(--ink-2); font-size: .875rem; line-height: 1.5; }
 .body { flex: 1; margin-top: 20px; }
 .note { max-width: 62ch; margin: 20px 0 0; color: var(--ink-2); font-size: .8125rem; line-height: 1.6; }
-.disclosure { margin-top: 4px; color: var(--ink-2); font-size: .875rem; }
-.disclosure summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); }
-.disclosure summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-nested); }
-.tables { min-width: 0; }
+.disclosure { margin: 20px -24px -24px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: .875rem; }
+.disclosure summary { min-height: 48px; padding: 0 24px; display: flex; align-items: center; cursor: pointer; }
+.disclosure summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.disclosure[open] summary:focus-visible { border-radius: var(--radius-nested); }
+.tables:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; border-radius: var(--radius-nested); }
+.tables { min-width: 0; overflow-x: auto; padding: 0 24px 8px; }
 .tables table { width: 100%; margin-bottom: 16px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .tables caption { padding: 8px 0; text-align: left; color: var(--ink); font-weight: 500; }
 .tables th, .tables td { padding: 10px 8px; border-bottom: 1px solid var(--rule); text-align: right; font-weight: 400; }
@@ -19,6 +21,12 @@
 .tables thead th { color: var(--ink); font-weight: 500; }
 @media (max-width: 600px) {
   .card { padding: 20px 16px; }
-  .heading { font-size: 1.5rem; }
+  .wide .heading { font-size: 1.25rem; }
+  .disclosure { margin: 20px -16px -20px; }
+  .disclosure summary, .tables { padding-inline: 16px; }
   .tables th, .tables td { padding: 10px 4px; font-size: .75rem; }
+}
+@media (forced-colors: active) {
+  .body { --ink: CanvasText; --ink-2: CanvasText; --ink-3: CanvasText; --rule-strong: GrayText; --network: GrayText; --surface: Canvas; }
+  .body i { forced-color-adjust: none; }
 }
