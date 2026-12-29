@@ -78,3 +78,4 @@
   .navItem, .mobileNav a { border-color: Canvas; }
   .navItem.active, .mobileNav a[aria-current="page"] { border-color: Highlight; }
 }
+@media (forced-colors: active) { .ramp li { forced-color-adjust: none; } }

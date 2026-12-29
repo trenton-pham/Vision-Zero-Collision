@@ -61,6 +61,28 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
+test('the headline does not jump while the number counts up', async ({ page }) => {
+  for (const width of [335, 360, 540]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.addInitScript(() => {
+      const heights: number[] = Object.assign(window, { headlineHeights: [] as number[] }).headlineHeights
+      const read = () => {
+        const height = document.querySelector('h1')?.offsetHeight
+        if (height && heights.at(-1) !== height) heights.push(height)
+        requestAnimationFrame(read)
+      }
+      requestAnimationFrame(read)
+    })
+    await page.goto('/')
+    const heading = page.getByRole('heading', { level: 1 })
+    const total = (await heading.getAttribute('aria-label'))!.split(' ')[0]!
+    await expect(heading).toContainText(total)
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+    const heights = await page.evaluate(() => (window as unknown as { headlineHeights: number[] }).headlineHeights)
+    expect(heights.length, `${width}px: ${heights}`).toBe(1)
+  }
+})
+
 test('reduced motion shows the final count at once and fades without movement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

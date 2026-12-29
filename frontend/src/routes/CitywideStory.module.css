@@ -8,7 +8,7 @@
 .slide[data-active] { z-index: 1; opacity: 1; transition: opacity var(--dur-crossfade) ease-in-out; }
 .glow { position: absolute; top: 0; left: 36%; width: 44%; height: 100%; opacity: .22; filter: blur(8px); transform: scale(1.3); }
 .copy { display: grid; gap: 28px; align-content: center; }
-.headline { margin: 0; font: 600 clamp(2.625rem, 3.9vw, 4.25rem)/1.05 var(--font-display); letter-spacing: -.045em; text-wrap: balance; }
+.headline { margin: 0; font: 600 clamp(2.625rem, 3.9vw, 4.25rem)/1.05 var(--font-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; text-wrap: balance; }
 .headline > span { display: block; }
 .accentLine { color: var(--ink-3); }
 .lede { max-width: 46ch; margin: 0; color: var(--ink-2); font-size: 1rem; line-height: 1.6; }
@@ -67,4 +67,8 @@
   .glow { left: 0; width: 100%; }
   .readouts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .dot::before { forced-color-adjust: none; background: GrayText; }
+  .slideshow .dot[aria-current]::before { background: Highlight; box-shadow: 0 0 0 2px Canvas, 0 0 0 3px Highlight; }
 }
