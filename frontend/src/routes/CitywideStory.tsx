@@ -100,7 +100,7 @@ function StoryContent({ citywide, explorer }: { citywide: Awaited<ReturnType<typ
             <span className={styles.accentLine} {...(entrance && enter(150))}>drawn where they concentrate.</span>
           </h1>
           <p className={styles.lede} {...(entrance && enter(240))}>
-            From Seattle Department of Transportation records{partial.length ? `, with ${partial.join(', ')} data through ${receivedThrough(meta.dataAsOf)}` : ''}. Darker lines mark areas with more collisions.
+            From Seattle Department of Transportation records{partial.length ? `, with ${partial.join(', ')} data through ${receivedThrough(meta.dataAsOf)}` : ''}. Stronger lines mark areas with more collisions.
           </p>
           <div className={styles.actions} {...(entrance && enter(310))}>
             <Link className={styles.primary} to={`/neighborhoods?${range}`}>Explore neighborhoods <ArrowIcon className={styles.arrow}/></Link>
