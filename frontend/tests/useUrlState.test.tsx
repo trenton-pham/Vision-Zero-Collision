@@ -10,7 +10,7 @@ import { datasetMeta } from './fixtures'
 function Harness() {
   const state = useDashboardParams()
   const location = useLocation()
-  return <><output>{state.startYear}/{state.endYear}/{state.neighborhoods.join(',')}/{state.mapMetric}/{state.trendGrain}</output><output data-testid="mode">{String(state.severeMode)}</output><output data-testid="severities">{state.severities.join(',')}</output><output data-testid="url">{location.search}</output><button onClick={() => state.setNeighborhoods(['ballard'])}>Select</button><button onClick={() => state.setTrendGrain('monthly')}>Monthly</button></>
+  return <><output>{state.startYear}/{state.endYear}/{state.neighborhoods.join(',')}/{state.mapMetric}/{state.trendGrain}</output><output data-testid="layer">{state.cityLayer}</output><output data-testid="mode">{String(state.severeMode)}</output><output data-testid="severities">{state.severities.join(',')}</output><output data-testid="url">{location.search}</output><button onClick={() => state.setNeighborhoods(['ballard'])}>Select</button><button onClick={() => state.setTrendGrain('monthly')}>Monthly</button></>
 }
 
 describe('URL-backed dashboard state', () => {
@@ -52,6 +52,11 @@ describe('URL-backed dashboard state', () => {
       </DatasetMetaProvider>,
     )
     expect(screen.getByText('2015/2027//totalSeverity/annual')).toBeInTheDocument()
+  })
+
+  it.each([['', 'kde'], ['?layer=kde', 'kde'], ['?layer=heatmap', 'heatmap'], ['?layer=bogus', 'kde']])('opens %j on the %s layer', (search, layer) => {
+    render(<MemoryRouter initialEntries={[`/citywide${search}`]}><Harness/></MemoryRouter>)
+    expect(screen.getByTestId('layer')).toHaveTextContent(layer)
   })
 
   it('keeps unknown severity and removes invalid values from the URL', async () => {

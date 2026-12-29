@@ -57,7 +57,7 @@ function ShellContent({ dataAsOf, partialYears = [], children }: { dataAsOf?: st
   const { theme, setTheme } = useTheme()
   const { pathname } = useLocation()
   const { mapMetric } = useDashboardParams()
-  const countMap = pathname === '/neighborhoods' && rampScale(mapMetric) === 'count'
+  const countMap = pathname === '/citywide' || (pathname === '/neighborhoods' && rampScale(mapMetric) === 'count')
   return (
       <div className={styles.shell}>
         <aside className={styles.rail} aria-label="Primary navigation">

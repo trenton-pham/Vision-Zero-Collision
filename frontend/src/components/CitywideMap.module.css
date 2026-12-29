@@ -1,13 +1,13 @@
-.frame { composes: frame from './mapFrame.module.css'; height: 570px; }
-.map { height: 100%; background: var(--paper); }
-.unavailable { height: 100%; margin: 0; display: grid; place-items: center; padding: 24px; color: var(--ink-2); background: var(--sunk); text-align: center; font-size: var(--step--1); }
-.legend { position: absolute; border-radius: var(--radius-nested); box-shadow: var(--shadow-float); z-index: 2; left: 14px; bottom: 32px; width: max-content; max-width: min(340px, calc(100% - 28px)); padding: 10px 12px; border: 1px solid var(--rule); background: var(--overlay); display: flex; flex-wrap: wrap; gap: 7px 16px; color: var(--ink-2); font: 500 .75rem/1.4 var(--font-ui); }
-.legend strong { flex-basis: 100%; font-weight: 600; }
-.legend span { display: flex; align-items: center; gap: 6px; }
-.legend i { width: 14px; height: 5px; flex-shrink: 0; display: block; }
-.legend .annotation { flex-basis: 100%; }
-.legend .inkLow { height: 1px; opacity: .3; }
-.legend .inkHigh { height: 3px; opacity: .9; }
-.legend .outline { height: 10px; border: 1px dashed; background: transparent; }
-.legend .centroid { width: 10px; height: 10px; border-radius: 50%; }
-@media (max-width: 760px) { .frame { height: 440px; } }
+.frame { composes: frame from './mapFrame.module.css'; flex: 1; min-height: 620px; }
+.frame > .map { position: absolute; inset: 0; background: var(--paper); }
+.unavailable { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px; color: var(--ink-2); background: var(--sunk); text-align: center; font-size: var(--step--1); }
+.legend { min-height: 48px; padding: 14px 24px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; border-top: 1px solid var(--rule); color: var(--ink-2); font: 400 .8125rem/1.4 var(--font-ui); }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 18px; height: 3px; flex-shrink: 0; display: block; border-radius: 2px; background: var(--ink); }
+.legend .inkLow { height: 1px; opacity: .5; }
+.legend .circle { border-radius: 50%; }
+.legend .outline { height: 0; border-top: 2px dashed var(--ink); border-radius: 0; background: none; }
+@media (max-width: 1100px) { .frame { min-height: 560px; } }
+@media (max-width: 760px) { .frame { min-height: 440px; } }
+@media (max-width: 600px) { .legend { min-height: 72px; padding-inline: 16px; align-content: start; } }
+@media (forced-colors: active) { .legend i { forced-color-adjust: none; background: CanvasText; } .legend .outline { border-color: CanvasText; } }

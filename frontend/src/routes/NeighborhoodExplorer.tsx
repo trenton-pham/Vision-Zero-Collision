@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
 import { MAP_METRICS, parseMapMetric } from '../lib/mapMetrics'
@@ -16,15 +16,10 @@ import { ErrorState, LoadingState } from '../components/States'
 import { JunctionBreakdown } from '../components/JunctionBreakdown'
 import { TrendChart } from '../components/TrendChart'
 import { TrendRangeControl } from '../components/TrendRangeControl'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import styles from './NeighborhoodExplorer.module.css'
 
 const NeighborhoodMap = lazy(() => import('../components/NeighborhoodMap').then((module) => ({ default: module.NeighborhoodMap })))
-
-const stackedLayout = window.matchMedia('(max-width: 960px)')
-function watchStackedLayout(onChange: () => void) {
-  stackedLayout.addEventListener('change', onChange)
-  return () => stackedLayout.removeEventListener('change', onChange)
-}
 
 function mapResolutionLocation({ pathname, search, hash }: Pick<Location, 'pathname' | 'search' | 'hash'>) {
   const params = new URLSearchParams(search)
@@ -43,7 +38,7 @@ export function NeighborhoodExplorer() {
   const [resolving, setResolving] = useState(false)
   const [selectionPulse, setSelectionPulse] = useState(0)
   const [detailsOpen, setDetailsOpen] = useState(false)
-  const stacked = useSyncExternalStore(watchStackedLayout, () => stackedLayout.matches)
+  const stacked = useMediaQuery('(max-width: 960px)')
   const normalizationNotice = useRef('')
   const resolveGeneration = useRef(0)
   const resolveController = useRef<AbortController | null>(null)
