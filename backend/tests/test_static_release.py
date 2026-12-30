@@ -285,14 +285,13 @@ def test_smoke_stops_after_five_server_errors(smoke_remote):
     assert smoke_remote.delays == [2, 4, 8, 16]
 
 
-@pytest.mark.parametrize('status', [403, 404])
-def test_smoke_does_not_retry_client_errors(smoke_remote, status):
+def test_smoke_does_not_retry_a_refused_request(smoke_remote):
     from backend.scripts.static_release import smoke
 
-    smoke_remote.failures['data/current.json'] = [status]
+    smoke_remote.failures['data/current.json'] = [403]
     with pytest.raises(HTTPError) as error:
         smoke('https://preview.example.workers.dev', smoke_remote.site)
-    assert error.value.code == status
+    assert error.value.code == 403
     assert smoke_remote.requests == ['data/current.json']
     assert smoke_remote.delays == []
 
@@ -309,7 +308,25 @@ def test_smoke_still_rejects_invalid_published_content(smoke_remote, failure):
         smoke_remote.bodies['assets/app-one.js'] = b'changed'
     with pytest.raises(ValueError, match='pointer|checksum'):
         smoke('https://preview.example.workers.dev', smoke_remote.site)
-    assert smoke_remote.delays == []
+    assert smoke_remote.delays == [2, 4, 8, 16]
+
+
+@pytest.mark.parametrize('stale', ['pointer', 'new file'])
+def test_smoke_waits_for_a_promotion_to_reach_the_edge(smoke_remote, monkeypatch, stale):
+    import backend.scripts.static_release as module
+
+    if stale == 'pointer':
+        smoke_remote.bodies['data/current.json'] = b'{"releaseId":"previous"}'
+    else:
+        smoke_remote.failures['assets/app-one.js'] = [404]
+
+    def promotion_arrives(delay):
+        smoke_remote.delays.append(delay)
+        smoke_remote.bodies.clear()
+
+    monkeypatch.setattr(module, 'sleep', promotion_arrives)
+    module.smoke('https://preview.example.workers.dev', smoke_remote.site)
+    assert smoke_remote.delays == [2]
 
 
 def test_smoke_checks_assets_concurrently_without_skipping_any(smoke_remote, monkeypatch):
