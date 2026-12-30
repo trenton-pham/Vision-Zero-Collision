@@ -55,6 +55,20 @@ test('successful promotion retains the new and preceding production archives onl
   assert.deepEqual(deleted, [2])
 })
 
+test('pruning looks up jobs only for runs that still have an archive', async () => {
+  const { github, deleted } = client()
+  const lookups = []
+  const { paginate } = github
+  github.paginate = async (method, args) => {
+    if (method === 'jobs') lookups.push(args.run_id)
+    const result = await paginate(method, args)
+    return method === 'runs' ? [{ id: 39, head_repository: result[0].head_repository }, ...result] : result
+  }
+  await prune({ github, context, attempt: 1, promoted: true })
+  assert.deepEqual(lookups, [40, 41])
+  assert.deepEqual(deleted, [2])
+})
+
 test('archive retention keeps the newest two and enforces the combined budget', () => {
   assert.deepEqual([...retainedArchives([{ id: 1, size_in_bytes: 1 }, { id: 3, size_in_bytes: 2 }, { id: 2, size_in_bytes: 3 }])], [3, 2])
   assert.throws(() => retainedArchives([{ id: 1, size_in_bytes: 201 * 1024 ** 2 }]), /budget/)

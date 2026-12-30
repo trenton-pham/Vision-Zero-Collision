@@ -49,14 +49,16 @@ export async function prune({ github, context, promoted = false, attempt = Numbe
   if (attempt !== 1) return
   const runs = await productionRuns(github, context)
   const allowedRuns = new Set([...runs.map(run => run.id), context.runId])
+  const all = await github.paginate(github.rest.actions.listArtifactsForRepo, { ...context.repo, per_page: 100 })
+  const archives = all.filter(item => archiveName.test(item.name) && allowedRuns.has(item.workflow_run?.id))
+  const archivedRuns = new Set(archives.map(item => item.workflow_run.id))
   const promotedRuns = new Set(promoted ? [context.runId] : [])
   for (const run of runs) {
+    if (!archivedRuns.has(run.id)) continue
     if (run.head_repository?.full_name !== 'trenton-pham/Vision-Zero-Collision') continue
     const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, { ...context.repo, run_id: run.id, attempt_number: 1, per_page: 100 })
     if (jobs.some(job => job.steps?.some(step => step.name === 'Promote tested version' && step.conclusion === 'success'))) promotedRuns.add(run.id)
   }
-  const all = await github.paginate(github.rest.actions.listArtifactsForRepo, { ...context.repo, per_page: 100 })
-  const archives = all.filter(item => archiveName.test(item.name) && allowedRuns.has(item.workflow_run?.id))
   const keep = retainedArchives(archives.filter(item => !item.expired && promotedRuns.has(item.workflow_run?.id)))
   for (const archive of archives) {
     if (!keep.has(archive.id)) await github.rest.actions.deleteArtifact({ ...context.repo, artifact_id: archive.id })

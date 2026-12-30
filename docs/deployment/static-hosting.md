@@ -23,7 +23,7 @@ node --test frontend/scripts/publication-archives.test.mjs frontend/scripts/prev
 npm --prefix frontend run test:e2e
 ```
 
-Browser tests use one worker so strict animation timing is not measured under competing Chromium instances. Playwright always starts its own server rather than reusing an unknown listener.
+Browser tests use one worker so strict animation timing is not measured under competing Chromium instances. CI splits the tests for each device into four shards, and each shard has its own runner. Playwright always starts its own server rather than reusing an unknown listener.
 
 Assembly requires a fresh output directory. Remove only the generated `build/site` before assembling it again. The exporter can reuse its output directory; publication copies only the current immutable release, excluding older or incomplete local candidates.
 

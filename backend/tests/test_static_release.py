@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from backend.scripts.static_release import (
-    MAX_FILE_SIZE, RELEASE_PATH, assemble, canonical, check, digest, extract_archive, preflight, safe_path, upload_result,
+    MAX_FILE_SIZE, RELEASE_PATH, assemble, canonical, check, digest, extract_archive, inventory, preflight, safe_path, upload_result,
 )
 
 
@@ -165,6 +165,17 @@ def test_archive_inventory_detects_tampered_frontend(tmp_path):
             target.addfile(member, io.BytesIO(content))
     with pytest.raises(ValueError, match="checksum"):
         extract_archive(bad, tmp_path / "unpacked")
+
+
+@pytest.mark.parametrize("secret", [
+    "MongoDB://user", "mongodb+SRV://user", "Atlas_Private_Key=x", "MONGODB_uri: x", "mongodb_ingest_URI=x",
+    "MONGODB_EXPORT_URI =x", "cloudflare_API_token=x", "-----Begin Private Key-----", "-----BEGIN RSA PRIVATE KEY-----",
+    "-----BEGIN EC PRIVATE KEY-----", "-----BEGIN OPENSSH PRIVATE KEY-----", '"ColDetKey"', '"IncKey"', '"ObjectId"',
+])
+def test_inventory_rejects_every_kind_of_secret(tmp_path, secret):
+    (tmp_path / "app.js").write_text(f"before {secret} after")
+    with pytest.raises(ValueError, match="Credential or raw collision field"):
+        inventory(tmp_path)
 
 
 def test_uploaded_version_is_read_from_structured_output(tmp_path):
