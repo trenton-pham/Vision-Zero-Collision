@@ -1,19 +1,6 @@
-import pointInPolygon from 'point-in-polygon-hao'
 import proj4 from 'proj4'
+import { contains, type Geometry } from './containment.ts'
 import type { ResolveResponse, ResolverBundle } from './contracts'
-
-type Geometry = ResolverBundle['features'][number]['geometry']
-
-function contains(point: number[], geometry: Geometry) {
-  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
-  let boundary = false
-  for (const polygon of polygons) {
-    const result = pointInPolygon(point, polygon)
-    if (result === true) return true
-    if (result === 0) boundary = true
-  }
-  return boundary ? 0 : false
-}
 
 function distance(point: [number, number], geometry: Geometry) {
   if (contains(point, geometry) !== false) return 0

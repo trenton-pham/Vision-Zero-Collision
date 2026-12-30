@@ -140,6 +140,16 @@ it('retains a shared month range when switching back from a year-only weekly rel
 })
 
 describe('map resolution lifecycle', () => {
+  it('selects a click inside a loaded polygon without the resolver', async () => {
+    const square = [[[-122.4, 47.5], [-122.2, 47.5], [-122.2, 47.7], [-122.4, 47.7], [-122.4, 47.5]]] as [number, number][][]
+    vi.spyOn(api, 'neighborhoods').mockResolvedValue({ ...neighborhoods, features: neighborhoods.features.map((feature) => feature.properties.id === 'fremont' ? { ...feature, geometry: { type: 'Polygon', coordinates: square } } : feature) })
+    const request = vi.spyOn(api, 'resolveNeighborhood')
+    const { user } = setup()
+    await user.click(await screen.findByRole('button', { name: 'Resolve map' }))
+    await waitFor(() => expect(new URL(window.location.href).searchParams.get('neighborhood')).toBe('fremont'))
+    expect(request).not.toHaveBeenCalled()
+  })
+
   it.each(['chart control', 'before React commits'])('keeps the lookup and chart dates after a month change via %s', async (navigation) => {
     const pending = pendingResolution()
     const request = vi.spyOn(api, 'resolveNeighborhood').mockReturnValue(pending.promise)

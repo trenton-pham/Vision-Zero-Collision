@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { MAP_METRICS, parseMapMetric } from '../lib/mapMetrics'
 import { api, weeklySeriesFile } from '../lib/api'
 import { combineNeighborhoods, partialYearWarnings } from '../lib/combineNeighborhoods'
+import { containingNeighborhood } from '../lib/containment'
 import type { TrendGrain } from '../lib/contracts'
 import { metricValue, signedPercent, yearSpan } from '../lib/format'
 import { useDashboardParams } from '../lib/useUrlState'
@@ -136,6 +137,12 @@ export function NeighborhoodExplorer() {
     const matchesLocation = () => requestLocation === mapResolutionLocation(window.location)
     if (!matchesLocation()) {
       setResolving(false)
+      return
+    }
+    const inside = geo.data && containingNeighborhood(geo.data, lat, lng)
+    if (inside) {
+      setResolving(false)
+      currentSelection.current.select(inside.id, inside.name, window.location.search)
       return
     }
     const generation = resolveGeneration.current
