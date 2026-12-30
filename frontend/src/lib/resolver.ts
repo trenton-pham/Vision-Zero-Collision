@@ -1,5 +1,5 @@
 import proj4 from 'proj4'
-import { contains, type Geometry } from './containment'
+import { contains, type Geometry } from './containment.ts'
 import type { ResolveResponse, ResolverBundle } from './contracts'
 
 function distance(point: [number, number], geometry: Geometry) {
