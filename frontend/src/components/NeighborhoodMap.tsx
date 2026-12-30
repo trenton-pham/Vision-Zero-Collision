@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike } from 'maplibre-gl'
+import type { ExpressionSpecification, GeoJSONSource, LngLatBoundsLike, MapMouseEvent } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { NeighborhoodFeatureCollection, NeighborhoodMetricSet } from '../lib/contracts'
 import { MAP_METRICS, RAMP_STEPS, rampScale, sqrtRampStep, sqrtRampStepFloor, type MapMetric } from '../lib/mapMetrics'
@@ -51,7 +51,10 @@ export function NeighborhoodMap({
     const selected: ExpressionSpecification = ['case', ['boolean', ['feature-state', 'selected'], false], 1, 0]
     map.addLayer({ id: 'neighborhood-selected-casing', type: 'line', source: SOURCE, layout: { 'line-join': 'round' }, paint: { 'line-width': 8, 'line-opacity': selected } })
     map.addLayer({ id: 'neighborhood-selected', type: 'line', source: SOURCE, layout: { 'line-join': 'round' }, paint: { 'line-width': 3.5, 'line-opacity': selected } })
-    const click = ({ lngLat }: { lngLat: { lat: number; lng: number } }) => resolveRef.current(lngLat.lat, lngLat.lng)
+    const click = ({ lngLat, originalEvent }: MapMouseEvent) => {
+      // A double-click zooms and fires two clicks; the second would undo the selection.
+      if (originalEvent.detail < 2) resolveRef.current(lngLat.lat, lngLat.lng)
+    }
     map.on('click', click)
     return () => { map.off('click', click) }
   }, [map])

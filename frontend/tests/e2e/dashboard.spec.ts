@@ -226,7 +226,7 @@ test('a later map click wins when resolution replies arrive out of order', async
   const map = await settledMap(page)
   await map.click({ position: { x: 100, y: 100 } })
   await expect.poll(() => firstRequests).toBeGreaterThanOrEqual(1)
-  await map.click({ position: { x: 150, y: 150 } })
+  await map.click({ position: { x: 100, y: 60 } })
   await expect.poll(() => laterRequests).toBeGreaterThanOrEqual(1)
   await expect(page).toHaveURL(/neighborhood=fremont/)
   firstBlocked.release()
@@ -398,11 +398,11 @@ for (const navigation of ['years', 'grain', 'back', 'citywide']) {
 }
 
 for (const navigation of ['years', 'grain']) {
-  test(`polygon selection works after ${navigation} changes and sends one request`, async ({ page }) => {
+  test(`polygon selection works after ${navigation} changes without a resolver request`, async ({ page }) => {
     let requests = 0
     await page.route('**/data/releases/*/resolver.json', async (route) => {
       requests += 1
-      await route.fulfill({ json: assignedResolver('ballard', 'Ballard') })
+      await route.continue()
     })
     await page.goto('/neighborhoods?start=2021&end=2025')
     await settledMap(page)
@@ -420,15 +420,22 @@ for (const navigation of ['years', 'grain']) {
     const map = await settledMap(page)
     await map.scrollIntoViewIfNeeded()
     await map.click()
-    await expect.poll(() => requests).toBe(1)
-    await expect(page).toHaveURL(/neighborhood=ballard/)
-    expect(requests).toBe(1)
+    await expect(page).toHaveURL(/neighborhood=denny-triangle/)
+    expect(requests).toBe(0)
     const actual = new URL(page.url()).searchParams
     expect(actual.get('start')).toBe(expected.get('start'))
     expect(actual.get('end')).toBe(expected.get('end'))
     expect(actual.get('grain')).toBe(expected.get('grain'))
   })
 }
+
+test('double-clicking the map to zoom selects the neighborhood once', async ({ page }) => {
+  await page.goto('/neighborhoods?start=2021&end=2025')
+  await (await settledMap(page)).dblclick({ delay: 20 })
+  await expect(page).toHaveURL(/neighborhood=denny-triangle/)
+  await settledMap(page)
+  expect(new URL(page.url()).searchParams.getAll('neighborhood')).toEqual(['denny-triangle'])
+})
 
 test('a dataset refresh repaints same-sized neighborhood geometry', async ({ page }) => {
   await page.clock.install()

@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { neighborhoodBundleSchema, releaseManifestSchema } from '../../src/lib/contracts'
-import { assignedResolver } from '../fixtures'
 import { mapDiffers, mapMatches, mockReleaseUpdates, readMap, settledMap } from './static-helpers'
 
 test('combined totals and trends follow keyboard selection, removal, and history', async ({ page, request }) => {
@@ -43,14 +42,15 @@ test('combined totals and trends follow keyboard selection, removal, and history
 
 test('map clicks add and remove neighborhoods from an existing selection', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.route('**/data/releases/*/resolver.json', async (route) => { await route.fulfill({ json: assignedResolver('fremont', 'Fremont') }) })
   await page.goto('/neighborhoods?start=2025&end=2025&neighborhood=ballard')
   await expect(page.getByRole('heading', { name: 'Ballard', exact: true })).toBeVisible()
-  const map = await settledMap(page)
-  await map.click({ position: { x: 100, y: 100 } })
+  await settledMap(page)
+  await page.getByRole('button', { name: 'Reset map' }).click()
+  await (await settledMap(page)).click()
   await expect(page.getByRole('heading', { name: '2 neighborhoods combined', exact: true })).toBeVisible()
-  expect(new URL(page.url()).searchParams.getAll('neighborhood')).toEqual(['ballard', 'fremont'])
-  await map.click({ position: { x: 150, y: 150 } })
+  expect(new URL(page.url()).searchParams.getAll('neighborhood')).toEqual(['ballard', 'denny-triangle'])
+  await page.getByRole('button', { name: 'Reset map' }).click()
+  await (await settledMap(page)).click()
   await expect(page.getByRole('heading', { name: 'Ballard', exact: true })).toBeVisible()
   expect(new URL(page.url()).searchParams.getAll('neighborhood')).toEqual(['ballard'])
 })
