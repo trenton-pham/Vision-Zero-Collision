@@ -194,6 +194,7 @@ jobs:
       fail-fast: false
       matrix:
         project: [desktop, mobile]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -207,12 +208,15 @@ jobs:
         with:
           name: ci-site
           path: build/site
-      - run: npx playwright install --with-deps chromium
+      # --with-deps would add only fallback fonts to this runner image, and its package mirror can take minutes.
+      - run: npx playwright install --only-shell chromium
         working-directory: frontend
-      - run: npm run test:e2e -- --project="$PLAYWRIGHT_PROJECT"
+      - name: Run one shard of the browser tests
+        run: npm run test:e2e -- --project="$PLAYWRIGHT_PROJECT" --shard="$PLAYWRIGHT_SHARD/4"
         working-directory: frontend
         env:
           PLAYWRIGHT_PROJECT: ${{ matrix.project }}
+          PLAYWRIGHT_SHARD: ${{ matrix.shard }}
 
   verify:
     if: always() && github.repository == 'trenton-pham/Vision-Zero-Collision'

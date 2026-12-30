@@ -62,6 +62,11 @@ def test_verification_gate_rejects_any_incomplete_check(tmp_path, failed_result)
         assert result.returncode != 0, name
 
 
+def test_browser_shards_cover_every_test():
+    total = int(re.search(r'--shard="\$PLAYWRIGHT_SHARD/(\d+)"', script('browser', 'Run one shard of the browser tests'))[1])
+    assert job('browser')['strategy']['matrix']['shard'] == list(range(1, total + 1))
+
+
 @pytest.mark.parametrize('verified,prepared,exported,needed,cancelled,allowed', [
     ('success', 'success', 'success', 'true', False, True),
     ('success', 'success', 'skipped', 'false', False, True),

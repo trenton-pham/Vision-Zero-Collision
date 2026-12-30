@@ -5,7 +5,8 @@ export default defineConfig({
   outputDir: './test-results',
   timeout: 30_000,
   expect: { timeout: 8_000 },
-  fullyParallel: false,
+  // CI shards then split by test, not by file. One worker still runs them one at a time.
+  fullyParallel: true,
   workers: 1,
   reporter: [['list']],
   use: {
