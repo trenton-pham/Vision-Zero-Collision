@@ -247,6 +247,18 @@ def preflight(base_url: str, previous_site: Path | None = None) -> None:
 def smoke(base_url: str, root: Path) -> None:
     files = inventory(root)
     current = _check_inventory(root, files)
+    # Cloudflare can serve the previous version, without the new files, for some seconds after a promotion.
+    for delay in (2, 4, 8, 16, None):
+        try:
+            return _verify_published(base_url, root, files, current)
+        except (ValueError, HTTPError) as error:
+            if delay is None or (isinstance(error, HTTPError) and error.code != 404):
+                raise
+            print(f"Published site does not match yet ({error}); checking again in {delay} seconds", file=sys.stderr, flush=True)
+            sleep(delay)
+
+
+def _verify_published(base_url: str, root: Path, files: dict[str, dict], current: dict) -> None:
     base_url = base_url.rstrip("/")
     def get(name: str) -> tuple[bytes, object]:
         request = Request(base_url + "/" + name, headers={"User-Agent": "VisionZeroStaticVerifier/1.0"})
